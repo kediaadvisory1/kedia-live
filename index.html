@@ -318,6 +318,7 @@ body.client #tabs a.dknew { display: none !important; }
 .dkc td { padding: 5px 6px; border-bottom: 1px solid var(--dgr); text-align: left; white-space: nowrap; } .dkc td.n, .dkc th.n { text-align: right; }
 #deskView td { color: var(--dtx); font-weight: 400; } #deskView td b { color: inherit; }
 .dkc.wide2 { grid-column: span 2; } .dkc.wide2 .bd { max-height: 420px; } .dkpane { height: 105px; margin-top: 4px; border-top: 1px solid var(--dgr); position: relative; }
+.dklg { position: absolute; left: 8px; top: 6px; z-index: 4; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 11px; color: var(--dtx); background: color-mix(in srgb, var(--dpn) 80%, transparent); padding: 3px 8px; border-radius: 6px; pointer-events: none; }
 .dkpane .lb { position: absolute; left: 6px; top: 2px; z-index: 3; font-size: 10.5px; color: var(--dmu); pointer-events: none; }
 .dknw { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; align-items: start; } .dknw .pane { position: sticky; top: 8px; }
 .dkn.on { background: var(--din); border-radius: 6px; padding-left: 6px; } .dkn a { cursor: pointer; } .dkc.nwlist .bd { max-height: 75vh; }
@@ -2396,7 +2397,7 @@ async function deskOpen() {
 }
 async function dkLoad(k) {
   const my = ++DK.seq, s = S[k];
-  Object.assign(DK, { ck: k, L: null, fut: [], intl: [], peers: {}, news: null, eco: null, calls: null, arr: null, w: null, trade: null, ser: {}, cot: null, nwSel: null, notes: null });
+  Object.assign(DK, { ck: k, L: null, fut: [], intl: [], peers: {}, news: null, eco: null, calls: null, arr: null, w: null, trade: null, ser: {}, cot: null, nwSel: null, notes: null, lease: null });
   if (!s.intl || s.spotOnly) DK.tsrc = 'fut';
   if (!dkTabs(k).some(t => t[0] === DK.tab)) DK.tab = 'ov';
   dkRender();
@@ -2413,6 +2414,7 @@ async function dkLoad(k) {
   if (!DK.set) side.push(j(`/api/settings?c=${k}`).then(r => { DK.set = r && r.duty ? r : { duty: {} }; }));     /* admin-set import duty */
   if (COT_KEYS.includes(k)) side.push(j(`/api/cot?c=${k}`).then(r => DK.cot = r && r.rows ? r : null));          /* CFTC positioning */
   side.push(j(`/api/notes?c=${k}`).then(r => DK.notes = r && r.notes ? r : { notes: [] }));                       /* Desk notes (back panel) */
+  if (k === 'GOLD' || k === 'SILVER') side.push(j(`/api/lease?c=${k}`).then(r => DK.lease = r && r.rows ? r : null));   /* lease rate (Google) */
   /* USDINR + COMEX first (parity history), then the rest; 4 at a time (many at once made the server answer 500), one retry */
   const syms = [...new Set((s.intl ? ['FX:USDINR', s.intl.fut] : []).concat([...(s.ticker || []), ...(s.peers || [])].map(x => x[1])).concat(s.peerBase ? [s.peerBase] : []))].filter(Boolean).slice(0, 18);
   const one = async sym => { for (let t = 0; t < 2; t++) { const r = await j(`/api/bars?sym=${encodeURIComponent(sym)}&res=1D&n=300`); if (r && r.bars && r.bars.length) { DK.peers[sym] = normDaily(toBars(r.bars)); return; } } };
@@ -2562,7 +2564,7 @@ function dkOv() {
   const b = dkDaily(), s = S[DK.ck], c = DK.calls;
   return dkHero() + `<div class="dkg3" style="margin-top:10px">${dkSummary(b)}</div><div class="dksh"><span>Market snapshot</span></div><div class="dktiles" id="dkTiles">${dkTilesHtml()}</div>
     <div class="dksh"><span>Chart, technicals, levels and news</span></div><div class="dkg3">
-    ${dkC(esc(CFG[DK.ck].fut || CFG[DK.ck].tab) + ' · daily chart', 'live · 3 months · gold dash = 20-day average', '<div class="dkch" data-chart="fut" data-rng="3M" data-ty="l"></div>')}
+    ${dkC(esc(CFG[DK.ck].fut || CFG[DK.ck].tab) + ' · daily chart', 'live · 3 months · lines: 20 dotted gold · 50 red · 200 white', '<div class="dkch" data-chart="fut" data-rng="3M" data-ty="l"></div>')}
     ${dkTech(b)}${dkLevels()}${dkNewsCard(7)}${dkPerfCard(b)}
     ${dkC('KEDIA calls', 'live · back panel upload', c == null ? dkWait : (c.open || []).length || (c.closed || []).length ? dkCallsList(c.open, c.closed, 4) + (c.openHidden ? `<div class="dkm">${c.openHidden} open call(s) on paid plans</div>` : '') : '<div class="dkm">No calls for this commodity in the last upload.</div>')}
     ${dkNotesCard(dkIsME(DK.ck) ? 'Decision board' : 'Key highlights · outlook')}</div>`;
@@ -2581,7 +2583,7 @@ function dkCh() {
   const oiRead = (dp, doi) => dp == null || doi == null ? ['—', 'na'] : doi === 0 ? ['No change', 'na'] : dp >= 0 && doi > 0 ? ['Fresh buying', 'up'] : dp < 0 && doi > 0 ? ['Fresh selling', 'dn'] : dp >= 0 && doi < 0 ? ['Short covering', 'up'] : ['Long unwinding', 'dn'];
   const pairs = []; cv.forEach((a, i) => cv.forEach((b, j) => { if (j > i) pairs.push([a, b]); }));
   return `<div class="dksh"><span>Price chart</span></div><div class="dkg3">
-    ${dkC(esc(cname) + ' · ' + tfn, 'live · SMA 20 dashed gold · 50 red · 200 · RSI · MACD · Choppiness', ctl + `<div class="dkch big" data-chart="${csrc}" data-tf="${DK.ctf}" data-rng="${rng}" data-ty="${DK.ty}" data-ind="1"></div>
+    ${dkC(esc(cname) + ' · ' + tfn, 'live · lines: 20 dotted gold · 50 red · 200 white · panes: CHOP · RSI · MACD', ctl + `<div class="dkch big" data-chart="${csrc}" data-tf="${DK.ctf}" data-rng="${rng}" data-ty="${DK.ty}" data-ind="1"></div>
       <div class="dkpane" data-pane="chop"></div><div class="dkpane" data-pane="rsi"></div><div class="dkpane" data-pane="macd"></div>`, 'wide')}
     ${dkTech(dkDaily())}${dkLevels()}${dkMom()}</div>
     <div class="dksh"><span>Futures curve</span></div><div class="dkg3">
@@ -2620,7 +2622,10 @@ function dkRt() {
       arb = dkC('Arbitrage window', 'live · LME · Shanghai · MCX', `<table><tbody><tr><td>LME ($/t)</td><td class="n">${nf(r.lme, 1, 'en-US')}</td>${cell(r.lmeChp)}</tr><tr><td>Shanghai in $/t (ex-VAT)</td><td class="n">${nf(x.shUsd, 0, 'en-US')}</td>${cell(x.shPrem)}</tr>
         <tr><td>MCX in $/t</td><td class="n">${nf(x.mcxUsd, 0, 'en-US')}</td>${cell(x.mPrem)}</tr><tr><td>MCX vs landed (₹/kg)</td><td class="n">${nf(x.landed, 2)}</td>${cell(x.vsLand)}</tr><tr><td>Carry near → next (%/yr)</td><td class="n">${x.carry == null ? '—' : x.carry.toFixed(1) + '%'}</td><td></td></tr></tbody></table>
         <div class="dkm" style="margin-top:6px">% next to Shanghai and MCX = premium vs LME. Same numbers as the Base metals arbitrage card.</div>`); } }
-  return `<div class="dksh"><span>Parity &amp; arbitrage desk</span></div>${par}
+  /* 4-Dec-2026 (user): the Lease Rate page (silver / gold) inside Rates & parity - Google works it out itself, no PC needed */
+  const lr = DK.lease && DK.lease.rows && DK.lease.rows.length ? DK.lease.rows : null;
+  if (lr) { const z = lr[lr.length - 1]; all += `<tr><td>Lease</td><td>1-month lease rate</td><td class="n">${z[1] == null ? '—' : z[1].toFixed(2)}</td><td>% a year</td><td></td></tr><tr><td>Lease</td><td>3-month lease rate</td><td class="n">${z[2] == null ? '—' : z[2].toFixed(2)}</td><td>% a year</td><td></td></tr><tr><td>US rate</td><td>SOFR</td><td class="n">${z[4] == null ? '—' : z[4].toFixed(2)}</td><td>%</td><td></td></tr>`; }
+  return `${(DK.ck === 'GOLD' || DK.ck === 'SILVER') ? `<div class="dksh"><span>Lease rate · ${esc(CFG[DK.ck].tab)}</span></div>${dkLease()}` : ''}<div class="dksh"><span>Parity &amp; arbitrage desk</span></div>${par}
     <div class="dksh"><span>Rates</span></div><div class="dkg3">${dkC('All rates under one roof', 'live', `<table><thead><tr><th>Market</th><th>Quote</th><th class="n">Price</th><th>Unit</th><th class="n">Day %</th></tr></thead><tbody>${all}</tbody></table>`)}${arb}${ch}</div>`;
 }
 /* ------------------------------------------------------------ 4-Dec-2026 (user): PARITY & ARBITRAGE DESK
@@ -2648,6 +2653,28 @@ function dkRead(z, now, st, rich, cheap, fairTxt) {   /* one coloured verdict bo
   const col = hot ? 'var(--ddn)' : cold ? 'var(--dup)' : 'var(--dmu)', txt = hot ? rich : cold ? cheap : fairTxt;
   return `<div style="border:1px solid ${col};border-left:4px solid ${col};border-radius:7px;padding:7px 10px;margin-top:8px"><b style="color:${col}">${hot ? 'Gap ABOVE normal' : cold ? 'Gap BELOW normal' : 'Gap inside its normal range'}</b>
     ${st ? `<span class="dkm"> · now ${pc(now)} vs 60-day avg ${pc(st.avg)} (range ${pc(st.lo)} to ${pc(st.hi)})${z != null ? ` · z ${z > 0 ? '+' : ''}${z.toFixed(1)}` : ''}</span>` : ''}<div style="margin-top:4px">${txt}</div></div>`;
+}
+/* 4-Dec-2026 (user): LEASE RATE card + chart (same formula as the PC Lease Rate page: lease = SOFR − forward rate; silver = spot vs COMEX at the
+   same moment, gold = slope of the COMEX curve); history Dec-2023 → copied once from the PC, then Google adds a value every New York trading day */
+function dkLease() {
+  const L = DK.lease; if (!L) return `<div class="dkg3">${dkC('Lease rate', '', DK.lease === null && DK.L ? '<div class="dkm">Lease rate not loaded yet.</div>' : dkWait)}</div>`;
+  const R = L.rows, z = R[R.length - 1], at = n => { const d = new Date(Date.parse(z[0] + 'T00:00:00Z') - n * 864e5).toISOString().slice(0, 10); const p = R.filter(r => r[0] <= d); return p.length ? p[p.length - 1] : null; };
+  const w = at(7), mo = at(30), v1 = z[1], v3 = z[2], f2 = v => v == null ? '—' : (v > 0 ? '+' : '') + v.toFixed(2) + '%', silver = L.metal === 'silver';
+  const yr = R.filter(r => r[0] >= new Date(Date.parse(z[0] + 'T00:00:00Z') - 365 * 864e5).toISOString().slice(0, 10) && r[1] != null).map(r => r[1]);
+  const hi = Math.max(...yr), lo = Math.min(...yr), avg = yr.reduce((a, b) => a + b, 0) / (yr.length || 1);
+  const tight = silver ? (v1 >= 4 ? 'hi' : v1 >= 1.5 ? 'mid' : v1 < 0 ? 'neg' : 'ok') : (v1 >= 1.5 ? 'hi' : v1 >= 0.5 ? 'mid' : v1 < -1 ? 'neg' : 'ok');
+  const read = { hi: ['<b class="up">Metal is SCARCE</b> – borrowing it costs a lot. Physical tightness supports the price; a squeeze is possible.', 'up'],
+    mid: ['<b class="up">Somewhat tight</b> – lease above normal; physical demand is firm.', 'up'], ok: ['<b>Normal</b> – enough metal to borrow; price follows the usual drivers (dollar, rates, flows).', 'na'],
+    neg: ['<b>Plenty of metal</b> – lease below zero; no physical shortage (futures pay more than interest).', 'dn'] }[tight];
+  const k = (lab, v, sub, c2) => `<div class="dkt"><span>${lab}</span><b class="${c2 || ''}">${v}</b><em class="dkm" style="font-weight:400">${sub}</em></div>`;
+  const per = (L.last && L.last.per || []).slice().sort((a, b) => a[1] - b[1]).slice(0, 8);
+  return `<div class="dkg3 dkpargrid">${dkC('Lease rate now', 'live · Google · ' + fmtDate(z[0]) + (z[5] ? ' · ' + z[5] + ' readings today' : ''), `<div class="dktiles" style="grid-template-columns:repeat(3,1fr)">${k('1-month lease', f2(v1), '1 week: ' + (w && w[1] != null ? f2(v1 - w[1]).replace('%', ' pts') : '—'), v1 > 0 ? 'up' : 'dn')}${k('3-month lease', f2(v3), '1 month: ' + (mo && mo[2] != null && v3 != null ? f2(v3 - mo[2]).replace('%', ' pts') : '—'), v3 > 0 ? 'up' : 'dn')}${k('SOFR (US rate)', z[4] == null ? '—' : z[4].toFixed(2) + '%', 'New York Fed')}</div>
+      <p style="margin-top:10px">${read[0]}</p><table style="margin-top:6px"><tbody><tr><td>1-year range (1-month)</td><td class="n">${f2(lo)} to ${f2(hi)}</td></tr><tr><td>1-year average</td><td class="n">${f2(avg)}</td></tr></tbody></table>`)}
+    ${dkC('Lease rate · history', 'gold line = 1 month · blue = 3 months · dashed = 0', dkSeg('lrng', [['3M', '3M'], ['6M', '6M'], ['1Y', '1Y'], ['2Y', '2Y'], ['ALL', 'All']], DK.lrng || '1Y') + '<div class="dkch" data-lease="1" style="height:240px"></div>', 'wide2')}
+    ${dkC('How it is worked out', silver ? 'spot vs COMEX' : 'COMEX curve', `<p>Lease rate = <b>SOFR − forward rate</b>. ${silver ? 'Forward rate = (COMEX futures ÷ spot − 1) × 360 ÷ days, read at 30 and 90 days from spot and the COMEX contracts at the <b>same moment</b>.' : 'Forward rate = the slope of the COMEX gold curve (log price vs days), spot left out – steadier for gold.'}
+      Google takes a reading every 5 minutes in busy New York hours (9:00–13:00) and keeps the day's middle value.</p>
+      <p class="dkm">High lease = metal is hard to borrow (tight physical market). Below 0 = plenty of metal. Our COMEX-based level reads a little above the London (Bloomberg) figure – watch the direction and spikes.</p>
+      ${per.length ? `<table><thead><tr><th>Contract</th><th class="n">Days</th><th class="n">Price</th><th class="n">Lots today</th></tr></thead><tbody>${per.map(p => `<tr><td>${esc(String(p[0]).replace('COMEX:', ''))}</td><td class="n">${p[1]}</td><td class="n">${nf(p[2], 2, 'en-US')}</td><td class="n">${nf(p[3], 0)}</td></tr>`).join('')}</tbody></table>` : ''}`)}</div>`;
 }
 /* 4-Dec-2026 (user): import duty is set by an ADMIN in the back panel (Settings → Import duty) and used by everyone; default = our list */
 function dkDuty(k) {
@@ -2939,7 +2966,22 @@ function dkAfter() {                       /* draw the charts placed in this vie
   el.querySelectorAll('[data-nid]').forEach(a => a.onclick = e => { e.preventDefault(); DK.nwSel = +a.dataset.nid; dkNewsPane(); el.querySelectorAll('.dkn').forEach(x => x.classList.toggle('on', x.dataset.ni === a.dataset.nid)); });
   el.querySelectorAll('input[data-par]').forEach(i => i.onchange = () => { const v = parseFloat(i.value); if (!isFinite(v)) return; DK.par[i.dataset.par] = v; try { localStorage.setItem('kediaDeskPar', JSON.stringify(DK.par)); } catch (e) {} dkRender(); });
   if ($('dkTechStrip')) dkFillTech(); if ($('dkLvTbl')) dkFillLevels(); if ($('dkMomTbl')) dkFillMom();
+  el.querySelectorAll('button[data-lrng]').forEach(b => b.onclick = () => { DK.lrng = b.dataset.lrng; dkRender(); });
   if (!window.LightweightCharts) return;
+  /* 4-Dec-2026: lease rate history chart (1 month gold, 3 months blue, 0 dashed) */
+  el.querySelectorAll('div[data-lease]').forEach(box => {
+    const R = (DK.lease || {}).rows || []; if (R.length < 2) { box.innerHTML = '<div class="dkm">No history yet.</div>'; return; }
+    const dark = DK.th === 'dark', ch = LightweightCharts.createChart(box, { autoSize: true, layout: { background: { type: 'solid', color: 'transparent' }, textColor: dark ? '#8ea2c4' : '#5b6b8a', fontSize: 11 },
+      grid: { vertLines: { color: dark ? '#14213b' : '#e4e9f2' }, horzLines: { color: dark ? '#14213b' : '#e4e9f2' } }, rightPriceScale: { borderColor: dark ? '#1b2a46' : '#d7deea' }, timeScale: { borderColor: dark ? '#1b2a46' : '#d7deea' },
+      handleScroll: { mouseWheel: false, pressedMouseMove: true }, handleScale: { mouseWheel: true, pinch: true }, crosshair: { mode: 0 } });
+    DK.charts.push(ch);
+    const pf = { type: 'custom', formatter: v => v.toFixed(2) + '%' }, t = d => Date.parse(d + 'T00:00:00Z') / 1000;
+    const s1 = ch.addLineSeries({ color: '#C9A24A', lineWidth: 2, priceFormat: pf, priceLineVisible: false }), s3 = ch.addLineSeries({ color: '#5fd0ff', lineWidth: 1.5, priceFormat: pf, priceLineVisible: false, lastValueVisible: true });
+    s1.setData(R.filter(r => r[1] != null).map(r => ({ time: t(r[0]), value: r[1] }))); s3.setData(R.filter(r => r[2] != null).map(r => ({ time: t(r[0]), value: r[2] })));
+    s1.createPriceLine({ price: 0, color: dark ? '#8ea2c4' : '#5b6b8a', lineWidth: 1, lineStyle: 2, axisLabelVisible: false });
+    const last = t(R[R.length - 1][0]), rg = DK.lrng || '1Y', from = rg === 'ALL' ? t(R[0][0]) : last - ({ '3M': 91, '6M': 182, '1Y': 365, '2Y': 730 }[rg]) * 86400;
+    try { ch.timeScale().setVisibleRange({ from, to: last + 86400 * 3 }); } catch (e) { ch.timeScale().fitContent(); }
+  });
   const dark = DK.th === 'dark', tx = dark ? '#8ea2c4' : '#5b6b8a', gr = dark ? '#14213b' : '#e4e9f2', bdc = dark ? '#1b2a46' : '#d7deea', my = DK.rseq;
   el.querySelectorAll('div[data-chart]').forEach(async box => {
     const src = box.dataset.chart, tf = box.dataset.tf || 'D', intra = /^\d+$/.test(tf);
@@ -2956,8 +2998,13 @@ function dkAfter() {                       /* draw the charts placed in this vie
     if (box.dataset.ty === 'l') { s = ch.addAreaSeries({ lineColor: '#C9A24A', topColor: 'rgba(201,162,74,.28)', bottomColor: 'rgba(201,162,74,0)', lineWidth: 2, priceFormat: pf }); s.setData(bars.map(b => ({ time: b.time, value: b.c }))); }
     else { s = ch.addCandlestickSeries({ upColor: '#22c55e', downColor: '#ef4444', borderVisible: false, wickUpColor: '#22c55e', wickDownColor: '#ef4444', priceFormat: pf }); s.setData(bars.map(b => ({ time: b.time, open: b.o, high: b.h, low: b.l, close: b.c }))); }
     const c = bars.map(b => b.c);
-    [[20, '#C9A24A', 2], [50, '#ef4444', 0], [200, dark ? '#e2e8f0' : '#14213d', 0]].forEach(([n, col, st]) => { const a = sma(c, n); const ls = ch.addLineSeries({ color: col, lineWidth: 1, lineStyle: st, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
-      ls.setData(bars.map((b, i) => a[i] == null ? null : { time: b.time, value: a[i] }).filter(Boolean)); });
+    /* 4-Dec-2026 (user): a legend ON the chart - which line is which, with today's value (20 dotted gold, 50 red, 200 white / black) */
+    const unitW = { D: 'day', W: 'week', M: 'month' }[tf] || 'bar', lg = [];
+    [[20, '#C9A24A', 2, 'dotted gold'], [50, '#ef4444', 0, 'red'], [200, dark ? '#e2e8f0' : '#14213d', 0, dark ? 'white' : 'black']].forEach(([n, col, st, word]) => { const a = sma(c, n); const ls = ch.addLineSeries({ color: col, lineWidth: n === 20 ? 2 : 1.5, lineStyle: st, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+      ls.setData(bars.map((b, i) => a[i] == null ? null : { time: b.time, value: a[i] }).filter(Boolean));
+      const v = a[a.length - 1]; lg.push(`<span><i style="display:inline-block;width:18px;border-top:2px ${st ? 'dotted' : 'solid'} ${col};vertical-align:middle;margin-right:4px"></i>${n}-${unitW} average <b>${v == null ? '—' : nf(v, dec, src === 'fut' ? 'en-IN' : 'en-US')}</b></span>`); });
+    box.style.position = 'relative';
+    box.insertAdjacentHTML('beforeend', `<div class="dklg">${lg.join('')}</div>`);
     const last = bars[bars.length - 1].time, from = box.dataset.rng === 'ALL' ? bars[0].time : Math.max(bars[0].time, rangeFrom(last, box.dataset.rng));
     try { ch.timeScale().setVisibleRange({ from, to: last + (intra ? 0 : 86400 * 2) }); } catch (e) { ch.timeScale().fitContent(); }
     /* 4-Dec-2026 (user): RSI / MACD / Choppiness under the chart like the old page; panes follow the main chart when it moves */
@@ -3044,7 +3091,7 @@ function boot() {
 }
 </script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(function () {});</script>
-<script>(function () { var V = '7452287b9a', K = 'v';
+<script>(function () { var V = '3bc512552b', K = 'v';
   function check() { try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     var n = j && j[K]; if (!n || n === V) return; try { if (sessionStorage.getItem('kediaVer') === n) return; sessionStorage.setItem('kediaVer', n); } catch (e) {}
     (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (x) { return caches.delete(x); })); }) : Promise.resolve())
