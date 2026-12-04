@@ -500,7 +500,7 @@ function navHtml() {
   const a = (v, i, t, b, r) => `<a href="#${v}" class="${VIEW === v ? 'on' : ''}">${ic(i)}<span>${t}</span>${b ? `<span class="bdg${r ? ' red' : ''}">${b}</span>` : ''}</a>`;
   const qOpenN = (QS || []).filter(q => (q.Status === 'Open' || q.Status === 'In progress') && q.canAct).length;
   /* 23-Nov-2026 (user): admin, RM and analyst can upload the website Excel files (subscribers + trading calls) until the website API is ready */
-  const up = '<div class="grp">Website data</div>' + a('upload', 'plus', 'Upload website data') + a('notes', 'edit', 'Desk notes');      /* 4-Dec-2026: admin + analyst (+ RM can view) */
+  const up = '<div class="grp">Website data</div>' + a('upload', 'plus', 'Upload website data') + a('notes', 'edit', 'Desk notes') + a('howto', 'search', 'How it works');      /* 4-Dec-2026: admin + analyst (+ RM can view); How it works = all staff */
   if (ME && ME.role === 'analyst') { $('nav').innerHTML = '<div class="grp">Research desk</div>' + a('queries', 'wait', 'Client queries', qOpenN, 1) + up; return; }
   $('nav').innerHTML = '<div class="grp">Overview</div>' + a('dash', 'dash', 'Dashboard') + a('queries', 'wait', 'Client queries', qOpenN, 1) +
     '<div class="grp">Clients</div>' + a('subs', 'users', 'Subscribers List', cl.length) + a('free', 'wait', FREE_PLAN, free) + a('expiring', 'soon', 'Expiring in 7 days', sn, 1) +
@@ -510,8 +510,8 @@ function navHtml() {
     (isAdmin() ? '<div class="grp">Settings</div>' + a('newsset', 'search', 'News settings') + a('dutyset', 'rupee', 'Import duty') : '');      /* 24-Nov-2026 / 4-Dec-2026 (user): admins only */
 }
 function route() {
-  const h = (location.hash || '#dash').slice(1); VIEW = ['dash', 'subs', 'free', 'expiring', 'expired', 'team', 'deleted', 'plans', 'history', 'sales', 'queries', 'upload', 'newsset', 'dutyset', 'notes'].includes(h) ? h : (h === 'pending' ? 'expired' : 'dash');
-  if (ME && ME.role === 'analyst' && VIEW !== 'upload' && VIEW !== 'notes') VIEW = 'queries';
+  const h = (location.hash || '#dash').slice(1); VIEW = ['dash', 'subs', 'free', 'expiring', 'expired', 'team', 'deleted', 'plans', 'history', 'sales', 'queries', 'upload', 'newsset', 'dutyset', 'notes', 'howto'].includes(h) ? h : (h === 'pending' ? 'expired' : 'dash');
+  if (ME && ME.role === 'analyst' && VIEW !== 'upload' && VIEW !== 'notes' && VIEW !== 'howto') VIEW = 'queries';
   if ((VIEW === 'team' || VIEW === 'deleted' || VIEW === 'newsset' || VIEW === 'dutyset') && !isAdmin()) VIEW = 'subs';
   $('side').classList.remove('open'); navHtml(); window.scrollTo(0, 0);
   if (VIEW === 'dash') return viewDash();
@@ -524,6 +524,7 @@ function route() {
   if (VIEW === 'newsset') return viewNewsSet();
   if (VIEW === 'dutyset') return viewDutySet();
   if (VIEW === 'notes') return viewNotes();
+  if (VIEW === 'howto') return viewHowto();
   F.tab = { subs: ['Pending', 'Soon', 'Free'].includes(F.tab) ? 'All' : F.tab, free: 'Free', pending: 'Pending', expiring: 'Soon', expired: 'Inactive', team: 'All' }[VIEW];
   F.role = VIEW === 'team' ? 'staff' : (F.role === 'staff' ? '' : F.role); F.page = 0;
   viewSubs();
@@ -1447,6 +1448,67 @@ async function viewNotes() {
   };
   draw();
 }
+/* ---------- 4-Dec-2026 (user): HOW IT WORKS - the method notes of the Desk view live HERE, not on the client page.
+   Rule: every new feature / formula gets a short entry at the TOP of HOWTO (date, title, simple English). All staff can read it. */
+const HOWTO = [
+  { d: '2026-12-04', t: 'Lease rate – Gold and Silver (Desk view → Rates & parity)', b: `
+    <p><b>What it is:</b> the cost of borrowing physical gold / silver for 1 month and 3 months, in % a year.</p>
+    <p><b>Formula:</b> Lease rate = SOFR (US dollar rate) − forward rate.</p>
+    <ul><li><b>Silver:</b> forward rate = (COMEX futures ÷ spot − 1) × 360 ÷ days. Read at 30 and 90 days, using spot and the COMEX contracts at the same moment.</li>
+    <li><b>Gold:</b> forward rate = slope of the COMEX gold curve (log price vs days), spot left out – steadier for gold.</li>
+    <li>Only contracts with at least 5 days left and traded in the last 45 minutes are used.</li></ul>
+    <p><b>When:</b> Google takes a reading every 5 minutes in busy New York hours, 9:00–13:00 NY (about 7:30–11:30 PM IST in winter, 6:30–10:30 PM in summer), Mon–Fri, and keeps the day's middle value. SOFR comes from the New York Fed once a day. No PC needed.</p>
+    <p><b>History:</b> Dec-2023 to 3-Dec-2026 copied once from the PC "Silver Lease Rate" page; after that Google adds each day itself.</p>
+    <p><b>Read on the page:</b> Silver – 4% or more = Scarce, 1.5–4% = Somewhat tight, below 0 = Plenty of metal. Gold – 1.5% or more = Scarce, 0.5–1.5% = Somewhat tight, below −1% = Plenty of metal. In between = Normal.
+    A move of 1 point or more in a week is shown as "Rising / Falling fast".</p>
+    <p><b>What to do (shown on the page):</b> Scarce = prefer buying on dips, avoid fresh shorts; Somewhat tight = dips find buyers; Normal = no signal; Plenty = a rally needs other drivers. Always with the chart – not a call by itself.</p>
+    <p class="note">Our COMEX-based level reads a little above the London (Bloomberg) figure – watch direction and spikes, not the exact number.</p>` },
+  { d: '2026-12-04', t: 'Price chart lines and panes (Desk view → Charts)', b: `
+    <ul><li><b>Dotted gold line</b> = 20-bar average. <b>Red line</b> = 50-bar average. <b>Black line</b> (white in dark mode) = 200-bar average. On Daily the bar = 1 day, on Weekly 1 week, and so on. A small label on the chart says this.</li>
+    <li><b>Chop</b> (Choppiness): high (above about 61.8) = sideways market; low (below about 38.2) = trending market.</li>
+    <li><b>RSI</b>: above 70 = overbought, below 30 = oversold. <b>MACD</b>: line above signal = upward push.</li>
+    <li>Time frames 1H, 2H, 4H, Daily, Weekly, Monthly. Candles or Line. The chart scrolls and zooms.</li></ul>` },
+  { d: '2026-12-04', t: 'Technical rating, Key levels, Momentum', b: `
+    <ul><li>Our own technicals (same as the main page), for 1H to Monthly, on MCX ₹ or International $ (buttons on top of each card).</li>
+    <li><b>Key levels:</b> support / resistance from the last finished bar; "Away" shows how far the price is, in %.</li></ul>` },
+  { d: '2026-12-04', t: 'Open interest read (OI)', b: `
+    <p>Today's OI is compared with the <b>last trading day's</b> OI of the same contract (Google saves it daily).</p>
+    <ul><li>Price up + OI up = <b>Fresh buying</b></li><li>Price down + OI up = <b>Fresh selling</b></li>
+    <li>Price up + OI down = <b>Short covering</b></li><li>Price down + OI down = <b>Long unwinding</b></li><li>OI unchanged = <b>No change</b></li></ul>` },
+  { d: '2026-12-04', t: 'Parity & arbitrage desk', b: `
+    <ul><li><b>1 · MCX vs import parity:</b> landed cost = international spot × USDINR × unit conversion × (1 + import duty). Premium / discount = MCX vs landed cost.</li>
+    <li><b>2 · MCX vs COMEX:</b> the same with the COMEX futures price.</li>
+    <li><b>3 · COMEX futures vs spot:</b> the carry (for copper: COMEX vs LME; for energy: contango / backwardation).</li>
+    <li><b>4 · MCX near vs next month:</b> carry in % a year vs fair (US about 4.5%, India about 7%).</li>
+    <li><b>Read:</b> today's gap vs its own 60-day normal. Beyond 1.5 times the usual swing = "unusual" – that is when a buy / sell idea is shown. If 60 days of history are not loaded, no read is shown.</li>
+    <li>Import duty comes from <b>Settings → Import duty</b> (admins set it once, everyone uses it).</li></ul>` },
+  { d: '2026-12-04', t: 'Funds positioning – CFTC COT', b: `
+    <ul><li>Source: CFTC (US regulator) weekly report, free. Data is as of <b>Tuesday</b>, released <b>Friday</b> night US time (Saturday early morning IST).</li>
+    <li>For Gold, Silver, Copper, Crude oil, Natural gas. Shows managed money (funds), swap dealers (banks), small traders.</li>
+    <li>Longs up = fresh buying by funds; longs down = long unwinding; shorts up = fresh selling; shorts down = short covering.</li></ul>` },
+  { d: '2026-12-04', t: 'Economic data – expected impact', b: `
+    <ul><li>Country filter (US, India, China, Euro area, UK, Japan …).</li>
+    <li><b>Expected impact</b> = what it means for the commodity if the figure comes out <b>at the forecast</b>, compared with the previous figure. After release, the actual figure is read instead.</li></ul>` },
+  { d: '2026-12-04', t: 'News pane', b: `
+    <ul><li>Headline + short summary; "Read more" opens the full story on the publisher's site (it cannot open inside our page).</li>
+    <li>Sources follow <b>Settings → News settings</b>. News with "kedia" in it is never shown.</li></ul>` },
+  { d: '2026-12-04', t: 'Desk notes, Decision board, Gold ETFs', b: `
+    <ul><li>Points added in <b>Website data → Desk notes</b> (admin / analyst) show in the Desk view Decision board with date and source.</li>
+    <li>Gold ETFs: live price of GLD (US) and Gold BeES (India). ETF tonnes / FedWatch / CME margins have no free live feed – type them in Desk notes.</li></ul>` },
+  { d: '2026-12-04', t: 'Desk view – who sees it and where data comes from', b: `
+    <ul><li>Menu "New · Desk view" – <b>staff only</b> (admin, RM, analyst). Clients do not see it.</li>
+    <li>All data comes live from Google (prices every few minutes, Google saves its own history). The office PC is not needed.</li>
+    <li>"What is live?" button on the page lists what is live and what is typed by the team.</li></ul>` }
+];
+function viewHowto() {
+  title('How it works', 'How every number in the Desk view is worked out – for the team (not shown to clients)');
+  const draw = q => {
+    q = (q || '').toLowerCase(); const L = HOWTO.filter(x => !q || (x.t + ' ' + x.b).toLowerCase().includes(q));
+    $('hwList').innerHTML = L.length ? L.map(x => `<details class="card" style="padding:0"><summary style="cursor:pointer;padding:12px 16px;font-weight:700">${esc(x.t)} <span class="note" style="font-weight:400">· added ${fmtD(x.d)}</span></summary><div class="bd left" style="line-height:1.55">${x.b}</div></details>`).join('') : '<div class="card"><div class="empty">Nothing found</div></div>';
+  };
+  $('content').innerHTML = `<div class="card"><div class="bd left"><input id="hwQ" placeholder="Search, e.g. lease, OI, parity" style="width:100%;max-width:420px"></div></div><div id="hwList"></div>`;
+  $('hwQ').oninput = e => draw(e.target.value); draw('');
+}
 let NRULES = null, NCOMM = [];
 async function viewNewsSet() {
   title('News settings', 'Add or block news sources for the news on the app and web pages (admins only)');
@@ -1649,7 +1711,7 @@ function setup() {
 }
 setup();
 </script>
-<script>(function () { var V = 'a81027b66b', K = 'va';
+<script>(function () { var V = 'd18f475096', K = 'va';
   function check() { try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     var n = j && j[K]; if (!n || n === V) return; try { if (sessionStorage.getItem('kediaVer') === n) return; sessionStorage.setItem('kediaVer', n); } catch (e) {}
     (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (x) { return caches.delete(x); })); }) : Promise.resolve())
