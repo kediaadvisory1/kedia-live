@@ -455,6 +455,17 @@ body.deskmain #hBtns, body.deskmain #btnMore { display: none !important; }
   #arbTbl th:nth-child(3), #arbTbl td:nth-child(3), #arbTbl th:nth-child(7), #arbTbl td:nth-child(7), #arbTbl th:nth-child(10), #arbTbl td:nth-child(10) { display: none; }
   #arbTbl td:last-child { min-width: 200px; }
 }
+/* 5-Dec-2026: chart zoom buttons + full-screen chart card (dkZoomUi / dkFullScreen) */
+.dkzm { position: absolute; left: 6px; bottom: 34px; z-index: 6; display: flex; gap: 4px; }
+.dkzm button { width: 30px; height: 28px; padding: 0; border-radius: 7px; border: 1px solid var(--dbd); background: var(--dpn); color: var(--dtx); font: inherit; font-size: 16px; font-weight: 800; line-height: 1; cursor: pointer; opacity: .88; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.dkzm button:hover, .dkzm button:active { opacity: 1; border-color: var(--dgo); color: var(--dgo); }
+@media (pointer: coarse) { .dkzm button { width: 36px; height: 34px; font-size: 18px; } }
+body.dkfsOn { overflow: hidden; }
+.dkc.dkfs { position: fixed; inset: 0; z-index: 9000; margin: 0; border-radius: 0; overflow: auto; max-height: none; padding: 10px 12px calc(14px + env(safe-area-inset-bottom)); grid-column: auto; }
+.dkc.dkfs .bd { max-height: none !important; overflow: visible !important; }
+.dkc.dkfs .dkch { height: 62vh !important; }
+.dkc.dkfs:not(:has(.dkpane)) .dkch { height: calc(100vh - 120px) !important; }
+.dkc.dkfs .dkpane { height: 90px; }
 /* ============================================================ KEDIA RESPONSIVE LAYOUT (4-Dec-2026, user: "full page responsive like Technical Desk")
    keep this block LAST. Full width on big screens, tablet tweaks, phone layout. */
 .wrap, footer, .tabs .in { max-width: none; width: 100%; padding-left: clamp(10px, 1.6vw, 30px); padding-right: clamp(10px, 1.6vw, 30px); }
@@ -2446,6 +2457,35 @@ const dkC = (title, note, body, x) => `<div class="dkc ${x || ''}"><h4><span>${t
 /* clients (main page): no "Not live yet" cards - only the plain "No ... for this commodity" notes */
 const dkTodo = (title, what, how) => dkClient() ? (/^No /.test(what) ? `<div class="dkc"><h4><span>${title}</span></h4><div class="bd"><p class="dkm">${what}</p></div></div>` : '') : `<div class="dkc dkph"><h4><span>${title}</span><small class="dkno">Not live yet</small></h4><div class="bd"><p>${what}</p><p class="dkm">${how}</p></div></div>`;
 const dkWait = '<div class="dkm">Loading…</div>';
+/* 5-Dec-2026 (user: "in the app we cannot zoom the charts properly - make it user friendly"): every Desk chart gets
+   + / − / reset / full-screen buttons; one finger moves the chart sideways, an up-down swipe scrolls the PAGE (not stuck),
+   two fingers pinch-zoom. Full screen = the whole card (with RSI / MACD panes) fills the phone; ✕ or Esc closes it. */
+const DK_TOUCH = matchMedia('(pointer: coarse)').matches;
+function dkNewChart(box, opts) {
+  const ch = LightweightCharts.createChart(box, opts);
+  try { ch.applyOptions({ handleScroll: { horzTouchDrag: true, vertTouchDrag: false }, handleScale: { pinch: true, axisPressedMouseMove: true, axisDoubleClickReset: true }, kineticScroll: { touch: true, mouse: false } }); } catch (e) {}
+  dkZoomUi(box, ch); return ch;
+}
+function dkZoomUi(box, ch) {
+  let r0 = null; setTimeout(() => { try { r0 = ch.timeScale().getVisibleLogicalRange(); } catch (e) {} }, 0);
+  box.style.position = 'relative'; box._ch = ch;
+  box.insertAdjacentHTML('beforeend', '<div class="dkzm"><button data-z="in" title="Zoom in">+</button><button data-z="out" title="Zoom out">−</button><button data-z="fit" title="Reset">⟲</button><button data-z="fs" title="Full screen">⛶</button></div>');
+  const bar = box.lastElementChild;
+  const zoom = f => { const ts = ch.timeScale(), r = ts.getVisibleLogicalRange(); if (!r) return; const len = Math.max(8, (r.to - r.from) * f); ts.setVisibleLogicalRange({ from: r.to - len, to: r.to }); };
+  bar.addEventListener('pointerdown', e => e.stopPropagation());
+  bar.querySelectorAll('button').forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation(); const z = b.dataset.z;
+    if (z === 'in') zoom(0.6); else if (z === 'out') zoom(1.6);
+    else if (z === 'fit') { if (r0) ch.timeScale().setVisibleLogicalRange(r0); else ch.timeScale().fitContent(); }
+    else dkFullScreen(box.closest('.dkc'), b); });
+}
+function dkFullScreen(card, btn) {
+  if (!card) return; const on = !card.classList.contains('dkfs');
+  document.querySelectorAll('.dkc.dkfs').forEach(c => c.classList.remove('dkfs'));
+  card.classList.toggle('dkfs', on); document.body.classList.toggle('dkfsOn', on);
+  card.querySelectorAll('.dkzm button[data-z="fs"]').forEach(b => { b.textContent = on ? '✕' : '⛶'; b.title = on ? 'Close full screen' : 'Full screen'; });
+  if (on) card.scrollTop = 0;
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.querySelector('.dkc.dkfs')) dkFullScreen(document.querySelector('.dkc.dkfs')); });
 /* 4-Dec-2026 (user): STOCKS tab - base metals (LME / SHFE / COMEX + cash-3M + LME vs Shanghai) and energy (EIA weekly) */
 const DK_STK = ['GOLD', 'SILVER', 'COPPER', 'ALUMINIUM', 'ZINC', 'LEAD', 'NICKEL', 'CRUDEOIL', 'NATURALGAS'];
 /* 4-Dec-2026 (user): gold / silver brief - spot, ratio, East vs West, miners (daily bars via /api/bars) */
@@ -2454,7 +2494,7 @@ const DK_PM_SYMS = ['TVC:GOLD', 'TVC:SILVER', 'FX:USDINR', 'FX_IDC:USDCNY', 'AME
 const dkTabs = k => dkIsME(k)
   ? [['ov', 'Overview'], ['ch', 'Chart & curve'], ['rt', 'Rates & parity']].concat(DK_STK.includes(k) ? [['sk', /CRUDE|GAS/.test(k) ? 'Inventories' : DK_PM[k] ? 'Stocks & flows' : 'Stocks & spreads']] : [])
     .concat([['dr', 'Drivers & flows'], ['ss', 'Seasonality'], ['ec', 'Economic data'], ['nw', 'News'], ['kc', 'KEDIA calls'], ['ab', 'What is live']])   /* 4-Dec-2026 (user): Data analysis removed - its OI part is in Chart & curve; Seasonality back from the old page */
-  : [['ov', 'Overview'], ['ch', 'Chart & curve'], ['rt', 'Spot & basis'], ['da', 'Arrivals, trade & stock'], ['dr', 'Drivers & outlook'], ['ss', 'Seasonality'], ['ec', 'Weather'], ['nw', 'News'], ['kc', 'KEDIA calls'], ['ab', 'What is live']];
+  : [['ov', 'Overview'], ['ch', 'Chart & curve'], ['rt', 'Spot & basis'], ['da', 'Arrivals & trade'], ['dm', 'Demat stock'], ['dr', 'Drivers & outlook'], ['ss', 'Seasonality'], ['ec', 'Weather'], ['nw', 'News'], ['kc', 'KEDIA calls'], ['ab', 'What is live']];
 function dkDaily() {                       /* daily bars + today's live session (same rule as withLive) */
   const g = dkG(), b = DK.fut.slice();
   if (g && g.src === 'live' && g.update_time && g.open) { const day = dstr(g.update_time + IST), t = Date.parse(day + 'T00:00:00Z') / 1000, bar = { time: t, o: g.open, h: g.high, l: g.low, c: g.close };
@@ -2469,6 +2509,11 @@ function dkSpark(v, w = 130, h = 36) {
 const dkChg = (b, days) => { if (!b || b.length < 2) return null; const last = b[b.length - 1], r = retAt(b, last.time - days * 86400); return r ? (last.c / r - 1) * 100 : null; };
 const dkYtd = b => { if (!b || b.length < 2) return null; const last = b[b.length - 1], r = retAt(b, rangeFrom(last.time, 'YTD') - 1); return r ? (last.c / r - 1) * 100 : null; };
 
+/* 5-Dec-2026: saved copies of Desk answers (Cache Storage) so a commodity opens at once with the last data, then refreshes.
+   KEDIA calls are never saved (they depend on the user's plan). If the browser blocks storage, nothing is saved (old speed). */
+const DK_CN = 'kedia-desk-v1', dkCKey = p => new URL('/__kedia_desk' + p, location.href).href;
+async function dkCGet(p) { try { if (!window.caches) return null; const c = await caches.open(DK_CN), r = await c.match(dkCKey(p)); return r ? await r.json() : null; } catch (e) { return null; } }
+function dkCPut(p, v) { try { if (!window.caches) return; caches.open(DK_CN).then(c => c.put(dkCKey(p), new Response(JSON.stringify(v), { headers: { 'Content-Type': 'application/json' } }))).catch(() => {}); } catch (e) {} }
 async function deskOpen() {
   /* 4-Dec-2026 (main page): commodity from the address; one outside the user's plan shows the lock card (no data asked for) */
   const w = DK_WANT; DK_WANT = null;
@@ -2483,34 +2528,53 @@ async function deskOpen() {
 }
 async function dkLoad(k) {
   const my = ++DK.seq, s = S[k];
-  Object.assign(DK, { ck: k, L: null, fut: [], intl: [], peers: {}, news: null, eco: null, calls: null, arr: null, w: null, trade: null, ser: {}, cot: null, nwSel: null, notes: null, lease: null, stk: null, dm: null, trf: null });
+  Object.assign(DK, { ck: k, L: null, fut: [], intl: [], peers: {}, news: null, eco: null, calls: null, arr: null, w: null, trade: null, ser: {}, cot: null, nwSel: null, notes: null, lease: null, stk: null, dm: null, trf: null, cached: false });
   if (!s.intl || s.spotOnly) DK.tsrc = 'fut';
   if (!dkTabs(k).some(t => t[0] === DK.tab)) DK.tab = 'ov';
   dkRender();
-  const j = async p => { try { return await api(p); } catch (e) { return null; } };
-  const ser = async src => { const r = await j(`/api/series?c=${k}&src=${src}&tf=D&n=5000`); return r && r.bars ? normDaily(toBars(r.bars)) : []; };
-  const early = [j(`/api/news?c=${k}`), j(`/api/calls?c=${k}`)];        /* 4-Dec-2026: start news + calls at once (News tab shows quicker) */
-  DK.L = await j(`/api/live?c=${k}`); DK.at = Date.now(); if (my !== DK.seq) return; dkRender();
-  DK.fut = await ser('fut'); if (s.intl && !s.spotOnly) DK.intl = await ser('intl'); if (my !== DK.seq) return; dkRender();
-  early.forEach((p, i) => p.then(r => { if (my !== DK.seq) return; if (i) DK.calls = r; else DK.news = r; dkPart(my); }));
+  /* 5-Dec-2026 (user: "pages take time to load"): every Google call takes 2-6 s. Now (1) the LAST saved copy of each answer
+     (Cache Storage on this phone / PC) is shown at once, then replaced by the fresh answer; (2) live price + both price
+     histories are asked at the same time (were one after another); (3) the 18-28 related prices come in ONE call. */
+  const j = async p => { try { const r = await api(p); if (r && !r.error && !/\/api\/calls/.test(p)) dkCPut(p, r); return r; } catch (e) { return null; } };
+  const jE = async p => { try { const r = await api(p); if (r && !r.error) dkCPut(p, r); return r || { error: 'Not available right now.' }; } catch (e) { return { error: (e && e.message) || 'Not available right now.' }; } };
+  const bars = r => r && r.bars ? normDaily(toBars(r.bars)) : null;
+  const P = { L: `/api/live?c=${k}`, fut: `/api/series?c=${k}&src=fut&tf=D&n=5000`, intl: `/api/series?c=${k}&src=intl&tf=D&n=5000`, news: `/api/news?c=${k}`,
+    eco: `/api/eco?c=${k}&all=1`, arr: `/api/arrivals?c=${k}`, w: `/api/weather?c=${k}`, trade: `/api/trade?c=${k}`, cot: `/api/cot?c=${k}`, notes: `/api/notes?c=${k}`,
+    stk: `/api/stocks?c=${k}`, dm: `/api/demat?c=${k}`, lease: `/api/lease?c=${k}`, dmAll: '/api/dematall' };
+  const F = { L: r => r, fut: r => bars(r), intl: r => bars(r), news: r => r, eco: r => r, arr: r => r, w: r => r, trade: r => r, cot: r => r && r.rows ? r : null, notes: r => r && r.notes ? r : { notes: [] },
+    stk: r => r && r.kind ? r : false, dm: r => r && r.rows ? r : false, lease: r => r && r.rows ? r : null, dmAll: r => r && r.rows ? r : false };
+  const want = { L: 1, fut: 1, intl: s.intl && !s.spotOnly, news: 1, eco: s.eco, arr: s.agmark, w: s.weather, trade: s.trade, cot: COT_KEYS.includes(k), notes: 1, stk: DK_STK.includes(k), dm: DK_DEMAT.includes(k), lease: DK_LEASE_CK[k], dmAll: !dkIsME(k) };
+  const syms = [...new Set((s.intl ? ['FX:USDINR', s.intl.fut] : []).concat(DK_PM[k] ? DK_PM_SYMS : []).concat([...(s.ticker || []), ...(s.peers || [])].map(x => x[1])).concat(s.peerBase ? [s.peerBase] : []))].filter(Boolean).slice(0, DK_PM[k] ? 28 : 18);
+  const pmPath = `/api/barsm?syms=${encodeURIComponent(syms.join(','))}&res=1D&n=300`;
+  /* 1. saved copy first */
+  const keys = Object.keys(P).filter(x => want[x]), saved = await Promise.all(keys.map(x => dkCGet(P[x]))), pmSaved = syms.length ? await dkCGet(pmPath) : null;
+  if (my !== DK.seq) return;
+  let had = false; keys.forEach((x, i) => { const v = saved[i] && F[x](saved[i]); if (v != null && v !== false) { DK[x] = v; had = true; } });
+  if (pmSaved && pmSaved.bars) Object.entries(pmSaved.bars).forEach(([sy, b]) => { if (b && b.length) DK.peers[sy] = normDaily(toBars(b)); });
+  if (had) { DK.at = Date.now(); DK.cached = true; dkRender(); }
+  /* 2. fresh answers - a failed call keeps the saved copy */
+  const keep = (x, r) => { const v = F[x](r); if (v != null && v !== false) DK[x] = v; else if (DK[x] == null || DK[x] === false || !saved[keys.indexOf(x)]) DK[x] = v; };
+  const early = [j(P.news), j(`/api/calls?c=${k}`)];        /* 4-Dec-2026: start news + calls at once (News tab shows quicker) */
+  const pF = j(P.fut), pI = want.intl ? j(P.intl) : null;
+  const rL = await j(P.L); if (my !== DK.seq) return; if (rL) { DK.L = rL; DK.at = Date.now(); } dkRender();
+  const [rF, rI] = await Promise.all([pF, pI]); if (my !== DK.seq) return;
+  keep('fut', rF); if (!DK.fut) DK.fut = []; if (want.intl) { keep('intl', rI); if (!DK.intl) DK.intl = []; } DK.cached = false; dkRender();
+  early.forEach((p, i) => p.then(r => { if (my !== DK.seq) return; if (i) DK.calls = r; else keep('news', r); dkPart(my); }));
   const side = early.slice();
-  if (s.eco) side.push(j(`/api/eco?c=${k}&all=1`).then(r => DK.eco = r));
+  if (s.eco) side.push(j(P.eco).then(r => keep('eco', r)));
   /* 4-Dec-2026: keep the server's message (e.g. "arrivals history is being filled") instead of null = "Loading…" for ever */
-  const jE = async p => { try { return (await api(p)) || { error: 'Not available right now.' }; } catch (e) { return { error: (e && e.message) || 'Not available right now.' }; } };
-  if (s.agmark) side.push(jE(`/api/arrivals?c=${k}`).then(r => DK.arr = r));
-  if (s.weather) side.push(jE(`/api/weather?c=${k}`).then(r => DK.w = r));
-  if (s.trade) side.push(jE(`/api/trade?c=${k}`).then(r => DK.trade = r));
+  if (s.agmark) side.push(jE(P.arr).then(r => { if (!(r.error && DK.arr && !DK.arr.error)) DK.arr = r; }));
+  if (s.weather) side.push(jE(P.w).then(r => { if (!(r.error && DK.w && !DK.w.error)) DK.w = r; }));
+  if (s.trade) side.push(jE(P.trade).then(r => { if (!(r.error && DK.trade && !DK.trade.error)) DK.trade = r; }));
   if (s.bm && !DK.arb) side.push(j('/api/basearb').then(r => DK.arb = r));
   if (!DK.set) side.push(j(`/api/settings?c=${k}`).then(r => { DK.set = r && r.duty ? r : { duty: {} }; }));     /* admin-set import duty */
-  if (COT_KEYS.includes(k)) side.push(j(`/api/cot?c=${k}`).then(r => DK.cot = r && r.rows ? r : null));          /* CFTC positioning */
-  side.push(j(`/api/notes?c=${k}`).then(r => DK.notes = r && r.notes ? r : { notes: [] }));                       /* Desk notes (back panel) */
-  if (DK_STK.includes(k)) side.push(j(`/api/stocks?c=${k}`).then(r => DK.stk = r && r.kind ? r : false));        /* Stocks tab (Google) */
-  if (DK_DEMAT.includes(k)) side.push(j(`/api/demat?c=${k}`).then(r => DK.dm = r && r.rows ? r : false));      /* agri: NCDEX demat stock (Google) */
-  if (DK_LEASE_CK[k]) side.push(j(`/api/lease?c=${k}`).then(r => DK.lease = r && r.rows ? r : null));   /* lease rate (gold / silver) or tightness rate (crude / copper) - Google */
-  /* USDINR + COMEX first (parity history), then the rest; 4 at a time (many at once made the server answer 500), one retry */
-  const syms = [...new Set((s.intl ? ['FX:USDINR', s.intl.fut] : []).concat(DK_PM[k] ? DK_PM_SYMS : []).concat([...(s.ticker || []), ...(s.peers || [])].map(x => x[1])).concat(s.peerBase ? [s.peerBase] : []))].filter(Boolean).slice(0, DK_PM[k] ? 28 : 18);
+  ['cot', 'notes', 'stk', 'dm', 'lease', 'dmAll'].forEach(x => { if (want[x]) side.push(j(P[x]).then(r => keep(x, r))); });   /* positioning, Desk notes, stocks, demat, lease */
+  /* related prices: ONE call (/api/barsm); if that fails, the old way (4 at a time, one retry) */
   const one = async sym => { for (let t = 0; t < 2; t++) { const r = await j(`/api/bars?sym=${encodeURIComponent(sym)}&res=1D&n=300`); if (r && r.bars && r.bars.length) { DK.peers[sym] = normDaily(toBars(r.bars)); return; } } };
-  side.push((async () => { const q = syms.slice(); await Promise.all([0, 1, 2, 3].map(async () => { while (q.length) { if (my !== DK.seq) return; await one(q.shift()); } })); })());
+  if (syms.length) side.push((async () => {
+    const r = await j(pmPath); if (my !== DK.seq) return;
+    if (r && r.bars && typeof r.bars === 'object' && !Array.isArray(r.bars)) { Object.entries(r.bars).forEach(([sy, b]) => { if (b && b.length) DK.peers[sy] = normDaily(toBars(b)); }); return; }
+    const q = syms.filter(sy => !DK.peers[sy]); await Promise.all([0, 1, 2, 3].map(async () => { while (q.length) { if (my !== DK.seq) return; await one(q.shift()); } })); })());
   /* 4-Dec-2026 FIX (user: "News tab not working on any item"): the tab waited for ALL side data (28 slow price series on Google
      = minutes of "Loading…"). Now any piece that lands re-draws the open tab while it still shows "Loading…" (max once per 1.5 s,
      never while the user types in a box) */
@@ -2534,11 +2598,12 @@ async function dkLive() {                   /* every 30 s: new prices into the h
 }
 function dkStat() {
   const L = DK.L; if (!L) return 'loading…';
+  if (DK.cached) return `<i style="background:#f59e0b"></i>Saved copy · prices ${L.meta && L.meta.quotesAt ? fmtDT(L.meta.quotesAt) : '—'} · getting fresh data…`;
   return `<i style="${L.live ? '' : 'background:var(--dmu)'}"></i>${L.live ? 'Live' : 'Market closed'} · same data as Commodity Live · prices ${L.meta && L.meta.quotesAt ? fmtDT(L.meta.quotesAt) : '—'} · page refreshes prices every 30 s`;
 }
 function dkRender() {
   const el = $('deskView'); if (!el) return;
-  DK.charts.forEach(c => { try { c.remove(); } catch (e) {} }); DK.charts = []; DK.rseq++;
+  DK.charts.forEach(c => { try { c.remove(); } catch (e) {} }); DK.charts = []; DK.rseq++; document.body.classList.remove('dkfsOn');
   el.classList.toggle('lt', DK.th === 'light');
   /* 4-Dec-2026 (main page): commodities outside the user's plan stay in the list with a 🔒 (click = lock card), like the old menu */
   const ks = Object.keys(S).filter(k => CFG[k] && (DK.grp === 'ME' ? dkIsME(k) : !dkIsME(k)) && (DESK_MAIN || !locked(k)));
@@ -2576,6 +2641,7 @@ function dkBody() {
   if (t === 'ch') return dkCh();
   if (t === 'rt') return me ? dkRt() : dkBasis();
   if (t === 'sk') return dkStk();
+  if (t === 'dm') return dkDmTab();               /* 5-Dec-2026 (user): Agri - own Demat stock tab */
   if (t === 'ss') return dkSeason();
   if (t === 'da') return me ? dkDa() : dkArr();
   if (t === 'dr') return dkDr();
@@ -2700,7 +2766,7 @@ function dkCh() {
   if (!DK_TTF.some(x => x[0] === DK.ctf)) DK.ctf = 'D';
   const tfn = DK_TTF.find(x => x[0] === DK.ctf)[1], rng = DEF_RNG[DK.ctf];
   const ctl = (s.intl && !s.spotOnly ? dkSeg('csrc', [['fut', 'MCX ₹'], ['intl', 'International $']], DK.csrc || 'fut') : '') +
-    `<div style="display:flex;flex-wrap:wrap;gap:0 22px;align-items:center">${dkSeg('ctf', DK_TTF, DK.ctf)}${seg('ty', [['c', 'Candles'], ['l', 'Line']], DK.ty)}<span class="dkm" style="margin-bottom:6px">mouse wheel = zoom · drag = move</span></div>`;
+    `<div style="display:flex;flex-wrap:wrap;gap:0 22px;align-items:center">${dkSeg('ctf', DK_TTF, DK.ctf)}${seg('ty', [['c', 'Candles'], ['l', 'Line']], DK.ty)}<span class="dkm" style="margin-bottom:6px">${DK_TOUCH ? 'two fingers = zoom · one finger = move · + / − / ⛶ buttons on the chart' : 'mouse wheel = zoom · drag = move · + / − / ⛶ buttons on the chart'}</span></div>`;
   const csrc = s.intl && !s.spotOnly ? (DK.csrc || 'fut') : 'fut', cname = csrc === 'fut' ? (CFG[DK.ck].fut || CFG[DK.ck].tab) : s.intl.name;
   const oiTot = cv.reduce((a, c) => a + (c.oi || 0), 0), oiPrevTot = cv.reduce((a, c) => a + (c.oiPrev || 0), 0), hasPrev = cv.some(c => c.oiPrev != null);
   const oiRead = (dp, doi) => dp == null || doi == null ? ['—', 'na'] : doi === 0 ? ['No change', 'na'] : dp >= 0 && doi > 0 ? ['Fresh buying', 'up'] : dp < 0 && doi > 0 ? ['Fresh selling', 'dn'] : dp >= 0 && doi < 0 ? ['Short covering', 'up'] : ['Long unwinding', 'dn'];
@@ -3295,7 +3361,7 @@ function dkArr() {
         dkC('Last 12 months', 'tonnes', `<table><thead><tr><th>Month</th><th class="n">Quantity</th><th class="n">vs last yr</th><th class="n">US$ Mn</th><th class="n">$ per t</th></tr></thead><tbody>${Array.from({ length: 12 }, (_, i) => { const k = trAdd(Sx.L, -i), v = F.m[k], l = F.m[trAdd(k, -12)];
           return `<tr><td>${trName(k)}</td><td class="n">${v ? t(v[2]) : '—'}</td>${cell(v && l && l[2] ? (v[2] / l[2] - 1) * 100 : null, 0)}<td class="n">${v ? nf(v[0], 1, 'en-US') : '—'}</td><td class="n">${v && v[2] ? nf(v[0] * 1e6 / v[2], 0, 'en-US') : '—'}</td></tr>`; }).join('')}</tbody></table>`) +
         dkC(`${P.main === 'export' ? 'Buyer' : 'Supplier'} countries`, F.topMonths ? `${trName(F.topMonths[0])} – ${trName(F.topMonths[1])}` : '12 months', top.length ? `<table><thead><tr><th>Country</th><th class="n">Quantity</th><th class="n">Share</th><th class="n">vs yr before</th></tr></thead><tbody>${top.map(r => `<tr><td>${esc(tcase(r[0]))}</td><td class="n">${t(r[1])}</td><td class="n">${(r[1] / base * 100).toFixed(1)}%</td>${r[3] >= 10 ? cell((r[1] / r[3] - 1) * 100, 0) : '<td class="n na">new</td>'}</tr>`).join('')}</tbody></table>` : '<div class="dkm">No country data.</div>'); } }
-  return `<div class="dksh"><span>Mandi arrivals</span></div><div class="dkg3">${arr}</div><div class="dksh"><span>Exports &amp; imports</span></div><div class="dkg3">${tr}</div><div class="dksh"><span>NCDEX warehouse (demat) stock</span></div><div class="dkg3">${dkDemat()}</div>`;
+  return `<div class="dksh"><span>Mandi arrivals</span></div><div class="dkg3">${arr}</div><div class="dksh"><span>Exports &amp; imports</span></div><div class="dkg3">${tr}</div>`;   /* 5-Dec-2026: demat stock moved to its own tab */
 }
 function dkDemat() {
   if (!DK_DEMAT.includes(DK.ck)) return dkC('NCDEX warehouse stock', '', `<div class="dkm">${S[DK.ck].spotOnly && !['GUARKORMA', 'PEPPER'].includes(DK.ck) ? 'No NCDEX futures now, so there is no exchange warehouse stock for this commodity.' : 'NCCL does not report a demat stock for this contract.'} Balance sheets (yearly supply – demand) can be typed by the team in Desk notes.</div>`, 'wide');
@@ -3311,6 +3377,24 @@ function dkDemat() {
       <p class="dkm" style="margin-top:6px">${X.rr}</p><p class="dkm">What to do: falling stock + rising price = genuine tightness (hold longs, avoid fresh shorts near expiry); building stock + heavy fresh booking = supply coming to the exchange (rallies may fade).</p>`) +
     dkC('By location', D.loc ? 'NCCL · ' + fmtDate(D.loc.d) : '', lc.length ? `<table><thead><tr><th>Location</th><th class="n">Free</th><th class="n">Pledged</th><th class="n">In process</th><th class="n">Share</th></tr></thead><tbody>${lc.slice().sort((a, b) => (b[2] + b[3] + b[4]) - (a[2] + a[3] + a[4])).map(r => `<tr><td>${esc(r[1])}${lc.some(z => z[0] !== lc[0][0]) ? ` <span class="dkm">${esc(r[0])}</span>` : ''}</td><td class="n">${nf(r[2], 0)}</td><td class="n">${nf(r[3], 0)}</td><td class="n">${nf(r[4], 0)}</td><td class="n">${((r[2] + r[3] + r[4]) / tot * 100).toFixed(0)}%</td></tr>`).join('')}</tbody></table>${(D.loc.wsrLoc || []).length ? `<div class="dkm" style="margin-top:4px">Fresh booking by location: ${D.loc.wsrLoc.map(x => `${esc(x[0])} ${nf(x[1], 0)} t`).join(' · ')}</div>` : ''}` : '<div class="dkm">No location split.</div>') +
     dkC('Demat stock vs open interest', 'gold = stock (t) · blue dashed = OI (t) · bars = fresh booking', '<div class="dkch" data-ag="dm" style="height:260px"></div>', 'wide');
+}
+/* 5-Dec-2026 (user: "put demat stock in Agri, for stocks"): Agri tab = this commodity's demat stock (detail + chart) and one table of
+   EVERY NCDEX commodity (/api/dematall). Click a row = open that commodity (same tab); commodities outside the plan show 🔒. */
+function dkDmTab() {
+  const A = DK.dmAll, nm = k => esc(CFG[k] ? CFG[k].tab : k);
+  let all;
+  if (A == null) all = dkC('All NCDEX commodities · demat stock', '', dkWait, 'wide');
+  else if (!A || !A.rows || !A.rows.length) all = dkC('All NCDEX commodities · demat stock', '', '<div class="dkm">Not available right now.</div>', 'wide');
+  else { const R = A.rows.slice().sort((a, b) => nm(a.ck).localeCompare(nm(b.ck))), t = v => v == null ? '—' : nf(v, 0);
+    const row = r => { const lk = !CFG[r.ck] || locked(r.ck), me = r.ck === DK.ck, ratio = r.oi ? r.stk / r.oi * 100 : null;
+      const read = r.m1 == null ? '' : r.m1 <= -10 ? '<span class="up">falling – supportive</span>' : r.m1 >= 10 ? '<span class="dn">building – pressure</span>' : '<span class="na">steady</span>';
+      if (lk) return `<tr><td>${nm(r.ck)} 🔒</td><td colspan="9" class="dkm">Not in your plan</td></tr>`;
+      return `<tr${me ? ' style="background:var(--din)"' : ''}><td><a href="#${r.ck.toLowerCase()}" data-ck="${r.ck}" style="color:var(--dtx);font-weight:700;text-decoration:none">${nm(r.ck)}</a>${me ? ' <span class="dkgold">◀</span>' : ''}</td>
+        <td class="n"><b>${t(r.stk)}</b></td>${cell(r.d1, 1)}${cell(r.w1, 1)}${cell(r.m1, 1)}${cell(r.m3, 1)}<td class="n">${ratio == null ? '—' : ratio.toFixed(0) + '%'}</td><td class="n">${t(r.wsr5)}</td>
+        <td class="n">${r.lo == null ? '—' : t(r.lo) + ' – ' + t(r.hi)}</td><td>${read} <span class="dkm">${fmtDate(r.d)}</span></td></tr>`; };
+    all = dkC('All NCDEX commodities · demat stock', 'live · NCCL (NCDEX) · tonnes · click a name to open it', `<div style="overflow-x:auto"><table><thead><tr><th>Commodity</th><th class="n">Stock (t)</th><th class="n">1 day</th><th class="n">1 week</th><th class="n">1 month</th><th class="n">3 months</th><th class="n">Stock ÷ OI</th><th class="n">Fresh booking, 5 reports</th><th class="n">1-year range</th><th>Read · date</th></tr></thead><tbody>${R.map(row).join('')}</tbody></table></div>
+      <div class="dkm" style="margin-top:6px">Falling stock = less ready supply at the exchange (supportive). Building stock + heavy fresh booking = supply coming in (rallies may fade). Stock bigger than open interest can press longs near expiry; very small stock vs OI = squeeze risk for shorts.</div>`, 'wide'); }
+  return `<div class="dksh"><span>${nm(DK.ck)} · NCDEX warehouse (demat) stock</span></div><div class="dkg3">${dkDemat()}</div><div class="dksh"><span>All NCDEX commodities</span></div><div class="dkg3">${all}</div>`;
 }
 function dkDr() {
   const s = S[DK.ck], L = DK.L, base = DK.peers[s.peerBase] || (s.spotOnly ? dkDaily() : null);
@@ -3500,7 +3584,7 @@ function dkAfter() {                       /* draw the charts placed in this vie
   /* 4-Dec-2026: lease rate history chart (1 month gold, 3 months blue, 0 dashed) */
   el.querySelectorAll('div[data-lease]').forEach(box => {
     const R = (DK.lease || {}).rows || []; if (R.length < 2) { box.innerHTML = '<div class="dkm">No history yet.</div>'; return; }
-    const dark = DK.th === 'dark', ch = LightweightCharts.createChart(box, { autoSize: true, layout: { background: { type: 'solid', color: 'transparent' }, textColor: dark ? '#8ea2c4' : '#5b6b8a', fontSize: 11 },
+    const dark = DK.th === 'dark', ch = dkNewChart(box, { autoSize: true, layout: { background: { type: 'solid', color: 'transparent' }, textColor: dark ? '#8ea2c4' : '#5b6b8a', fontSize: 11 },
       grid: { vertLines: { color: dark ? '#14213b' : '#e4e9f2' }, horzLines: { color: dark ? '#14213b' : '#e4e9f2' } }, rightPriceScale: { borderColor: dark ? '#1b2a46' : '#d7deea' }, timeScale: { borderColor: dark ? '#1b2a46' : '#d7deea' },
       handleScroll: { mouseWheel: false, pressedMouseMove: true }, handleScale: { mouseWheel: true, pinch: true }, crosshair: { mode: 0 } });
     DK.charts.push(ch);
@@ -3524,7 +3608,7 @@ function dkAfter() {                       /* draw the charts placed in this vie
   el.querySelectorAll('button[data-trf]').forEach(b => b.onclick = () => { DK.trf = b.dataset.trf; dkRender(); });
   el.querySelectorAll('div[data-ag]').forEach(box => {
     const kind = box.dataset.ag, dark = DK.th === 'dark', mu = dark ? '#8ea2c4' : '#5b6b8a', t = d => Date.parse(d + 'T00:00:00Z') / 1000;
-    const ch = LightweightCharts.createChart(box, { autoSize: true, layout: { background: { type: 'solid', color: 'transparent' }, textColor: mu, fontSize: 11 },
+    const ch = dkNewChart(box, { autoSize: true, layout: { background: { type: 'solid', color: 'transparent' }, textColor: mu, fontSize: 11 },
       grid: { vertLines: { color: dark ? '#14213b' : '#e4e9f2' }, horzLines: { color: dark ? '#14213b' : '#e4e9f2' } }, leftPriceScale: { visible: true, borderColor: dark ? '#1b2a46' : '#d7deea' },
       rightPriceScale: { borderColor: dark ? '#1b2a46' : '#d7deea' }, timeScale: { borderColor: dark ? '#1b2a46' : '#d7deea' },
       handleScroll: { mouseWheel: false, pressedMouseMove: true }, handleScale: { mouseWheel: true, pinch: true }, crosshair: { mode: 0 } });
@@ -3552,7 +3636,7 @@ function dkAfter() {                       /* draw the charts placed in this vie
   el.querySelectorAll('div[data-stk]').forEach(box => {
     const R = DK.stk; if (!R) return;
     const dark = DK.th === 'dark', mu = dark ? '#8ea2c4' : '#5b6b8a', t = d => Date.parse(d + 'T00:00:00Z') / 1000, kind = box.dataset.stk;
-    const ch = LightweightCharts.createChart(box, { autoSize: true, layout: { background: { type: 'solid', color: 'transparent' }, textColor: mu, fontSize: 11 },
+    const ch = dkNewChart(box, { autoSize: true, layout: { background: { type: 'solid', color: 'transparent' }, textColor: mu, fontSize: 11 },
       grid: { vertLines: { color: dark ? '#14213b' : '#e4e9f2' }, horzLines: { color: dark ? '#14213b' : '#e4e9f2' } }, rightPriceScale: { borderColor: dark ? '#1b2a46' : '#d7deea' }, timeScale: { borderColor: dark ? '#1b2a46' : '#d7deea' },
       handleScroll: { mouseWheel: false, pressedMouseMove: true }, handleScale: { mouseWheel: true, pinch: true }, crosshair: { mode: 0 } });
     DK.charts.push(ch);
@@ -3601,7 +3685,7 @@ function dkAfter() {                       /* draw the charts placed in this vie
     if (!bars || bars.length < 5) { box.innerHTML = `<div class="dkm">No ${esc(DK_TF.find(x => x[0] === tf)[1])} bars${src === 'fut' && intra ? ' – MCX intraday comes from the TradingView login bars' : ''}.</div>`; return; }
     box.innerHTML = '';
     const dec = src === 'fut' ? (S[DK.ck].dec || 0) : (S[DK.ck].intl && S[DK.ck].intl.dec != null ? S[DK.ck].intl.dec : 2);
-    const ch = LightweightCharts.createChart(box, { autoSize: true, layout: { background: { type: 'solid', color: 'transparent' }, textColor: tx, fontSize: 11 }, grid: { vertLines: { color: gr }, horzLines: { color: gr } },
+    const ch = dkNewChart(box, { autoSize: true, layout: { background: { type: 'solid', color: 'transparent' }, textColor: tx, fontSize: 11 }, grid: { vertLines: { color: gr }, horzLines: { color: gr } },
       rightPriceScale: { borderColor: bdc }, timeScale: { borderColor: bdc, timeVisible: intra }, handleScroll: { mouseWheel: !!box.dataset.ind, pressedMouseMove: true, horzTouchDrag: true }, handleScale: { mouseWheel: !!box.dataset.ind, pinch: true, axisPressedMouseMove: true }, crosshair: { mode: 0 } });   /* chart tab: wheel zooms / scrolls (user) */
     DK.charts.push(ch);
     const pf = { type: 'price', precision: dec, minMove: 1 / Math.pow(10, dec) };
@@ -3702,7 +3786,7 @@ function boot() {
 }
 </script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(function () {});</script>
-<script>(function () { var V = '34931c0045', K = 'v';
+<script>(function () { var V = '7cded41783', K = 'v';
   function check() { try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     var n = j && j[K]; if (!n || n === V) return; try { if (sessionStorage.getItem('kediaVer') === n) return; sessionStorage.setItem('kediaVer', n); } catch (e) {}
     (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (x) { return caches.delete(x); })); }) : Promise.resolve())
