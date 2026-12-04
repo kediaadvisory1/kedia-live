@@ -371,6 +371,13 @@ body.client #tabs a.dknew { display: none !important; }
 .lockcard .opens { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 16px; }
 .lockcard .opens a { text-decoration: none; padding: 6px 14px; border-radius: 16px; background: #FBF0D2; color: #1E2761; font-weight: 700; font-size: 13px; }
 .side a.lk { color: var(--muted); } .side a .lki { font-size: 11px; opacity: .8; }
+/* 4-Dec-2026 (user): Desk view = the main live page. The old left-menu model (menu, ticker, jump list, PDF / image / WhatsApp
+   buttons) is hidden here and kept only on the PC at http://127.0.0.1:8898/old ("Commodity Live (old).bat") */
+body.deskmain .side, body.deskmain #sideShade, body.deskmain #btnMenu, body.deskmain .ticker, body.deskmain #jumpBar, body.deskmain #jumpSelBox,
+body.deskmain #hBtns, body.deskmain #btnMore { display: none !important; }
+.dkchip.lk { opacity: .62; } .dkchip.lk.on { opacity: 1; }
+#deskView .dklock { text-align: center; padding: 28px 16px; } #deskView .dklock .big2 { font-size: 40px; } #deskView .dklock h2 { color: var(--dtx); margin: 6px 0; }
+#deskView .dklock .opens { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; } #deskView .dklock .opens a { border: 1px solid var(--dbd); border-radius: 16px; padding: 4px 11px; color: var(--dtx); text-decoration: none; }
 
 /* ------------------------------------------------------------ phone / tablet (21-Nov-2026, user: "mobile responsive") */
 .mob { display: none !important; }
@@ -726,6 +733,12 @@ const cell = (v, d = 2, suf = '%', loc) => v == null || isNaN(v) ? '<td class="n
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 /* opened as a file (double-click on Gold Live.html): talk to the server on 127.0.0.1:8898 instead */
 const BASE = '';
+/* 4-Dec-2026 (user): the Desk view is the MAIN live page (website, app, PC). The old left-menu model is NOT on the website any more;
+   gold_server serves it on the PC only at /old (it sets window.KEDIA_OLD_MODEL), same page code and same live data */
+const DESK_MAIN = !window.KEDIA_OLD_MODEL;
+document.body.classList.toggle('deskmain', DESK_MAIN);
+let DK_WANT = null;                                   /* commodity asked for in the address (#gold) - opened by deskOpen() */
+const dkClient = () => document.body.classList.contains('client');
 /* APP version: data straight from the Google web app (same data as the Google page); TOKEN = the login session */
 const API_URL = 'https://script.google.com/macros/s/AKfycbzq9mNbXAyGSI42_WJ4yheS4eDZF7Wg1yjyts9Qm73M1u25aXIM3OdRewQ1HA6IA_Hs/exec';
 const api0 = async p => { const r = await fetch(API_URL + '?api=' + encodeURIComponent(p) + '&t=' + encodeURIComponent(TOKEN || ''), { cache: 'no-store' }); if (!r.ok) throw new Error(p.split('?')[0] + ' ' + r.status); const j = await r.json(); if (j && j.__error) throw new Error(j.__error); return j; };
@@ -939,7 +952,9 @@ function buildTabs() {
 let view = 'comm';
 function applyTab() {
   let h = (location.hash || '').slice(1).toUpperCase();
-  if (h === 'NEW' && document.body.classList.contains('client')) h = '';          /* Desk view: staff only for now */
+  /* 4-Dec-2026 (user): Desk view is the main page - every address except #spot opens it (#gold = Gold, #news = its News tab) */
+  if (DESK_MAIN && h !== 'SPOT') { if (S[h] && CFG[h]) DK_WANT = h; else if (h === 'NEWS') DK_WANT = 'NEWS'; h = 'NEW'; }
+  if (!DESK_MAIN && h === 'NEW' && document.body.classList.contains('client')) h = '';          /* old model: Desk view staff only */
   const other = h === 'NEWS' || h === 'SPOT' || h === 'NEW';
   const first = firstOpen();
   document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.dataset.c === (other ? h : (S[h] && CFG[h] ? h : first))));
@@ -952,12 +967,15 @@ function applyTab() {
   $('deskView').classList.toggle('hide', h !== 'NEW');
   if (other) {
     $('track').innerHTML = ''; $('pEx').classList.add('hide'); $('pIntl').classList.add('hide'); $('cloudBar').classList.add('hide');
-    if (h === 'NEW') { view = 'desk'; document.title = 'Commodity Live – Desk view';
+    if (h === 'NEW' && DESK_MAIN) { view = 'desk'; document.title = 'KEDIA Commodity Live';
+      $('title').innerHTML = 'Commodity <span>Live</span>'; $('subTitle').innerHTML = 'Live desk view · prices, charts, rates, drivers, news and KEDIA calls'; deskOpen(); }
+    else if (h === 'NEW') { view = 'desk'; document.title = 'Commodity Live – Desk view';
       $('title').innerHTML = 'Commodity <span>Desk view</span>'; $('subTitle').innerHTML = 'NEW · desk layout on the same live data'; deskOpen(); }
     else if (h === 'NEWS') { view = 'news'; document.title = 'Commodity News';
       $('title').innerHTML = 'Commodity <span>News</span>'; $('subTitle').innerHTML = 'Latest news for every commodity on this page · Google News'; loadAllNews(); }
     else { view = 'spot'; document.title = 'NCDEX Spot';
-      $('title').innerHTML = 'NCDEX <span>Spot</span>'; $('subTitle').innerHTML = 'Spot price of every NCDEX commodity at its delivery centre · from the NCDEX bhavcopy'; loadSpotTab(); }
+      $('title').innerHTML = 'NCDEX <span>Spot</span>'; $('subTitle').innerHTML = 'Spot price of every NCDEX commodity at its delivery centre · from the NCDEX bhavcopy' +
+        (DESK_MAIN ? ' · <a href="#desk" style="color:var(--gold-ink);font-weight:700">← Back to Desk view</a>' : ''); loadSpotTab(); }
     return;
   }
   view = 'comm'; $('pEx').classList.remove('hide');
@@ -1681,7 +1699,7 @@ async function loadCommNews() {
   catch (e) { $('ncList').innerHTML = `<li class="dn">News error: ${esc(e.message)}</li>`; }
 }
 /* ------------------------------------------------------------ KEDIA calls (23-Nov-2026, user)
-   data from the trading-call Excel (calls_import.py, commodity only); 7 Days Access clients see closed calls only (Google hides open ones) */
+   data from the trading-call Excel (calls_import.py, commodity only); free sign-up clients (3 Months / 7 Days Access) see closed calls only (Google hides open ones) */
 function callDay(d, t) { if (!d) return '—'; const [Y, M, Dd] = d.split('-'); return `${+Dd} ${MON[+M - 1]} ${Y.slice(2)}` + (t ? ' · ' + esc(String(t).replace(/^(\d{1,2}:\d{2}):\d{2}/, '$1')) : ''); }
 function callNum(v) { return v == null ? '—' : (+v).toLocaleString('en-IN', { maximumFractionDigits: 2 }); }
 async function loadCalls() {
@@ -2121,8 +2139,8 @@ function showAuth(mode, msg) {
   if (mode === 'login') h = tabs('login') + `<h3>Welcome back</h3><p class="asub">Log in to see live commodity prices and research.</p>${m}<form id="aForm">` +
     fld('aEmail', 'Email or mobile number', 'text', 'Email or 10-digit mobile', 'username') + fld('aPass', 'Password', 'password', 'Your password', 'current-password') +
     `<div class="arow"><label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="aShow"> Show password</label><button type="button" class="alink" data-m="forgot">Forgot password?</button></div>` +
-    `<button class="abtn" id="aGo">Log in</button></form><div class="anote">New here? Tap <b>Sign up</b> and get <b>7 days access to all commodities</b>. Your password comes by email.</div>`;
-  else if (mode === 'signup') h = tabs('signup') + `<h3>Create your account</h3><p class="asub">Get <b>7 days access</b> to all commodities. We will email you a password.</p>${m}<form id="aForm">` +
+    `<button class="abtn" id="aGo">Log in</button></form><div class="anote">New here? Tap <b>Sign up</b> and get <b>3 months access to all commodities</b>. Your password comes by email.</div>`;
+  else if (mode === 'signup') h = tabs('signup') + `<h3>Create your account</h3><p class="asub">Get <b>3 months access</b> to all commodities. We will email you a password.</p>${m}<form id="aForm">` +
     fld('aName', 'Full name', 'text', 'Your name', 'name') + fld('aMobile', 'Mobile number', 'tel', '10-digit mobile', 'tel') + fld('aEmail', 'Email', 'email', 'you@example.com', 'email') +
     `<div class="afield"><label for="aCity">City (optional)</label><div class="cbox"><input id="aCity" type="text" placeholder="Type or pick your city" autocomplete="off"><div class="clist hide" id="aCityList"></div></div></div>` +
     `<div class="afield"><label for="aState">State</label><select id="aState"><option value="">— fills itself when you pick a city —</option>${(window.KEDIA_STATES || []).map(s => `<option>${esc(s)}</option>`).join('')}</select></div>` +
@@ -2343,7 +2361,7 @@ const DK_SYM = { GOLD: 'Au', SILVER: 'Ag', COPPER: 'Cu', ZINC: 'Zn', LEAD: 'Pb',
 const DK = { ck: null, tab: 'ov', grp: 'ME', L: null, fut: [], intl: [], peers: {}, news: null, eco: null, calls: null, arr: null, w: null, trade: null, arb: null,
   rng: '6M', ty: 'c', nwCat: 'all', nwQ: '', charts: [], timer: 0, seq: 0, at: 0, th: 'dark',
   ser: {}, ctf: 'D', ttf: 'D', ltf: 'D', mtf: 'D', tsrc: 'fut', rseq: 0, par: { duty: null, us: 4.5, inr: 7, band: 1.5 } };
-try { DK.th = localStorage.getItem('kediaDeskTheme') || 'dark'; } catch (e) {}
+try { DK.th = localStorage.getItem('kediaDeskTheme') || (DESK_MAIN ? 'light' : 'dark'); } catch (e) {}     /* main page: light like the old page; ◐ switches */
 try { Object.assign(DK.par, JSON.parse(localStorage.getItem('kediaDeskPar') || '{}')); } catch (e) {}
 /* 4-Dec-2026 (user): time frames like the old page - chart 1m..Monthly, technicals / levels / momentum 1H..Monthly (MCX ₹ or international $) */
 const DK_TF = [['1', '1m'], ['5', '5m'], ['15', '15m'], ['60', '1H'], ['120', '2H'], ['240', '4H'], ['D', 'Daily'], ['W', 'Weekly'], ['M', 'Monthly']];
@@ -2370,7 +2388,8 @@ const dkSym = k => DK_SYM[k] || k.slice(0, 2).charAt(0) + k.slice(1, 2).toLowerC
 const dkG = () => DK.L && DK.L.fut && DK.L.fut[S[DK.ck].root];
 const dkDec = sym => /US10Y|USDINR|SILVER|GOLDSILVER/.test(sym) ? 3 : /^NCDEX:/.test(sym) ? 0 : 2;
 const dkC = (title, note, body, x) => `<div class="dkc ${x || ''}"><h4><span>${title}</span><small class="${/^live/.test(note || '') ? 'live' : ''}">${note || ''}</small></h4><div class="bd">${body}</div></div>`;
-const dkTodo = (title, what, how) => `<div class="dkc dkph"><h4><span>${title}</span><small class="dkno">Not live yet</small></h4><div class="bd"><p>${what}</p><p class="dkm">${how}</p></div></div>`;
+/* clients (main page): no "Not live yet" cards - only the plain "No ... for this commodity" notes */
+const dkTodo = (title, what, how) => dkClient() ? (/^No /.test(what) ? `<div class="dkc"><h4><span>${title}</span></h4><div class="bd"><p class="dkm">${what}</p></div></div>` : '') : `<div class="dkc dkph"><h4><span>${title}</span><small class="dkno">Not live yet</small></h4><div class="bd"><p>${what}</p><p class="dkm">${how}</p></div></div>`;
 const dkWait = '<div class="dkm">Loading…</div>';
 /* 4-Dec-2026 (user): STOCKS tab - base metals (LME / SHFE / COMEX + cash-3M + LME vs Shanghai) and energy (EIA weekly) */
 const DK_STK = ['GOLD', 'SILVER', 'COPPER', 'ALUMINIUM', 'ZINC', 'LEAD', 'NICKEL', 'CRUDEOIL', 'NATURALGAS'];
@@ -2396,7 +2415,13 @@ const dkChg = (b, days) => { if (!b || b.length < 2) return null; const last = b
 const dkYtd = b => { if (!b || b.length < 2) return null; const last = b[b.length - 1], r = retAt(b, rangeFrom(last.time, 'YTD') - 1); return r ? (last.c / r - 1) * 100 : null; };
 
 async function deskOpen() {
-  if (!DK.ck || !S[DK.ck]) DK.ck = S[ck] && CFG[ck] ? ck : 'GOLD';
+  /* 4-Dec-2026 (main page): commodity from the address; one outside the user's plan shows the lock card (no data asked for) */
+  const w = DK_WANT; DK_WANT = null;
+  if (w === 'NEWS') DK.tab = 'nw';
+  else if (w && locked(w)) { DK.lockK = w; DK.grp = dkIsME(w) ? 'ME' : 'AG'; if (!DK.ck || locked(DK.ck)) DK.ck = firstOpen(); if (!DK.timer) DK.timer = setInterval(() => { if (view === 'desk') dkLive(); }, 30000); dkRender(); return; }
+  else if (w) { DK.ck = w; DK.lockK = null; }
+  if (!DK.ck || !S[DK.ck] || locked(DK.ck)) DK.ck = S[ck] && CFG[ck] && !locked(ck) ? ck : firstOpen();
+  DK.lockK = null;
   DK.grp = dkIsME(DK.ck) ? 'ME' : 'AG';
   if (!DK.timer) DK.timer = setInterval(() => { if (view === 'desk') dkLive(); }, 30000);
   dkLoad(DK.ck);
@@ -2447,6 +2472,7 @@ function dkPart(my) {
     const y = window.scrollY; dkRender(); window.scrollTo(0, y); }, 1500);
 }
 async function dkLive() {                   /* every 30 s: new prices into the hero + tiles only (charts are not rebuilt) */
+  if (DK.lockK) return;                            /* lock card open */
   const k = DK.ck; let L; try { L = await api(`/api/live?c=${k}`); } catch (e) { return; }
   if (k !== DK.ck || view !== 'desk') return; DK.L = L; DK.at = Date.now();
   if ($('dkHero')) $('dkHero').outerHTML = dkHero(); if ($('dkTiles')) $('dkTiles').innerHTML = dkTilesHtml(); if ($('dkStat')) $('dkStat').innerHTML = dkStat();
@@ -2459,21 +2485,35 @@ function dkRender() {
   const el = $('deskView'); if (!el) return;
   DK.charts.forEach(c => { try { c.remove(); } catch (e) {} }); DK.charts = []; DK.rseq++;
   el.classList.toggle('lt', DK.th === 'light');
-  const ks = Object.keys(S).filter(k => CFG[k] && !locked(k) && (DK.grp === 'ME' ? dkIsME(k) : !dkIsME(k)));
-  const g = dkG(), tabs = dkTabs(DK.ck);
-  el.innerHTML = `<div class="dktop"><div><h2>${esc(CFG[DK.ck].tab)} <em>· Desk view</em></h2><div class="st" id="dkStat">${dkStat()}</div></div>
-      <div style="display:flex;gap:6px"><button class="dkbtn" data-dk="theme">◐ ${DK.th === 'dark' ? 'Light' : 'Dark'}</button><button class="dkbtn${DK.tab === 'ab' ? ' on' : ''}" data-dk="ab">What is live?</button></div></div>
+  /* 4-Dec-2026 (main page): commodities outside the user's plan stay in the list with a 🔒 (click = lock card), like the old menu */
+  const ks = Object.keys(S).filter(k => CFG[k] && (DK.grp === 'ME' ? dkIsME(k) : !dkIsME(k)) && (DESK_MAIN || !locked(k)));
+  const cli = dkClient(), LK = DK.lockK, g = dkG(), tabs = dkTabs(DK.ck).filter(t => !(cli && t[0] === 'ab'));     /* "What is live" = staff only */
+  if (!tabs.some(t => t[0] === DK.tab)) DK.tab = 'ov';
+  el.innerHTML = `<div class="dktop"><div><h2>${esc(CFG[LK || DK.ck].tab)} <em>· Desk view</em></h2><div class="st" id="dkStat">${LK ? 'not in your plan' : dkStat()}</div></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">${DESK_MAIN ? '<button class="dkbtn" data-dk="spot">NCDEX Spot (all)</button>' : ''}<button class="dkbtn" data-dk="theme">◐ ${DK.th === 'dark' ? 'Light' : 'Dark'}</button>${cli ? '' : `<button class="dkbtn${DK.tab === 'ab' ? ' on' : ''}" data-dk="ab">What is live?</button>`}</div></div>
     <div class="dkgrp"><button class="dkbtn${DK.grp === 'ME' ? ' on' : ''}" data-grp="ME">Metals &amp; energy</button><button class="dkbtn${DK.grp === 'AG' ? ' on' : ''}" data-grp="AG">Agri</button></div>
-    <div class="dkchips">${ks.map(k => `<button class="dkchip${k === DK.ck ? ' on' : ''}" data-ck="${k}"><i>${esc(dkSym(k))}</i>${esc(CFG[k].tab)}${k === DK.ck && g ? ` <em class="${cls(g.change)}" style="font-style:normal">${pc(g.change)}</em>` : ''}</button>`).join('')}</div>
-    <nav class="dknav">${tabs.map(([t, n]) => `<a data-dt="${t}" class="${t === DK.tab ? 'on' : ''}">${n}</a>`).join('')}</nav>
-    <div id="dkBody">${DK.L ? dkBody() : dkWait}</div>
+    <div class="dkchips">${ks.map(k => locked(k) ? `<button class="dkchip lk${k === LK ? ' on' : ''}" data-lk="${k}" title="Not in your plan"><i>${esc(dkSym(k))}</i>${esc(CFG[k].tab)} 🔒</button>`
+      : `<button class="dkchip${k === DK.ck && !LK ? ' on' : ''}" data-ck="${k}"><i>${esc(dkSym(k))}</i>${esc(CFG[k].tab)}${k === DK.ck && g ? ` <em class="${cls(g.change)}" style="font-style:normal">${pc(g.change)}</em>` : ''}</button>`).join('')}</div>
+    ${LK ? '' : `<nav class="dknav">${tabs.map(([t, n]) => `<a data-dt="${t}" class="${t === DK.tab ? 'on' : ''}">${n}</a>`).join('')}</nav>`}
+    <div id="dkBody">${LK ? dkLockCard(LK) : DK.L ? dkBody() : dkWait}</div>
     <div class="dkm" style="margin-top:12px;font-size:10px">KEDIA ADVISORY · Kedia Stocks and Commodities Research Pvt Ltd · SEBI Research Analyst INH000006156. Analytical views only, not a buy / sell recommendation. Derived figures are marked.</div>`;
   el.querySelector('[data-dk="theme"]').onclick = () => { DK.th = DK.th === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('kediaDeskTheme', DK.th); } catch (e) {} dkRender(); };
-  el.querySelector('[data-dk="ab"]').onclick = () => { DK.tab = 'ab'; dkRender(); };
-  el.querySelectorAll('[data-grp]').forEach(b => b.onclick = () => { DK.grp = b.dataset.grp; const first = Object.keys(S).find(k => CFG[k] && !locked(k) && (DK.grp === 'ME' ? dkIsME(k) : !dkIsME(k))); if (first) dkLoad(first); });
-  el.querySelectorAll('[data-ck]').forEach(b => b.onclick = () => dkLoad(b.dataset.ck));
+  const ab = el.querySelector('[data-dk="ab"]'); if (ab) ab.onclick = () => { DK.tab = 'ab'; dkRender(); };
+  const sp = el.querySelector('[data-dk="spot"]'); if (sp) sp.onclick = () => { location.hash = '#spot'; };
+  const addr = k => { if (DESK_MAIN) try { history.replaceState(null, '', '#' + k.toLowerCase()); } catch (e) {} };     /* link / reload opens the same commodity */
+  el.querySelectorAll('[data-grp]').forEach(b => b.onclick = () => { DK.grp = b.dataset.grp; const inG = k => CFG[k] && (DK.grp === 'ME' ? dkIsME(k) : !dkIsME(k));
+    const first = Object.keys(S).find(k => inG(k) && !locked(k)); if (first) { DK.lockK = null; addr(first); dkLoad(first); return; }
+    const lk = Object.keys(S).find(inG); if (lk) { DK.lockK = lk; addr(lk); dkRender(); } });
+  el.querySelectorAll('[data-ck]').forEach(b => b.onclick = () => { const k = b.dataset.ck; addr(k); if (DK.lockK) { DK.lockK = null; if (k === DK.ck && DK.L) { dkRender(); return; } } dkLoad(k); });
+  el.querySelectorAll('[data-lk]').forEach(b => b.onclick = () => { DK.lockK = b.dataset.lk; addr(DK.lockK); dkRender(); });
   el.querySelectorAll('[data-dt]').forEach(a => a.onclick = () => { DK.tab = a.dataset.dt; dkRender(); });
-  if (DK.L) dkAfter();
+  if (DK.L && !LK) dkAfter();
+}
+/* 4-Dec-2026 (main page): a commodity outside the user's plan - same words as the old lock card */
+function dkLockCard(k) {
+  const open = Object.keys(S).filter(x => CFG[x] && !locked(x));
+  return `<div class="dkc dklock"><div class="bd"><div class="big2">🔒</div><h2>${esc(CFG[k].tab)} is not in your plan</h2><p>Your KEDIA plan does not include this commodity yet. To add it, please contact your relationship manager.</p>
+    <p>${CONTACT}</p>${open.length ? `<p style="margin-top:16px"><b>Your plan includes:</b></p><div class="opens">${open.map(x => `<a href="#${x.toLowerCase()}">${esc(CFG[x].tab)}</a>`).join('')}</div>` : ''}</div></div>`;
 }
 function dkBody() {
   const t = DK.tab, me = dkIsME(DK.ck);
@@ -3232,10 +3272,11 @@ function dkDr() {
   return `${me ? `<div class="dksh"><span>Positioning · CFTC COT (US futures)</span></div>${dkCot()}` : ''}<div class="dksh"><span>Drivers</span></div><div class="dkg3 dkpargrid">
     ${dkNotesCard(me ? 'Decision board' : 'Crop · market · watchlist')}
     ${dkC('Read-across · 60-day link', 'live · daily changes', `<table><thead><tr><th>Market</th><th class="n">Link</th><th>Read</th></tr></thead><tbody>${link}</tbody></table><div class="dkm" style="margin-top:6px">+1 = moves together with ${esc(CFG[DK.ck].tab.toLowerCase())}, −1 = moves opposite.</div>`)}
-    ${etf.length ? dkC('Gold ETFs', 'live · price', `<table><tbody>${etf.map(([n, sym]) => { const q = L2.quotes[sym]; return `<tr><td>${n}</td><td class="n">${nf(q.lp, 2, 'en-US')}</td>${cell(q.chp)}<td class="n">1W ${pc(dkChg(DK.peers[sym], 7), 1)}</td></tr>`; }).join('')}</tbody></table><div class="dkm" style="margin-top:6px">ETF holdings in tonnes can be added in Desk notes (weekly WGC / SPDR figure).</div>`) : ''}</div>`;
+    ${etf.length ? dkC('Gold ETFs', 'live · price', `<table><tbody>${etf.map(([n, sym]) => { const q = L2.quotes[sym]; return `<tr><td>${n}</td><td class="n">${nf(q.lp, 2, 'en-US')}</td>${cell(q.chp)}<td class="n">1W ${pc(dkChg(DK.peers[sym], 7), 1)}</td></tr>`; }).join('')}</tbody></table>${dkClient() ? '' : '<div class="dkm" style="margin-top:6px">ETF holdings in tonnes can be added in Desk notes (weekly WGC / SPDR figure).</div>'}`) : ''}</div>`;
 }
 /* 4-Dec-2026 (user): Decision board = Desk notes typed in the back panel (admin / analyst), newest first, with date + source */
 function dkNotesCard(title) {
+  if (dkClient()) return '';                       /* 4-Dec-2026 (main page): desk notes are internal - staff only */
   const N = DK.notes; if (N == null) return dkC(title, 'desk notes', dkWait);
   const list = (N.notes || []);
   return dkC(title, 'desk notes · back panel → Desk notes', list.length ? `<div class="dcg2">${list.slice(0, 8).map(x => `<div class="dkcall" style="border-left-color:${x.tone === 'up' ? 'var(--dup)' : x.tone === 'dn' ? 'var(--ddn)' : 'var(--dgo)'}">
@@ -3371,7 +3412,7 @@ function dkAbout() {
     ${L('Agri: full exports / imports (read, tiles, 12 months, countries, 3-year chart)', 'Live now', 'Commerce Ministry (TradeStat Google copy, updates itself)')}
     ${L('Agri: NCDEX demat (warehouse) stock, fresh booking, stock vs OI, by location', 'Live now', 'NCCL daily reports via our Demat Stock Google copy (PC job 9:25 / 19:30 pushes it), read by Google every hour')}
     ${L('Agri: full crop weather (every district, rain vs normal, temperatures, 7 / 15 / 30 days)', 'Live now', 'Open-Meteo forecast + ECMWF outlook, Google (no PC)')}
-    ${L('Agri: exports / imports for Groundnut, Sesame, Isabgol, Bajra, Cotton Wash Oil, Guar Korma', 'Next step', 'Needs a one-time TradeStat download of these HS codes on the PC (40-70 minutes)')}
+    ${L('Agri: exports / imports for Groundnut, Sesame, Isabgol, Bajra, Cotton Wash Oil, Guar Korma, Yellow Peas', 'Live now', 'HS codes downloaded once from the PC (4-Dec); Google adds every new month by itself')}
     ${L('Agri: crop weather for CPO / imported oils', 'Not possible', 'Palm oil is grown in Malaysia / Indonesia, not in Indian districts')}
     ${L('IEA monthly oil stocks', 'Team input', 'No free IEA data feed → type the monthly figure in Desk notes')}
     ${L('MCX margins', 'Next step', 'Send the desk margin file to Google daily')}
@@ -3606,7 +3647,7 @@ function boot() {
 }
 </script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(function () {});</script>
-<script>(function () { var V = 'a3247f8cc2', K = 'v';
+<script>(function () { var V = '6ed4a509f0', K = 'v';
   function check() { try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     var n = j && j[K]; if (!n || n === V) return; try { if (sessionStorage.getItem('kediaVer') === n) return; sessionStorage.setItem('kediaVer', n); } catch (e) {}
     (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (x) { return caches.delete(x); })); }) : Promise.resolve())
