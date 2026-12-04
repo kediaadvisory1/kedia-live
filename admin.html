@@ -500,7 +500,7 @@ function navHtml() {
   const a = (v, i, t, b, r) => `<a href="#${v}" class="${VIEW === v ? 'on' : ''}">${ic(i)}<span>${t}</span>${b ? `<span class="bdg${r ? ' red' : ''}">${b}</span>` : ''}</a>`;
   const qOpenN = (QS || []).filter(q => (q.Status === 'Open' || q.Status === 'In progress') && q.canAct).length;
   /* 23-Nov-2026 (user): admin, RM and analyst can upload the website Excel files (subscribers + trading calls) until the website API is ready */
-  const up = '<div class="grp">Website data</div>' + a('upload', 'plus', 'Upload website data');
+  const up = '<div class="grp">Website data</div>' + a('upload', 'plus', 'Upload website data') + a('notes', 'edit', 'Desk notes');      /* 4-Dec-2026: admin + analyst (+ RM can view) */
   if (ME && ME.role === 'analyst') { $('nav').innerHTML = '<div class="grp">Research desk</div>' + a('queries', 'wait', 'Client queries', qOpenN, 1) + up; return; }
   $('nav').innerHTML = '<div class="grp">Overview</div>' + a('dash', 'dash', 'Dashboard') + a('queries', 'wait', 'Client queries', qOpenN, 1) +
     '<div class="grp">Clients</div>' + a('subs', 'users', 'Subscribers List', cl.length) + a('free', 'wait', FREE_PLAN, free) + a('expiring', 'soon', 'Expiring in 7 days', sn, 1) +
@@ -510,8 +510,8 @@ function navHtml() {
     (isAdmin() ? '<div class="grp">Settings</div>' + a('newsset', 'search', 'News settings') + a('dutyset', 'rupee', 'Import duty') : '');      /* 24-Nov-2026 / 4-Dec-2026 (user): admins only */
 }
 function route() {
-  const h = (location.hash || '#dash').slice(1); VIEW = ['dash', 'subs', 'free', 'expiring', 'expired', 'team', 'deleted', 'plans', 'history', 'sales', 'queries', 'upload', 'newsset', 'dutyset'].includes(h) ? h : (h === 'pending' ? 'expired' : 'dash');
-  if (ME && ME.role === 'analyst' && VIEW !== 'upload') VIEW = 'queries';
+  const h = (location.hash || '#dash').slice(1); VIEW = ['dash', 'subs', 'free', 'expiring', 'expired', 'team', 'deleted', 'plans', 'history', 'sales', 'queries', 'upload', 'newsset', 'dutyset', 'notes'].includes(h) ? h : (h === 'pending' ? 'expired' : 'dash');
+  if (ME && ME.role === 'analyst' && VIEW !== 'upload' && VIEW !== 'notes') VIEW = 'queries';
   if ((VIEW === 'team' || VIEW === 'deleted' || VIEW === 'newsset' || VIEW === 'dutyset') && !isAdmin()) VIEW = 'subs';
   $('side').classList.remove('open'); navHtml(); window.scrollTo(0, 0);
   if (VIEW === 'dash') return viewDash();
@@ -523,6 +523,7 @@ function route() {
   if (VIEW === 'upload') return viewUpload();
   if (VIEW === 'newsset') return viewNewsSet();
   if (VIEW === 'dutyset') return viewDutySet();
+  if (VIEW === 'notes') return viewNotes();
   F.tab = { subs: ['Pending', 'Soon', 'Free'].includes(F.tab) ? 'All' : F.tab, free: 'Free', pending: 'Pending', expiring: 'Soon', expired: 'Inactive', team: 'All' }[VIEW];
   F.role = VIEW === 'team' ? 'staff' : (F.role === 'staff' ? '' : F.role); F.page = 0;
   viewSubs();
@@ -1418,6 +1419,34 @@ async function viewDutySet() {
   };
   draw();
 }
+/* ---------- 4-Dec-2026 (user): DESK NOTES - the Decision board of the Desk view. Admin / analyst add short dated points with source per commodity. */
+async function viewNotes() {
+  title('Desk notes', 'Short points with date and source – shown live in the Desk view (Decision board / highlights)');
+  const canEdit = ME && (ME.role === 'admin' || ME.role === 'analyst');
+  $('content').innerHTML = '<div class="card"><div class="empty"><span class="spin"></span> Loading…</div></div>';
+  let j; try { j = await call('admin_notes', { op: 'list' }); } catch (e) { $('content').innerHTML = `<div class="card"><div class="empty left r">${esc(e.message)}</div></div>`; return; }
+  const today = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10), nm = k => k === 'ALL' ? 'All commodities' : ((j.comm.find(c => c[0] === k) || [k, k])[1]);
+  const draw = () => {
+    $('content').innerHTML = (canEdit ? `<div class="card"><div class="hd"><h2>Add a point</h2></div><div class="bd left"><div class="nrf" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end">
+        <label>Commodity<select id="dnCk"><option value="ALL">All commodities</option>${j.comm.map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join('')}</select></label>
+        <label>Heading (optional)<input id="dnHead" maxlength="60" placeholder="PBoC buying (Oct)"></label>
+        <label>Big figure (optional)<input id="dnVal" maxlength="40" placeholder="+25.8 t"></label>
+        <label>Date<input id="dnD" type="date" value="${today}"></label>
+        <label>Tone<select id="dnTone"><option value="">Neutral</option><option value="up">Supportive (green)</option><option value="dn">Pressure (red)</option></select></label>
+        <label style="grid-column:1/-1">Point<input id="dnText" maxlength="400" placeholder="830k oz; 24th straight month; reserves 78.3 Moz"></label>
+        <label style="grid-column:1/-1">Source<input id="dnSrc" maxlength="120" placeholder="China Daily, 8 Nov"></label></div>
+      <button class="btn gold" id="dnAdd" style="margin-top:10px">${ic('plus')} Add point</button></div></div>` : '') +
+      `<div class="card"><div class="hd"><h2>All points</h2><span class="note">${j.notes.length} · newest first</span></div>${j.notes.length ? `<div class="tw"><table class="t"><thead><tr><th>Date</th><th>Commodity</th><th>Point</th><th>Source</th><th>By</th><th></th></tr></thead><tbody>${j.notes.map(x => `<tr>
+        <td>${fmtD(x.d)}</td><td>${esc(nm(x.ck))}</td><td style="white-space:normal;max-width:420px">${x.head ? `<b>${esc(x.head)}</b> ` : ''}${x.val ? `<span class="tag g">${esc(x.val)}</span> ` : ''}${esc(x.text)}${x.tone ? ` <span class="tag ${x.tone === 'up' ? 'g' : 'r'}">${x.tone === 'up' ? 'supportive' : 'pressure'}</span>` : ''}</td>
+        <td style="white-space:normal">${esc(x.src)}</td><td><span class="note">${esc(x.by)}</span></td><td>${canEdit ? `<button class="btn red sm" data-dn="${esc(x.id)}">${ic('trash')}</button>` : ''}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">No points yet</div>'}</div>`;
+    if ($('dnAdd')) $('dnAdd').onclick = async () => { const b = $('dnAdd'); busy(b, true, 'Adding…');
+      try { j = await call('admin_notes', { op: 'add', ck: $('dnCk').value, head: $('dnHead').value.trim(), val: $('dnVal').value.trim(), d: $('dnD').value, tone: $('dnTone').value, text: $('dnText').value.trim(), src: $('dnSrc').value.trim() });
+        toast('Point added – it shows in the Desk view'); draw(); } catch (e) { busy(b, false); toast(e.message, true); } };
+    document.querySelectorAll('[data-dn]').forEach(b => b.onclick = async () => { if (!confirm('Delete this point?')) return; busy(b, true, '');
+      try { j = await call('admin_notes', { op: 'delete', id: b.dataset.dn }); draw(); toast('Point deleted'); } catch (e) { busy(b, false); toast(e.message, true); } });
+  };
+  draw();
+}
 let NRULES = null, NCOMM = [];
 async function viewNewsSet() {
   title('News settings', 'Add or block news sources for the news on the app and web pages (admins only)');
@@ -1620,7 +1649,7 @@ function setup() {
 }
 setup();
 </script>
-<script>(function () { var V = 'e73353bff9', K = 'va';
+<script>(function () { var V = 'a81027b66b', K = 'va';
   function check() { try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     var n = j && j[K]; if (!n || n === V) return; try { if (sessionStorage.getItem('kediaVer') === n) return; sessionStorage.setItem('kediaVer', n); } catch (e) {}
     (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (x) { return caches.delete(x); })); }) : Promise.resolve())
