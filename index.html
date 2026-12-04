@@ -455,6 +455,61 @@ body.deskmain #hBtns, body.deskmain #btnMore { display: none !important; }
   #arbTbl th:nth-child(3), #arbTbl td:nth-child(3), #arbTbl th:nth-child(7), #arbTbl td:nth-child(7), #arbTbl th:nth-child(10), #arbTbl td:nth-child(10) { display: none; }
   #arbTbl td:last-child { min-width: 200px; }
 }
+/* ============================================================ KEDIA RESPONSIVE LAYOUT (4-Dec-2026, user: "full page responsive like Technical Desk")
+   keep this block LAST. Full width on big screens, tablet tweaks, phone layout. */
+.wrap, footer, .tabs .in { max-width: none; width: 100%; padding-left: clamp(10px, 1.6vw, 30px); padding-right: clamp(10px, 1.6vw, 30px); }
+.hdr .in { max-width: none; padding-left: clamp(10px, 1.6vw, 30px); padding-right: clamp(10px, 1.6vw, 30px); }
+#deskView img, #deskView canvas, #deskView svg { max-width: 100%; }
+#deskView .dkc .bd { -webkit-overflow-scrolling: touch; }
+.dktiles > .dkt { min-width: 0; } .dkt b { overflow-wrap: anywhere; }
+@media (max-width: 560px) { .dktiles[style*="repeat(3"] { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+@media (min-width: 1700px) {
+  #deskView { font-size: 13.5px; }
+  .dkg3 { grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); }
+  .dktiles { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+  .dkt b { font-size: 18px; } .dkc table { font-size: 12.5px; }
+  .dkch { height: 300px; } .dkch.big { height: 440px; }
+}
+@media (min-width: 2200px) {
+  #deskView { font-size: 14.5px; }
+  .dkg3 { grid-template-columns: repeat(auto-fill, minmax(430px, 1fr)); }
+  .dkt b { font-size: 20px; } .dkc table { font-size: 13.5px; }
+  .dkch { height: 340px; } .dkch.big { height: 520px; }
+}
+@media (max-width: 1024px) {
+  .dkg3 { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+  .dktiles { grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); }
+  .dkc.wide2 { grid-column: 1 / -1; }
+  .dkhn { font-size: 21px; } .dkhp b { font-size: 28px; }
+}
+@media (max-width: 760px) {
+  body.deskmain .wrap { padding: 6px 6px 36px; }
+  #deskView { padding: 8px 8px 12px; border-radius: 8px; }
+  .dktop { gap: 6px 8px; }
+  .dktop h2 { font-size: 16px; }
+  .dktop .dkbtn, .dkbtn { padding: 6px 9px; font-size: 11px; }
+  .dkgrp, .dkseg { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .dkgrp > *, .dkseg > * { flex: none; white-space: nowrap; }
+  .dkgrp::-webkit-scrollbar, .dkseg::-webkit-scrollbar, .dkchips::-webkit-scrollbar, .dknav::-webkit-scrollbar { display: none; }
+  .dknav a { padding: 9px 10px; }
+  .dkhero { padding: 10px 12px; gap: 10px; }
+  .dkic { width: 40px; height: 40px; font-size: 15px; border-radius: 10px; }
+  .dkhn { font-size: 19px; } .dkhp { width: 100%; justify-content: space-between; margin-left: 0; text-align: left; } .dkhp b { font-size: 25px; }
+  .dkg3 { grid-template-columns: 1fr; gap: 8px; }
+  .dktiles { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; }
+  .dkt b { font-size: 14.5px; }
+  .dkc { padding: 8px 9px; }
+  .dkc table { font-size: 11px; } .dkc th, .dkc td { padding: 4px 5px; }
+  .dkc .bd { overflow-x: auto; }
+  .dkch { height: 230px; } .dkch.big { height: 290px; }
+  .dkbar { grid-template-columns: 90px 1fr 56px; gap: 6px; font-size: 11px; }
+  #deskView input.dkq { min-width: 0; width: 100%; }
+  .dklg { font-size: 10px; gap: 2px 8px; }
+}
+@media (max-width: 400px) {
+  .dktiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dkhp b { font-size: 22px; }
+}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1E2761">
@@ -3647,7 +3702,7 @@ function boot() {
 }
 </script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(function () {});</script>
-<script>(function () { var V = '6ed4a509f0', K = 'v';
+<script>(function () { var V = '34931c0045', K = 'v';
   function check() { try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     var n = j && j[K]; if (!n || n === V) return; try { if (sessionStorage.getItem('kediaVer') === n) return; sessionStorage.setItem('kediaVer', n); } catch (e) {}
     (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (x) { return caches.delete(x); })); }) : Promise.resolve())
