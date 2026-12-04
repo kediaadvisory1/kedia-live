@@ -2414,7 +2414,7 @@ async function dkLoad(k) {
   if (!DK.set) side.push(j(`/api/settings?c=${k}`).then(r => { DK.set = r && r.duty ? r : { duty: {} }; }));     /* admin-set import duty */
   if (COT_KEYS.includes(k)) side.push(j(`/api/cot?c=${k}`).then(r => DK.cot = r && r.rows ? r : null));          /* CFTC positioning */
   side.push(j(`/api/notes?c=${k}`).then(r => DK.notes = r && r.notes ? r : { notes: [] }));                       /* Desk notes (back panel) */
-  if (k === 'GOLD' || k === 'SILVER') side.push(j(`/api/lease?c=${k}`).then(r => DK.lease = r && r.rows ? r : null));   /* lease rate (Google) */
+  if (DK_LEASE_CK[k]) side.push(j(`/api/lease?c=${k}`).then(r => DK.lease = r && r.rows ? r : null));   /* lease rate (gold / silver) or tightness rate (crude / copper) - Google */
   /* USDINR + COMEX first (parity history), then the rest; 4 at a time (many at once made the server answer 500), one retry */
   const syms = [...new Set((s.intl ? ['FX:USDINR', s.intl.fut] : []).concat([...(s.ticker || []), ...(s.peers || [])].map(x => x[1])).concat(s.peerBase ? [s.peerBase] : []))].filter(Boolean).slice(0, 18);
   const one = async sym => { for (let t = 0; t < 2; t++) { const r = await j(`/api/bars?sym=${encodeURIComponent(sym)}&res=1D&n=300`); if (r && r.bars && r.bars.length) { DK.peers[sym] = normDaily(toBars(r.bars)); return; } } };
@@ -2624,8 +2624,9 @@ function dkRt() {
         <div class="dkm" style="margin-top:6px">% next to Shanghai and MCX = premium vs LME. Same numbers as the Base metals arbitrage card.</div>`); } }
   /* 4-Dec-2026 (user): the Lease Rate page (silver / gold) inside Rates & parity - Google works it out itself, no PC needed */
   const lr = DK.lease && DK.lease.rows && DK.lease.rows.length ? DK.lease.rows : null;
-  if (lr) { const z = lr[lr.length - 1]; all += `<tr><td>Lease</td><td>1-month lease rate</td><td class="n">${z[1] == null ? '—' : z[1].toFixed(2)}</td><td>% a year</td><td></td></tr><tr><td>Lease</td><td>3-month lease rate</td><td class="n">${z[2] == null ? '—' : z[2].toFixed(2)}</td><td>% a year</td><td></td></tr><tr><td>US rate</td><td>SOFR</td><td class="n">${z[4] == null ? '—' : z[4].toFixed(2)}</td><td>%</td><td></td></tr>`; }
-  return `${(DK.ck === 'GOLD' || DK.ck === 'SILVER') ? `<div class="dksh"><span>Lease rate · ${esc(CFG[DK.ck].tab)}</span></div>${dkLease()}` : ''}<div class="dksh"><span>Parity &amp; arbitrage desk</span></div>${par}
+  const LK = dkLeaseKind(DK_LEASE_CK[DK.ck]), LW = LK.tight ? 'Tightness' : 'Lease';
+  if (lr) { const z = lr[lr.length - 1]; all += `<tr><td>${LW}</td><td>1-month ${LK.word}</td><td class="n">${z[1] == null ? '—' : z[1].toFixed(2)}</td><td>% a year</td><td></td></tr><tr><td>${LW}</td><td>3-month ${LK.word}</td><td class="n">${z[2] == null ? '—' : z[2].toFixed(2)}</td><td>% a year</td><td></td></tr><tr><td>US rate</td><td>SOFR</td><td class="n">${z[4] == null ? '—' : z[4].toFixed(2)}</td><td>%</td><td></td></tr>`; }
+  return `${DK_LEASE_CK[DK.ck] ? `<div class="dksh"><span>${LK.tight ? 'Tightness rate' : 'Lease rate'} · ${esc(CFG[DK.ck].tab)}</span></div>${dkLease()}` : ''}<div class="dksh"><span>Parity &amp; arbitrage desk</span></div>${par}
     <div class="dksh"><span>Rates</span></div><div class="dkg3">${dkC('All rates under one roof', 'live', `<table><thead><tr><th>Market</th><th>Quote</th><th class="n">Price</th><th>Unit</th><th class="n">Day %</th></tr></thead><tbody>${all}</tbody></table>`)}${arb}${ch}</div>`;
 }
 /* ------------------------------------------------------------ 4-Dec-2026 (user): PARITY & ARBITRAGE DESK
@@ -2656,26 +2657,39 @@ function dkRead(z, now, st, rich, cheap, fairTxt) {   /* one coloured verdict bo
 }
 /* 4-Dec-2026 (user): LEASE RATE card + chart (same formula as the PC Lease Rate page: lease = SOFR − forward rate; silver = spot vs COMEX at the
    same moment, gold = slope of the COMEX curve); history Dec-2023 → copied once from the PC, then Google adds a value every New York trading day */
+/* levels copied from the PC page (Silver Lease Rate.html LEVELS) - keep both the same */
+const DK_LEASE_LV = {
+  silver: [[5, 'very high - physical silver is very tight'], [2, 'high - silver is tight'], [0.5, 'a little above normal'], [-0.5, 'normal (near zero)'], [-1e9, 'below zero - plenty of silver to lend']],
+  gold: [[3, 'very high - physical gold is very tight'], [1.5, 'high - gold is tight'], [0.5, 'a little above normal'], [-0.3, 'normal (near zero)'], [-1e9, 'below zero - plenty of gold to lend']],
+  crude: [[30, 'very high - oil is very short now (steep backwardation)'], [15, 'high - oil is tight'], [5, 'a little tight'], [-3, 'balanced'], [-1e9, 'below zero - plenty of oil (contango)']],
+  copper: [[10, 'very high - copper is very short now'], [4, 'high - copper is tight'], [1, 'a little tight'], [-4, 'normal - enough copper (usual small contango)'], [-1e9, 'well below normal - plenty of copper (deep contango)']]
+};
+const DK_LEASE_CK = { GOLD: 'gold', SILVER: 'silver', CRUDEOIL: 'crude', COPPER: 'copper' };
+function dkLeaseKind(m) { const t = m === 'crude' || m === 'copper'; return { tight: t, word: t ? 'tightness rate' : 'lease rate', short: t ? 'tightness' : 'lease', step: m === 'crude' ? 5 : m === 'copper' ? 2 : 1 }; }
 function dkLease() {
-  const L = DK.lease; if (!L) return `<div class="dkg3">${dkC('Lease rate', '', DK.lease === null && DK.L ? '<div class="dkm">Lease rate not loaded yet.</div>' : dkWait)}</div>`;
+  const L = DK.lease; if (!L) return `<div class="dkg3">${dkC('Lease / tightness rate', '', DK.lease === null && DK.L ? '<div class="dkm">Not loaded yet.</div>' : dkWait)}</div>`;
   const R = L.rows, z = R[R.length - 1], at = n => { const d = new Date(Date.parse(z[0] + 'T00:00:00Z') - n * 864e5).toISOString().slice(0, 10); const p = R.filter(r => r[0] <= d); return p.length ? p[p.length - 1] : null; };
-  const w = at(7), mo = at(30), v1 = z[1], v3 = z[2], f2 = v => v == null ? '—' : (v > 0 ? '+' : '') + v.toFixed(2) + '%', silver = L.metal === 'silver';
+  const w = at(7), mo = at(30), v1 = z[1], v3 = z[2], f2 = v => v == null ? '—' : (v > 0 ? '+' : '') + v.toFixed(2) + '%';
+  const m = L.metal, T = dkLeaseKind(m), W = T.word, Wc = W[0].toUpperCase() + W.slice(1);
   const yr = R.filter(r => r[0] >= new Date(Date.parse(z[0] + 'T00:00:00Z') - 365 * 864e5).toISOString().slice(0, 10) && r[1] != null).map(r => r[1]);
   const hi = Math.max(...yr), lo = Math.min(...yr), avg = yr.reduce((a, b) => a + b, 0) / (yr.length || 1);
-  const tight = silver ? (v1 >= 4 ? 'hi' : v1 >= 1.5 ? 'mid' : v1 < 0 ? 'neg' : 'ok') : (v1 >= 1.5 ? 'hi' : v1 >= 0.5 ? 'mid' : v1 < -1 ? 'neg' : 'ok');
-  const read = { hi: ['<b class="up">Metal is SCARCE</b> – borrowing it costs a lot. Physical tightness supports the price; a squeeze is possible.', 'up'],
-    mid: ['<b class="up">Somewhat tight</b> – lease above normal; physical demand is firm.', 'up'], ok: ['<b>Normal</b> – enough metal to borrow; price follows the usual drivers (dollar, rates, flows).', 'na'],
-    neg: ['<b>Plenty of metal</b> – lease below zero; no physical shortage (futures pay more than interest).', 'dn'] }[tight];
+  /* 4-Dec-2026 (user cross-check): SAME levels + words as the PC Lease Rate page (LEVELS there) */
+  const lv = DK_LEASE_LV[m], li = lv.findIndex(x => v1 >= x[0]), state = ['hi', 'hi', 'mid', 'ok', 'neg'][li < 0 ? 4 : li];
+  const lvTxt = lv[li < 0 ? 4 : li][1], lvCls = { hi: 'up', mid: 'up', ok: '', neg: 'dn' }[state];
   const k = (lab, v, sub, c2) => `<div class="dkt"><span>${lab}</span><b class="${c2 || ''}">${v}</b><em class="dkm" style="font-weight:400">${sub}</em></div>`;
   /* 4-Dec-2026 (user): "what action one must take" on the page; HOW it is worked out moved to the back panel (How it works) */
-  const act = { hi: 'Supports the price – prefer buying on dips; avoid fresh shorts while the lease stays high. A fast fall in the lease = squeeze ending – book profit on longs.',
+  const act = (T.tight ? { hi: `Supports the near-month price – prefer buying on dips; the MCX near–far month spread is likely to stay wide. A fast fall in the ${W} = shortage easing – book profit on longs.`,
+    mid: 'Leans supportive – dips are likely to find buyers. Confirm with the chart before acting.',
+    ok: `No signal from the ${W} – trade on the chart, dollar and stock data (${m === 'crude' ? 'EIA / API' : 'LME / COMEX'} stocks).`,
+    neg: `No supply shortage now – a rally needs other drivers (${m === 'crude' ? 'OPEC+ / war news, US stocks' : 'China demand, LME stocks'}). Later months are dearer, so holding longs over rollover costs more.` }
+    : { hi: `Supports the price – prefer buying on dips; avoid fresh shorts while the ${W} stays high. A fast fall in the ${W} = squeeze ending – book profit on longs.`,
     mid: 'Leans supportive – dips are likely to find buyers. Confirm with the chart and parity before acting.',
-    ok: 'No signal from the lease – trade on the chart, dollar and US rates.',
-    neg: 'No physical support – a rally needs other drivers (dollar, rates, ETF / central-bank buying). The lease alone gives no buy signal.' }[tight];
-  const wk = w && w[1] != null ? v1 - w[1] : 0, trend = wk >= 1 ? ' <b class="up">Rising fast this week</b> – tightness is building, watch for a squeeze.' : wk <= -1 ? ' <b class="dn">Falling fast this week</b> – tightness is easing.' : '';
-  return `<div class="dkg3 dkpargrid">${dkC('Lease rate now', 'live · Google · ' + fmtDate(z[0]) + (z[5] ? ' · ' + z[5] + ' readings today' : ''), `<div class="dktiles" style="grid-template-columns:repeat(3,1fr)">${k('1-month lease', f2(v1), '1 week: ' + (w && w[1] != null ? f2(v1 - w[1]).replace('%', ' pts') : '—'), v1 > 0 ? 'up' : 'dn')}${k('3-month lease', f2(v3), '1 month: ' + (mo && mo[2] != null && v3 != null ? f2(v3 - mo[2]).replace('%', ' pts') : '—'), v3 > 0 ? 'up' : 'dn')}${k('SOFR (US rate)', z[4] == null ? '—' : z[4].toFixed(2) + '%', 'New York Fed')}</div>
-      <p style="margin-top:10px">${read[0]}</p><p style="margin-top:6px"><b class="dkgold">What to do:</b> ${act}${trend}</p><p class="dkm" style="margin-top:4px">Use with the chart – the lease rate alone is not a call.</p><table style="margin-top:6px"><tbody><tr><td>1-year range (1-month)</td><td class="n">${f2(lo)} to ${f2(hi)}</td></tr><tr><td>1-year average</td><td class="n">${f2(avg)}</td></tr></tbody></table>`)}
-    ${dkC('Lease rate · history', 'same data as the PC Lease Rate page', dkSeg('lrng', [['1M', '1M'], ['3M', '3M'], ['6M', '6M'], ['1Y', '1Y'], ['2Y', '2Y'], ['ALL', 'All']], DK.lrng || '6M') + '<div class="dkch" data-lease="1" style="height:240px"></div>', 'wide2')}</div>`;
+    ok: `No signal from the ${W} – trade on the chart, dollar and US rates.`,
+    neg: `No physical support – a rally needs other drivers (dollar, rates, ETF / central-bank buying). The ${W} alone gives no buy signal.` })[state];
+  const wk = w && w[1] != null ? v1 - w[1] : 0, step = T.step, trend = wk >= step ? ' <b class="up">Rising fast this week</b> – tightness is building' + (T.tight ? '.' : ', watch for a squeeze.') : wk <= -step ? ' <b class="dn">Falling fast this week</b> – tightness is easing.' : '';
+  return `<div class="dkg3 dkpargrid">${dkC(Wc + ' now', 'live · Google · ' + fmtDate(z[0]) + (z[5] ? ' · ' + z[5] + ' readings today' : ''), `<div class="dktiles" style="grid-template-columns:repeat(3,1fr)">${k('1-month ' + T.short, f2(v1), '1 week: ' + (w && w[1] != null ? f2(v1 - w[1]).replace('%', ' pts') : '—'), v1 > 0 ? 'up' : 'dn')}${k('3-month ' + T.short, f2(v3), '1 month: ' + (mo && mo[2] != null && v3 != null ? f2(v3 - mo[2]).replace('%', ' pts') : '—'), v3 > 0 ? 'up' : 'dn')}${k(T.tight ? (L.exch || '') + ' front month' : 'SOFR (US rate)', T.tight ? (z[3] == null ? '—' : '$' + nf(z[3], m === 'copper' ? 3 : 2, 'en-US')) : (z[4] == null ? '—' : z[4].toFixed(2) + '%'), T.tight ? 'SOFR ' + (z[4] == null ? '—' : z[4].toFixed(2) + '%') : 'New York Fed')}</div>
+      <p style="margin-top:10px">1-month ${W} is <b class="${lvCls}">${f2(v1)} – ${esc(lvTxt)}</b>.</p><p style="margin-top:6px"><b class="dkgold">What to do:</b> ${act}${trend}</p><p class="dkm" style="margin-top:4px">Use with the chart – the ${W} alone is not a call.</p><table style="margin-top:6px"><tbody><tr><td>1-year range (1-month)</td><td class="n">${f2(lo)} to ${f2(hi)}</td></tr><tr><td>1-year average</td><td class="n">${f2(avg)}</td></tr></tbody></table>`)}
+    ${dkC(Wc + ' · history', 'same data as the PC Lease Rate page', dkSeg('lrng', [['1M', '1M'], ['3M', '3M'], ['6M', '6M'], ['1Y', '1Y'], ['2Y', '2Y'], ['ALL', 'All']], DK.lrng || '6M') + '<div class="dkch" data-lease="1" style="height:240px"></div>', 'wide2')}</div>`;
 }
 /* 4-Dec-2026 (user): import duty is set by an ADMIN in the back panel (Settings → Import duty) and used by everyone; default = our list */
 function dkDuty(k) {
@@ -2982,7 +2996,7 @@ function dkAfter() {                       /* draw the charts placed in this vie
     const s3 = ch.addLineSeries({ color: c3, lineWidth: 2, priceFormat: pf, priceLineVisible: false, lastValueVisible: true });
     const s1 = ch.addAreaSeries({ lineColor: c1, lineWidth: 2.2, topColor: dark ? 'rgba(95,208,255,.28)' : 'rgba(47,111,214,.30)', bottomColor: dark ? 'rgba(95,208,255,.02)' : 'rgba(47,111,214,.03)', priceFormat: pf, priceLineVisible: false });
     box.style.position = 'relative';
-    box.insertAdjacentHTML('beforeend', `<div class="dklg"><span><i style="display:inline-block;width:18px;border-top:3px solid ${c1};vertical-align:middle;margin-right:5px"></i>1-month lease rate (main)</span><span><i style="display:inline-block;width:18px;border-top:2px solid ${c3};vertical-align:middle;margin-right:5px"></i>3-month lease rate</span><span><i style="display:inline-block;width:18px;border-top:2px dashed ${dark ? '#8ea2c4' : '#5b6b8a'};vertical-align:middle;margin-right:5px"></i>0 line</span></div>`);
+    box.insertAdjacentHTML('beforeend', `<div class="dklg"><span><i style="display:inline-block;width:18px;border-top:3px solid ${c1};vertical-align:middle;margin-right:5px"></i>1-month ${dkLeaseKind((DK.lease || {}).metal).word} (main)</span><span><i style="display:inline-block;width:18px;border-top:2px solid ${c3};vertical-align:middle;margin-right:5px"></i>3-month ${dkLeaseKind((DK.lease || {}).metal).word}</span><span><i style="display:inline-block;width:18px;border-top:2px dashed ${dark ? '#8ea2c4' : '#5b6b8a'};vertical-align:middle;margin-right:5px"></i>0 line</span></div>`);
     s1.setData(R.filter(r => r[1] != null).map(r => ({ time: t(r[0]), value: r[1] }))); s3.setData(R.filter(r => r[2] != null).map(r => ({ time: t(r[0]), value: r[2] })));
     s1.createPriceLine({ price: 0, color: dark ? '#8ea2c4' : '#5b6b8a', lineWidth: 1, lineStyle: 2, axisLabelVisible: false });
     const last = t(R[R.length - 1][0]), rg = DK.lrng || '6M', from = rg === 'ALL' ? t(R[0][0]) : last - ({ '1M': 31, '3M': 91, '6M': 182, '1Y': 365, '2Y': 730 }[rg]) * 86400;
@@ -3097,7 +3111,7 @@ function boot() {
 }
 </script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(function () {});</script>
-<script>(function () { var V = '4ea4166b68', K = 'v';
+<script>(function () { var V = '023ab66f7a', K = 'v';
   function check() { try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     var n = j && j[K]; if (!n || n === V) return; try { if (sessionStorage.getItem('kediaVer') === n) return; sessionStorage.setItem('kediaVer', n); } catch (e) {}
     (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (x) { return caches.delete(x); })); }) : Promise.resolve())
