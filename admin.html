@@ -1451,6 +1451,18 @@ async function viewNotes() {
 /* ---------- 4-Dec-2026 (user): HOW IT WORKS - the method notes of the Desk view live HERE, not on the client page.
    Rule: every new feature / formula gets a short entry at the TOP of HOWTO (date, title, simple English). All staff can read it. */
 const HOWTO = [
+  { d: '2026-12-04', t: 'Stocks tab – base metals (Desk view → Stocks & spreads)', b: `
+    <p><b>Where:</b> Copper, Aluminium, Zinc, Lead, Nickel → tab "Stocks &amp; spreads". Staff only.</p>
+    <p><b>Data:</b> our LME Stocks page (PC job, as before) pushes LME, Shanghai (SHFE) and COMEX stocks and LME / SHFE prices to its team sheet. Google reads that sheet every hour by itself and keeps the last 3 years. No new PC job.</p>
+    <p><b>Stocks now:</b> LME (daily, 2 days late), Shanghai (weekly, Friday), COMEX (copper only). 1-week and 1-month change. Total visible = sum. Total 1-month change below −5% = "falling" (supportive), above +5% = "building" (pressure). Cancelled warrants % = metal booked to leave LME; 40%+ = more drawdowns likely. COMEX up + LME down = metal moving to the US (tariff premium).</p>
+    <p><b>LME cash − 3-month spread:</b> LME official cash minus 3-month, $/t. Above 0 = backwardation (tight now, supportive). Below 0 = contango (enough metal). Compared with its own 1-year average, high and low. Chart: green bars = backwardation, red = contango.</p>
+    <p><b>LME vs Shanghai:</b> ratio = SHFE price (CNY/t) ÷ LME 3-month ($/t). Premium % = SHFE ÷ 1.13 (VAT) ÷ USD/CNY ÷ LME 3-month − 1 (same as the main page arbitrage card). More than 1 point above its 1-year average = strong China buying (supportive); more than 1 point below = weak China. Nickel: grades differ, a guide only.</p>` },
+  { d: '2026-12-04', t: 'Inventories tab – Crude Oil and Natural Gas (EIA)', b: `
+    <p><b>Where:</b> Crude Oil and Natural Gas → tab "Inventories". Staff only.</p>
+    <p><b>Data:</b> Google reads the EIA weekly tables itself every 2 hours (no PC). Crude: US crude excl. SPR, Cushing, gasoline, distillate (mn bbl). Gas: Lower-48 storage (Bcf). Last 8 years kept.</p>
+    <p><b>Reads:</b> weekly change = draw (fall, supportive) or build (rise, pressure). 5-year average = average of the same week in each of the last 5 years (52 weeks back each year, ±3 days, needs 3 years). Below the 5-year average = tight. Gas: this week's change vs the 5-year normal change for the same week. Cushing under 25 mn bbl = near operating low.</p>
+    <p><b>Timing:</b> EIA crude Wednesday 10:30 AM New York (about 9:00 PM IST winter / 8:00 PM summer); gas Thursday 10:30 AM New York.</p>
+    <p><b>IEA and API:</b> no free data feed. Type them in Desk notes when they come out.</p>` },
   { d: '2026-12-04', t: 'Tightness rate – Crude Oil and Copper (Desk view → Rates & parity)', b: `
     <p><b>What it is:</b> oil and copper are not lent like gold / silver, so the same formula is called a <b>tightness rate</b>. Above 0 = near months cost more than later months (backwardation) = short supply now. Below 0 = later months dearer (contango) = enough stock.</p>
     <p><b>Formula:</b> tightness = SOFR − forward rate; forward rate = slope of the futures curve (log price vs days), no spot price.</p>
@@ -1721,7 +1733,7 @@ function setup() {
 }
 setup();
 </script>
-<script>(function () { var V = '280721492e', K = 'va';
+<script>(function () { var V = '052b38d76e', K = 'va';
   function check() { try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     var n = j && j[K]; if (!n || n === V) return; try { if (sessionStorage.getItem('kediaVer') === n) return; sessionStorage.setItem('kediaVer', n); } catch (e) {}
     (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (x) { return caches.delete(x); })); }) : Promise.resolve())
