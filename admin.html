@@ -1451,6 +1451,17 @@ async function viewNotes() {
 /* ---------- 4-Dec-2026 (user): HOW IT WORKS - the method notes of the Desk view live HERE, not on the client page.
    Rule: every new feature / formula gets a short entry at the TOP of HOWTO (date, title, simple English). All staff can read it. */
 const HOWTO = [
+  { d: '2026-12-04', t: 'Gold & silver brief + Stocks & flows tab (Desk view)', b: `
+    <p><b>Where:</b> Gold / Silver → Overview shows "Gold &amp; silver brief"; tab "Stocks &amp; flows". Staff only. Google updates it every hour by itself (no PC job).</p>
+    <p><b>Physical stocks:</b> COMEX registered / eligible / total (from our LME Stocks team sheet, CME blocks scripts), Shanghai SHFE warrant stocks (shfe.com.cn daily file, kg → Moz), LBMA London vault holdings (monthly xlsx from lbma.org.uk, '000 oz, 2-3 months late). Day / 30-day / 1-year change; falling stock = green (supportive). Read: COMEX registered down more than 8% in 30 days = "draining", up more than 8% = "building".</p>
+    <p><b>COMEX delivery stress:</b> open interest of all COMEX months (TradingView) × contract size (gold 100 oz, silver 5,000 oz) ÷ registered oz. Below 2 = calm, 2-4 = elevated, 4-8 = tight, 8+ = squeeze risk.</p>
+    <p><b>East vs West premium:</b> India = MCX price in $/oz (gold ₹/10g ÷ 10 × 31.1035 ÷ USDINR; silver ₹/kg ÷ 32.1507 ÷ USDINR) ÷ COMEX spot − 1; fair value = import duty (excl. GST). Shanghai = SHFE busiest contract in $/oz (gold CNY/g × 31.1035 ÷ USDCNY; silver CNY/kg ÷ 32.1507 ÷ USDCNY ÷ 1.13 VAT) ÷ spot − 1. Above duty / above 0 = strong local buying.</p>
+    <p><b>Gold/silver ratio:</b> gold ÷ silver spot, with 1-year high/low and 1-week change. <b>Miners vs metal:</b> GDX, NEM, AEM (gold) or SIL, PAAS, AG (silver) day % against the metal on the same day; 1-year ETF ÷ metal %. Miners lagging the metal = weak confirmation.</p>
+    <p><b>India imports:</b> DGCIS / TradeStat HS 7108 (gold) and 7106 (silver), monthly, in tonnes; latest month vs last year, financial year from April vs last year, top countries. About 2 months late.</p>
+    <p><b>MCX vault stock:</b> not shown. MCXCCL blocks automatic reading of its daily PDF.</p>` },
+  { d: '2026-12-04', t: 'Seasonality tab (Desk view)', b: `
+    <p><b>Where:</b> every commodity, tab "Seasonality". Source switch: MCX futures (our daily bars) or international (TradingView monthly, up to about 60 years).</p>
+    <p><b>Method:</b> monthly % change = month close ÷ last month close − 1. Views: Monthly returns (year × month heat map, last 25 years, plus yearly total), Month average (average % and % of years up for each month), Weekday (average daily % and % up days, Monday to Friday) and Big moves (10 biggest one-day rises and falls). Weekday and Big moves use 5, 10 or 15 years of daily prices. "This month" line = average % and % of years up for the current month; next month is also shown.</p>` },
   { d: '2026-12-04', t: 'Stocks tab – base metals (Desk view → Stocks & spreads)', b: `
     <p><b>Where:</b> Copper, Aluminium, Zinc, Lead, Nickel → tab "Stocks &amp; spreads". Staff only.</p>
     <p><b>Data:</b> our LME Stocks page (PC job, as before) pushes LME, Shanghai (SHFE) and COMEX stocks and LME / SHFE prices to its team sheet. Google reads that sheet every hour by itself and keeps the last 3 years. No new PC job.</p>
@@ -1733,7 +1744,7 @@ function setup() {
 }
 setup();
 </script>
-<script>(function () { var V = '052b38d76e', K = 'va';
+<script>(function () { var V = 'e56ed73ac4', K = 'va';
   function check() { try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     var n = j && j[K]; if (!n || n === V) return; try { if (sessionStorage.getItem('kediaVer') === n) return; sessionStorage.setItem('kediaVer', n); } catch (e) {}
     (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (x) { return caches.delete(x); })); }) : Promise.resolve())
