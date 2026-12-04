@@ -2415,9 +2415,11 @@ async function dkLoad(k) {
   early.forEach((p, i) => p.then(r => { if (my !== DK.seq) return; if (i) DK.calls = r; else DK.news = r; dkPart(my); }));
   const side = early.slice();
   if (s.eco) side.push(j(`/api/eco?c=${k}&all=1`).then(r => DK.eco = r));
-  if (s.agmark) side.push(j(`/api/arrivals?c=${k}`).then(r => DK.arr = r));
-  if (s.weather) side.push(j(`/api/weather?c=${k}`).then(r => DK.w = r));
-  if (s.trade) side.push(j(`/api/trade?c=${k}`).then(r => DK.trade = r));
+  /* 4-Dec-2026: keep the server's message (e.g. "arrivals history is being filled") instead of null = "Loading…" for ever */
+  const jE = async p => { try { return (await api(p)) || { error: 'Not available right now.' }; } catch (e) { return { error: (e && e.message) || 'Not available right now.' }; } };
+  if (s.agmark) side.push(jE(`/api/arrivals?c=${k}`).then(r => DK.arr = r));
+  if (s.weather) side.push(jE(`/api/weather?c=${k}`).then(r => DK.w = r));
+  if (s.trade) side.push(jE(`/api/trade?c=${k}`).then(r => DK.trade = r));
   if (s.bm && !DK.arb) side.push(j('/api/basearb').then(r => DK.arb = r));
   if (!DK.set) side.push(j(`/api/settings?c=${k}`).then(r => { DK.set = r && r.duty ? r : { duty: {} }; }));     /* admin-set import duty */
   if (COT_KEYS.includes(k)) side.push(j(`/api/cot?c=${k}`).then(r => DK.cot = r && r.rows ? r : null));          /* CFTC positioning */
@@ -3141,7 +3143,7 @@ function dkAgBrief() {
   const s = S[DK.ck], w = DK.w, A = DK.arr, TP = dkTrPack(), DM = dkDmStats(), SN = dkSeasonNow(), cards = [], score = [];
   if (s.weather) { const o = w && w.overall ? w.overall['7'] : null;
     if (o) score.push([o.score > 0.3 ? 1 : o.score < -0.3 ? -1 : 0, 'weather']);
-    cards.push(dkC('Crop weather', 'live · Open-Meteo / ECMWF', !w ? dkWait : `<p style="font-size:15px;margin:2px 0"><b class="${dkTone(o && o.score)}">${esc((o && o.impact) || '—')}</b> <span class="dkm">next 7 days</span></p>
+    cards.push(dkC('Crop weather', 'live · Open-Meteo / ECMWF', !w ? dkWait : w.error ? `<div class="dkm">${esc(w.error)}</div>` : `<p style="font-size:15px;margin:2px 0"><b class="${dkTone(o && o.score)}">${esc((o && o.impact) || '—')}</b> <span class="dkm">next 7 days</span></p>
       <div class="dkm">${['15', '30'].map(k => w.overall[k] ? `${k} days: <b class="${dkTone(w.overall[k].score)}">${esc(w.overall[k].impact)}</b>` : '').filter(Boolean).join(' · ')}</div>
       <p style="margin:6px 0 0">Crop stage: <b>${esc(w.stageNow || '—')}</b></p><div class="dkm">${o && o.risks && o.risks.length ? 'Watch: ' + o.risks.slice(0, 2).map(esc).join('; ') : 'No big weather risk in the main areas this week.'}</div>`)); }
   if (s.agmark) { const sg = A && A.signal, w7 = A && A.win && A.win['7'];
@@ -3151,7 +3153,7 @@ function dkAgBrief() {
       <div class="dkm">Data up to ${fmtDate(A.through)} · Agmarknet "${esc(A.name || '')}"</div>`)); }
   if (s.trade) { if (TP) score.push([TP.score >= 1 ? 1 : TP.score <= -1 ? -1 : 0, 'trade']);
     const M = TP && TP.M, fl = TP && TP.main === 'import' ? 'Imports' : 'Exports';
-    cards.push(dkC('Exports & imports', 'live · Commerce Ministry', !TP ? dkWait : `<p style="font-size:15px;margin:2px 0"><b class="${TP.score > 0 ? 'up' : TP.score < 0 ? 'dn' : 'na'}">${TP.lab}</b> <span class="dkm">trade read</span></p>
+    cards.push(dkC('Exports & imports', 'live · Commerce Ministry', !TP ? (DK.trade && DK.trade.error ? `<div class="dkm">${esc(DK.trade.error)}</div>` : dkWait) : `<p style="font-size:15px;margin:2px 0"><b class="${TP.score > 0 ? 'up' : TP.score < 0 ? 'dn' : 'na'}">${TP.lab}</b> <span class="dkm">trade read</span></p>
       ${M ? `<table><tbody><tr><td>${fl} ${trName(M.L)}</td><td class="n">${nf(M.cur[2], 0)} t</td>${cell(M.vsLy, 0)}</tr><tr><td>Last 3 months vs last year</td><td></td>${cell(M.v3, 0)}</tr><tr><td>Financial year so far</td><td></td>${cell(M.vfy, 0)}</tr></tbody></table>` : '<div class="dkm">No trade in these HS codes.</div>'}
       <div class="dkm">More exports / fewer imports = supportive. Data comes 1–2 months late.</div>`)); }
   if (DK_DEMAT.includes(DK.ck)) { if (DM) score.push([DM.tone, 'stock']);
@@ -3184,6 +3186,7 @@ function dkArr() {
   let tr = '';
   if (!s.trade) tr = dkC('Exports & imports', '', '<div class="dkm">Not linked yet: these HS codes need a one-time TradeStat download on the PC (40–70 minutes). After that Google adds every new month by itself.</div>');
   else if (!DK.trade) tr = dkC('Exports & imports', '', dkWait);
+  else if (DK.trade.error || !DK.trade.flows) tr = dkC('Exports & imports', '', `<div class="dkm">${esc(DK.trade.error || 'No trade figures right now.')}</div>`);
   else { const P = dkTrPack(), Sx = P && P.M, fl = P && P.main === 'export' ? 'Exports' : 'Imports', F = DK.trade.flows[P ? P.main : 'export'] || { m: {}, top: [] };
     const seg = `<div class="dkseg">${[['export', 'Exports'], ['import', 'Imports']].map(([v, n]) => `<button data-trf="${v}" class="${P && P.main === v ? 'on' : ''}">${n}</button>`).join('')}</div>`;
     const name = esc(S[DK.ck].tradeName || CFG[DK.ck].tab), info = `live · Commerce Ministry HS ${esc((DK.trade.codes || []).join(', '))} · data up to ${Sx ? trName(Sx.L) : '—'}`;
@@ -3603,7 +3606,7 @@ function boot() {
 }
 </script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(function () {});</script>
-<script>(function () { var V = '715a9b6ece', K = 'v';
+<script>(function () { var V = 'a3247f8cc2', K = 'v';
   function check() { try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     var n = j && j[K]; if (!n || n === V) return; try { if (sessionStorage.getItem('kediaVer') === n) return; sessionStorage.setItem('kediaVer', n); } catch (e) {}
     (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (x) { return caches.delete(x); })); }) : Promise.resolve())
