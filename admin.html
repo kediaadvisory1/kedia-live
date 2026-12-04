@@ -1451,6 +1451,15 @@ async function viewNotes() {
 /* ---------- 4-Dec-2026 (user): HOW IT WORKS - the method notes of the Desk view live HERE, not on the client page.
    Rule: every new feature / formula gets a short entry at the TOP of HOWTO (date, title, simple English). All staff can read it. */
 const HOWTO = [
+  { d: '2026-12-04', t: 'Tightness rate – Crude Oil and Copper (Desk view → Rates & parity)', b: `
+    <p><b>What it is:</b> oil and copper are not lent like gold / silver, so the same formula is called a <b>tightness rate</b>. Above 0 = near months cost more than later months (backwardation) = short supply now. Below 0 = later months dearer (contango) = enough stock.</p>
+    <p><b>Formula:</b> tightness = SOFR − forward rate; forward rate = slope of the futures curve (log price vs days), no spot price.</p>
+    <ul><li><b>Crude:</b> NYMEX CL months. 1-month = the 4 nearest busy months up to 140 days; 3-month = busy months up to 230 days. Crude spreads swing a lot – watch the trend over weeks.</li>
+    <li><b>Copper:</b> COMEX HG months. 1-month = the 2 nearest busy months; 3-month = busy months up to 200 days. A small minus (contango) is normal for copper.</li>
+    <li>"Front month" price on the card = the nearest busy contract.</li></ul>
+    <p><b>Levels (same as the PC page):</b> Crude – 30+ very high, 15+ high, 5+ a little tight, −3 to 5 balanced, below −3 plenty (contango). Copper – 10+ very high, 4+ high, 1+ a little tight, −4 to 1 normal, below −4 plenty (deep contango).</p>
+    <p><b>What to do:</b> high = supports the near-month price, MCX near–far spread likely stays wide; low = no supply shortage, rally needs other news, rollover costs more. "Rising / Falling fast" = a move of 5 pts (crude) / 2 pts (copper) in a week.</p>
+    <p><b>When / history:</b> same as the lease rate – Google reads New York hours, Mon–Fri; history Dec-2023 → copied once from the PC page.</p>` },
   { d: '2026-12-04', t: 'Lease rate – Gold and Silver (Desk view → Rates & parity)', b: `
     <p><b>What it is:</b> the cost of borrowing physical gold / silver for 1 month and 3 months, in % a year.</p>
     <p><b>Formula:</b> Lease rate = SOFR (US dollar rate) − forward rate.</p>
@@ -1459,7 +1468,7 @@ const HOWTO = [
     <li>Only contracts with at least 5 days left and traded in the last 45 minutes are used.</li></ul>
     <p><b>When:</b> Google takes a reading every 5 minutes in busy New York hours, 9:00–13:00 NY (about 7:30–11:30 PM IST in winter, 6:30–10:30 PM in summer), Mon–Fri, and keeps the day's middle value. SOFR comes from the New York Fed once a day. No PC needed.</p>
     <p><b>History:</b> Dec-2023 to 3-Dec-2026 copied once from the PC "Silver Lease Rate" page; after that Google adds each day itself.</p>
-    <p><b>Read on the page:</b> Silver – 4% or more = Scarce, 1.5–4% = Somewhat tight, below 0 = Plenty of metal. Gold – 1.5% or more = Scarce, 0.5–1.5% = Somewhat tight, below −1% = Plenty of metal. In between = Normal.
+    <p><b>Read on the page (same levels as the PC page):</b> Silver – 5+ very high, 2+ high, 0.5+ a little above normal, −0.5 to 0.5 normal, below −0.5 plenty to lend. Gold – 3+ very high, 1.5+ high, 0.5+ a little above normal, −0.3 to 0.5 normal, below −0.3 plenty to lend.
     A move of 1 point or more in a week is shown as "Rising / Falling fast".</p>
     <p><b>What to do (shown on the page):</b> Scarce = prefer buying on dips, avoid fresh shorts; Somewhat tight = dips find buyers; Normal = no signal; Plenty = a rally needs other drivers. Always with the chart – not a call by itself.</p>
     <p><b>Chart:</b> blue line with shaded area = 1-month lease (the main number); gold line = 3-month lease; dashed = 0. Same colours and same numbers as the PC "Silver Lease Rate" page (cross-checked 4-Dec: all 776 silver / 774 gold days equal).</p>
@@ -1712,7 +1721,7 @@ function setup() {
 }
 setup();
 </script>
-<script>(function () { var V = '27bab3ea70', K = 'va';
+<script>(function () { var V = '280721492e', K = 'va';
   function check() { try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     var n = j && j[K]; if (!n || n === V) return; try { if (sessionStorage.getItem('kediaVer') === n) return; sessionStorage.setItem('kediaVer', n); } catch (e) {}
     (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (x) { return caches.delete(x); })); }) : Promise.resolve())
