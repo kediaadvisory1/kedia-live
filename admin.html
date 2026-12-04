@@ -1462,6 +1462,7 @@ const HOWTO = [
     <p><b>Read on the page:</b> Silver – 4% or more = Scarce, 1.5–4% = Somewhat tight, below 0 = Plenty of metal. Gold – 1.5% or more = Scarce, 0.5–1.5% = Somewhat tight, below −1% = Plenty of metal. In between = Normal.
     A move of 1 point or more in a week is shown as "Rising / Falling fast".</p>
     <p><b>What to do (shown on the page):</b> Scarce = prefer buying on dips, avoid fresh shorts; Somewhat tight = dips find buyers; Normal = no signal; Plenty = a rally needs other drivers. Always with the chart – not a call by itself.</p>
+    <p><b>Chart:</b> blue line with shaded area = 1-month lease (the main number); gold line = 3-month lease; dashed = 0. Same colours and same numbers as the PC "Silver Lease Rate" page (cross-checked 4-Dec: all 776 silver / 774 gold days equal).</p>
     <p class="note">Our COMEX-based level reads a little above the London (Bloomberg) figure – watch direction and spikes, not the exact number.</p>` },
   { d: '2026-12-04', t: 'Price chart lines and panes (Desk view → Charts)', b: `
     <ul><li><b>Dotted gold line</b> = 20-bar average. <b>Red line</b> = 50-bar average. <b>Black line</b> (white in dark mode) = 200-bar average. On Daily the bar = 1 day, on Weekly 1 week, and so on. A small label on the chart says this.</li>
@@ -1711,7 +1712,7 @@ function setup() {
 }
 setup();
 </script>
-<script>(function () { var V = 'd18f475096', K = 'va';
+<script>(function () { var V = '27bab3ea70', K = 'va';
   function check() { try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     var n = j && j[K]; if (!n || n === V) return; try { if (sessionStorage.getItem('kediaVer') === n) return; sessionStorage.setItem('kediaVer', n); } catch (e) {}
     (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (x) { return caches.delete(x); })); }) : Promise.resolve())
