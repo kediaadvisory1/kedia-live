@@ -307,7 +307,7 @@ body.client #tabs a.dknew { display: none !important; }
 .dkt { background: var(--dpn); border: 1px solid var(--dbd); border-top: 2px solid var(--dgo); border-radius: 7px; padding: 7px 9px; }
 .dkt span { display: block; font-size: 9px; text-transform: uppercase; letter-spacing: .06em; color: var(--dmu); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dkt b { font-size: 16px; display: block; margin: 2px 0; } .dkt em { font-style: normal; font-size: 11px; font-weight: 700; } .dkt em.dks { display: block; font-weight: 400; } .dkt em.dks i { font-style: normal; font-weight: 700; } #deskView td i.up, #deskView td i.dn, #deskView td i { font-style: normal; } .dkt u { text-decoration: none; font-size: 10px; float: right; color: var(--dmu); }
-.dkg3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 10px; }
+.dkg3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 10px; }   /* 5-Dec-2026 (user): auto-fit = cards stretch, no empty space on the right */
 .dkc { background: var(--dpn); border: 1px solid var(--dbd); border-radius: 10px; padding: 10px 12px; min-width: 0; }
 .dkc h4 { margin: 0 0 8px; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--dgo); display: flex; justify-content: space-between; gap: 8px; align-items: center; border-bottom: 1px solid var(--dbd); padding-bottom: 6px; }
 .dkc h4 small { color: var(--dmu); letter-spacing: .02em; text-transform: none; font-weight: 400; text-align: right; }
@@ -322,7 +322,8 @@ body.client #tabs a.dknew { display: none !important; }
 .dkpane .lb { position: absolute; left: 6px; top: 2px; z-index: 3; font-size: 10.5px; color: var(--dmu); pointer-events: none; }
 .dknw { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; align-items: start; } .dknw .pane { position: sticky; top: 8px; }
 .dkn.on { background: var(--din); border-radius: 6px; padding-left: 6px; } .dkn a { cursor: pointer; } .dkc.nwlist .bd { max-height: 75vh; }
-@media (max-width: 900px) { .dkc.wide2 { grid-column: auto; } .dknw { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .dkc.wide2 { grid-column: auto; } .dknw { grid-template-columns: 1fr; } .dknw .pane { display: none; } .dkc.nwlist .bd { max-height: none; } }
+.dknx { margin: 8px 0 4px; padding: 10px 12px; background: var(--din); border: 1px solid var(--dbd); border-left: 3px solid var(--dgo); border-radius: 8px; } .dknx .dkstoryh { display: none; }
 .dkpargrid .dkc .bd { max-height: none; overflow: visible; } .dcg2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; } @media (max-width: 700px) { .dcg2 { grid-template-columns: 1fr; } } .dkpargrid td:first-child { white-space: normal; } .dkpargrid td.n { white-space: nowrap; }
 #deskView tbody tr, #deskView tbody tr:nth-child(even) { background: transparent; } #deskView tbody tr:hover td { background: var(--din); }
 .dkc p { margin: 0 0 6px; line-height: 1.55; } .dkc ul { margin: 0; padding-left: 18px; line-height: 1.6; }
@@ -473,22 +474,40 @@ body.dkfsOn { overflow: hidden; }
 #deskView img, #deskView canvas, #deskView svg { max-width: 100%; }
 #deskView .dkc .bd { -webkit-overflow-scrolling: touch; }
 .dktiles > .dkt { min-width: 0; } .dkt b { overflow-wrap: anywhere; }
+/* 5-Dec-2026 (user list): Overview = summary half + Alerts half; section-jump line; agri groups; Data analysis sub-tabs; compact seasonality */
+.dkov2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-top: 10px; align-items: stretch; } .dkov2 > .dkc .bd { max-height: none; }
+.dkov2 ul { margin: 0; padding-left: 18px; } .dkov2 li { margin: 3px 0; line-height: 1.45; }
+.dkal { display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; align-items: baseline; padding: 6px 0; border-bottom: 1px solid var(--dgr); } .dkal:last-child { border-bottom: 0; }
+.dkal > div { grid-column: 1 / -1; line-height: 1.45; } .dkal small { color: var(--dmu); font-size: 10.5px; } .dkal a { color: var(--dtx); text-decoration: none; font-weight: 600; } .dkal a:hover { color: var(--dgo); }
+.dkalh { font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--dgo); font-weight: 800; margin: 8px 0 0; } .dkalh:first-child { margin-top: 0; }
+.dkjump { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; position: sticky; top: 0; z-index: 30; background: var(--dbg); padding: 6px 0; margin: -4px 0 6px; border-bottom: 1px solid var(--dgr); }
+.dkjump::-webkit-scrollbar { display: none; } .dkjump b { font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--dmu); align-self: center; padding-right: 4px; white-space: nowrap; }
+.dkjump a { white-space: nowrap; cursor: pointer; font-size: 11px; font-weight: 700; color: var(--dmu); border: 1px solid var(--dbd); border-radius: 12px; padding: 3px 10px; text-decoration: none; } .dkjump a:hover, .dkjump a.on { color: var(--dgo); border-color: var(--dgo); }
+.dkc.dkflash { box-shadow: 0 0 0 2px var(--dgo); transition: box-shadow .3s; }
+.dksub { display: flex; gap: 4px; flex-wrap: wrap; margin: 0 0 10px; } .dksub button { background: var(--din); border: 1px solid var(--dbd); color: var(--dmu); border-radius: 7px; padding: 6px 14px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.dksub button.on { background: var(--dgo); border-color: var(--dgo); color: #10131c; }
+.dkgchips { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 6px; } .dkgchips button { background: var(--din); border: 1px solid var(--dbd); color: var(--dtx); border-radius: 16px; padding: 5px 13px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.dkgchips button.on { border-color: var(--dgo); color: var(--dgo); box-shadow: inset 0 -2px 0 var(--dgo); } .dkgchips button em { font-style: normal; color: var(--dmu); font-weight: 600; margin-left: 4px; font-size: 10.5px; }
+.dkheat table { table-layout: fixed; width: 100%; font-size: 11px; } .dkheat td, .dkheat th { padding: 3px 2px !important; text-align: center !important; } .dkheat td:first-child, .dkheat th:first-child { text-align: left !important; width: 52px; }
+.dkrat2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; } .dkrat2 > div + div { border-left: 1px solid var(--dgr); padding-left: 14px; }
+@media (max-width: 900px) { .dkov2 { grid-template-columns: 1fr; } }
+@media (max-width: 620px) { .dkrat2 { grid-template-columns: 1fr; } .dkrat2 > div + div { border-left: 0; padding-left: 0; border-top: 1px solid var(--dgr); padding-top: 10px; } .dkheat table { font-size: 9.5px; } }
 @media (max-width: 560px) { .dktiles[style*="repeat(3"] { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
 @media (min-width: 1700px) {
   #deskView { font-size: 13.5px; }
-  .dkg3 { grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); }
+  .dkg3 { grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); }
   .dktiles { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
   .dkt b { font-size: 18px; } .dkc table { font-size: 12.5px; }
   .dkch { height: 300px; } .dkch.big { height: 440px; }
 }
 @media (min-width: 2200px) {
   #deskView { font-size: 14.5px; }
-  .dkg3 { grid-template-columns: repeat(auto-fill, minmax(430px, 1fr)); }
+  .dkg3 { grid-template-columns: repeat(auto-fit, minmax(430px, 1fr)); }
   .dkt b { font-size: 20px; } .dkc table { font-size: 13.5px; }
   .dkch { height: 340px; } .dkch.big { height: 520px; }
 }
 @media (max-width: 1024px) {
-  .dkg3 { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+  .dkg3 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
   .dktiles { grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); }
   .dkc.wide2 { grid-column: 1 / -1; }
   .dkhn { font-size: 21px; } .dkhp b { font-size: 28px; }
@@ -795,7 +814,7 @@ const sgn = v => v > 0 ? '+' : '';
 const cls = v => v > 0 ? 'up' : v < 0 ? 'dn' : 'na';
 const arrow = v => v > 0 ? '▲' : v < 0 ? '▼' : '•';
 const pc = (v, d = 2) => v == null || isNaN(v) ? '—' : sgn(v) + v.toFixed(d) + '%';
-const cell = (v, d = 2, suf = '%', loc) => v == null || isNaN(v) ? '<td class="na">—</td>' : `<td class="${cls(v)}">${sgn(v)}${nf(v, d, loc)}${suf}</td>`;
+const cell = (v, d = 2, suf = '%', loc) => v == null || isNaN(v) ? '<td class="n na">—</td>' : `<td class="n ${cls(v)}">${sgn(v)}${nf(v, d, loc)}${suf}</td>`;   /* 5-Dec-2026 (user): "n" = right-aligned under its header */
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 /* opened as a file (double-click on Gold Live.html): talk to the server on 127.0.0.1:8898 instead */
 const BASE = '';
@@ -2490,11 +2509,20 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.q
 const DK_STK = ['GOLD', 'SILVER', 'COPPER', 'ALUMINIUM', 'ZINC', 'LEAD', 'NICKEL', 'CRUDEOIL', 'NATURALGAS'];
 /* 4-Dec-2026 (user): gold / silver brief - spot, ratio, East vs West, miners (daily bars via /api/bars) */
 const DK_PM = { GOLD: 1, SILVER: 1 };
-const DK_PM_SYMS = ['TVC:GOLD', 'TVC:SILVER', 'FX:USDINR', 'FX_IDC:USDCNY', 'AMEX:GDX', 'AMEX:SIL', 'NYSE:NEM', 'NYSE:AEM', 'NYSE:PAAS', 'NYSE:AG'];
+const DK_PM_SYMS = ['TVC:GOLD', 'TVC:SILVER', 'FX:USDINR', 'FX_IDC:USDCNY', 'AMEX:GDX', 'AMEX:SIL', 'NYSE:NEM', 'NYSE:AEM', 'NYSE:PAAS', 'NYSE:AG', 'TVC:USOIL', 'NSE:GOLDBEES', 'AMEX:GLD', 'NSE:SILVERBEES', 'AMEX:SLV'];   /* 5-Dec-2026: + crude (gold / crude ratio) + ETFs */
+/* 5-Dec-2026 (user list): "Rates & parity" = OPPORTUNITIES; Seasonality + Economic data + Open interest (+ drivers) = ONE "Data analysis" tab with
+   sub-tabs (fewer tabs); agri: Seasonality + Weather + Drivers & outlook = Data analysis; "What is live" = admin login only */
 const dkTabs = k => dkIsME(k)
-  ? [['ov', 'Overview'], ['ch', 'Chart & curve'], ['rt', 'Rates & parity']].concat(DK_STK.includes(k) ? [['sk', /CRUDE|GAS/.test(k) ? 'Inventories' : DK_PM[k] ? 'Stocks & flows' : 'Stocks & spreads']] : [])
-    .concat([['dr', 'Drivers & flows'], ['ss', 'Seasonality'], ['ec', 'Economic data'], ['nw', 'News'], ['kc', 'KEDIA calls'], ['ab', 'What is live']])   /* 4-Dec-2026 (user): Data analysis removed - its OI part is in Chart & curve; Seasonality back from the old page */
-  : [['ov', 'Overview'], ['ch', 'Chart & curve'], ['rt', 'Spot & basis'], ['da', 'Arrivals & trade'], ['dm', 'Demat stock'], ['dr', 'Drivers & outlook'], ['ss', 'Seasonality'], ['ec', 'Weather'], ['nw', 'News'], ['kc', 'KEDIA calls'], ['ab', 'What is live']];
+  ? [['ov', 'Overview'], ['ch', 'Chart & curve'], ['rt', 'Opportunities']].concat(DK_STK.includes(k) ? [['sk', /CRUDE|GAS/.test(k) ? 'Inventories' : DK_PM[k] ? 'Stocks & flows' : 'Stocks & spreads']] : [])
+    .concat([['an', 'Data analysis'], ['nw', 'News'], ['kc', 'KEDIA calls'], ['ab', 'What is live']])
+  : [['ov', 'Overview'], ['ch', 'Chart & curve'], ['rt', 'Spot & basis'], ['da', 'Arrivals & trade'], ['dm', 'Demat stock'], ['an', 'Data analysis'], ['nw', 'News'], ['kc', 'KEDIA calls'], ['ab', 'What is live']];
+const dkSubTabs = k => dkIsME(k) ? [['oi', 'Open interest & positioning'], ['ec', 'Economic data'], ['ss', 'Seasonality'], ['dr', 'Drivers']] : [['ss', 'Seasonality'], ['ec', 'Weather'], ['oi', 'Open interest'], ['dr', 'Drivers & outlook']];
+const dkAdmin = () => !AUTH_ON || !!(ME && ME.role === 'admin');
+/* 5-Dec-2026 (user): agri commodities in groups - group first, then its commodities, then the tabs */
+const DK_AGG = [['Spices', ['DHANIYA', 'JEERA', 'TURMERIC', 'PEPPER', 'CARDAMOM', 'ISABGOL']], ['Oilseeds', ['SOYABEAN', 'MUSTARD', 'GROUNDNUT', 'SESAME', 'CASTOR', 'KAPAS']],
+  ['Edible oils & meals', ['CPO', 'SOYOIL', 'SUNOIL', 'COTWASOIL', 'CASTOROIL', 'SOYMEAL', 'COCUD']], ['Pulses', ['CHANA', 'MOONG', 'MASOOR', 'YELLOWP']],
+  ['Guar', ['GUARSEED', 'GUARGUM', 'GUARKORMA']], ['Cereals', ['WHEAT', 'MAIZE', 'PADDY', 'BAJRA', 'BARLEY']], ['Cotton, sugar & others', ['COTTON', 'SUGAR', 'MENTHAOIL']]];
+const dkAgGroupOf = k => { const g = DK_AGG.find(x => x[1].includes(k)); return g ? g[0] : 'Cotton, sugar & others'; };
 function dkDaily() {                       /* daily bars + today's live session (same rule as withLive) */
   const g = dkG(), b = DK.fut.slice();
   if (g && g.src === 'live' && g.update_time && g.open) { const day = dstr(g.update_time + IST), t = Date.parse(day + 'T00:00:00Z') / 1000, bar = { time: t, o: g.open, h: g.high, l: g.low, c: g.close };
@@ -2610,12 +2638,16 @@ function dkRender() {
   el.classList.toggle('lt', DK.th === 'light');
   /* 4-Dec-2026 (main page): commodities outside the user's plan stay in the list with a 🔒 (click = lock card), like the old menu */
   const ks = Object.keys(S).filter(k => CFG[k] && (DK.grp === 'ME' ? dkIsME(k) : !dkIsME(k)) && (DESK_MAIN || !locked(k)));
-  const cli = dkClient(), LK = DK.lockK, g = dkG(), tabs = dkTabs(DK.ck).filter(t => !(cli && t[0] === 'ab'));     /* "What is live" = staff only */
+  const cli = !dkAdmin(), LK = DK.lockK, g = dkG(), tabs = dkTabs(DK.ck).filter(t => !(cli && t[0] === 'ab'));     /* 5-Dec-2026 (user): "What is live" = admin login only */
+  /* 5-Dec-2026 (user): agri = groups (Spices, Oilseeds, Pulses, Guar ...) -> the group's commodities -> tabs */
+  const agG = DK.grp === 'AG' ? dkAgGroupOf(LK || DK.ck) : null, agGs = agG ? DK_AGG.map(([n, l]) => [n, ks.filter(k => l.includes(k) || (n === 'Cotton, sugar & others' && !DK_AGG.some(x => x[1].includes(k))))]).filter(x => x[1].length) : [];
+  const ks2 = agG ? ((agGs.find(x => x[0] === agG) || agGs[0] || [0, []])[1]) : ks;
   if (!tabs.some(t => t[0] === DK.tab)) DK.tab = 'ov';
   el.innerHTML = `<div class="dktop"><div><h2>${esc(CFG[LK || DK.ck].tab)} <em>· Desk view</em></h2><div class="st" id="dkStat">${LK ? 'not in your plan' : dkStat()}</div></div>
       <div style="display:flex;gap:6px;flex-wrap:wrap">${DESK_MAIN ? '<button class="dkbtn" data-dk="spot">NCDEX Spot (all)</button>' : ''}<button class="dkbtn" data-dk="theme">◐ ${DK.th === 'dark' ? 'Light' : 'Dark'}</button>${cli ? '' : `<button class="dkbtn${DK.tab === 'ab' ? ' on' : ''}" data-dk="ab">What is live?</button>`}</div></div>
     <div class="dkgrp"><button class="dkbtn${DK.grp === 'ME' ? ' on' : ''}" data-grp="ME">Metals &amp; energy</button><button class="dkbtn${DK.grp === 'AG' ? ' on' : ''}" data-grp="AG">Agri</button></div>
-    <div class="dkchips">${ks.map(k => locked(k) ? `<button class="dkchip lk${k === LK ? ' on' : ''}" data-lk="${k}" title="Not in your plan"><i>${esc(dkSym(k))}</i>${esc(CFG[k].tab)} 🔒</button>`
+    ${agG ? `<div class="dkgchips">${agGs.map(([n, l]) => `<button data-agg="${esc(n)}" class="${n === agG ? 'on' : ''}">${esc(n)}<em>${l.length}</em></button>`).join('')}</div>` : ''}
+    <div class="dkchips">${ks2.map(k => locked(k) ? `<button class="dkchip lk${k === LK ? ' on' : ''}" data-lk="${k}" title="Not in your plan"><i>${esc(dkSym(k))}</i>${esc(CFG[k].tab)} 🔒</button>`
       : `<button class="dkchip${k === DK.ck && !LK ? ' on' : ''}" data-ck="${k}"><i>${esc(dkSym(k))}</i>${esc(CFG[k].tab)}${k === DK.ck && g ? ` <em class="${cls(g.change)}" style="font-style:normal">${pc(g.change)}</em>` : ''}</button>`).join('')}</div>
     ${LK ? '' : `<nav class="dknav">${tabs.map(([t, n]) => `<a data-dt="${t}" class="${t === DK.tab ? 'on' : ''}">${n}</a>`).join('')}</nav>`}
     <div id="dkBody">${LK ? dkLockCard(LK) : DK.L ? dkBody() : dkWait}</div>
@@ -2627,6 +2659,13 @@ function dkRender() {
   el.querySelectorAll('[data-grp]').forEach(b => b.onclick = () => { DK.grp = b.dataset.grp; const inG = k => CFG[k] && (DK.grp === 'ME' ? dkIsME(k) : !dkIsME(k));
     const first = Object.keys(S).find(k => inG(k) && !locked(k)); if (first) { DK.lockK = null; addr(first); dkLoad(first); return; }
     const lk = Object.keys(S).find(inG); if (lk) { DK.lockK = lk; addr(lk); dkRender(); } });
+  /* 5-Dec-2026: agri group click = open the group's first commodity in your plan (its commodities show in the row below) */
+  el.querySelectorAll('[data-agg]').forEach(b => b.onclick = () => { const l = (DK_AGG.find(x => x[0] === b.dataset.agg) || [0, null])[1], inG = k => CFG[k] && !dkIsME(k) && (l ? l.includes(k) : !DK_AGG.some(x => x[1].includes(k)));
+    const first = Object.keys(S).find(k => inG(k) && !locked(k)); if (first) { DK.lockK = null; addr(first); dkLoad(first); return; }
+    const lk = Object.keys(S).find(inG); if (lk) { DK.lockK = lk; addr(lk); dkRender(); } });
+  el.querySelectorAll('[data-an]').forEach(b => b.onclick = () => { DK.an = b.dataset.an; dkRender(); });
+  el.querySelectorAll('[data-cty]').forEach(r => r.onclick = () => { DK.cty = DK.cty === r.dataset.cty ? null : r.dataset.cty; const y = window.scrollY; dkRender(); window.scrollTo(0, y); });
+  el.querySelectorAll('[data-gotab]').forEach(a => a.onclick = e => { e.preventDefault(); DK.tab = a.dataset.gotab; if (a.dataset.goan) DK.an = a.dataset.goan; dkRender(); const n = document.querySelector('#deskView .dknav'); if (n) n.scrollIntoView({ block: 'start' }); });
   el.querySelectorAll('[data-ck]').forEach(b => b.onclick = () => { const k = b.dataset.ck; addr(k); if (DK.lockK) { DK.lockK = null; if (k === DK.ck && DK.L) { dkRender(); return; } } dkLoad(k); });
   el.querySelectorAll('[data-lk]').forEach(b => b.onclick = () => { DK.lockK = b.dataset.lk; addr(DK.lockK); dkRender(); });
   el.querySelectorAll('[data-dt]').forEach(a => a.onclick = () => { DK.tab = a.dataset.dt; dkRender(); });
@@ -2645,13 +2684,37 @@ function dkBody() {
   if (t === 'rt') return me ? dkRt() : dkBasis();
   if (t === 'sk') return dkStk();
   if (t === 'dm') return dkDmTab();               /* 5-Dec-2026 (user): Agri - own Demat stock tab */
-  if (t === 'ss') return dkSeason();
+  if (t === 'an') return dkAnalysis();
   if (t === 'da') return me ? dkDa() : dkArr();
-  if (t === 'dr') return dkDr();
-  if (t === 'ec') return me ? dkEco() : dkWea();
   if (t === 'nw') return dkNews();
   if (t === 'kc') return dkCalls();
-  return dkAbout();
+  return dkAdmin() ? dkAbout() : dkOv();
+}
+/* 5-Dec-2026 (user): DATA ANALYSIS tab - sub-tabs instead of many top tabs */
+function dkAnalysis() {
+  const subs = dkSubTabs(DK.ck), me = dkIsME(DK.ck); if (!subs.some(x => x[0] === DK.an)) DK.an = subs[0][0];
+  const a = DK.an, body = a === 'ss' ? dkSeason() : a === 'ec' ? (me ? dkEco() : dkWea()) : a === 'oi' ? dkOiTab() : dkDr();
+  return `<div class="dksub">${subs.map(([v, n]) => `<button data-an="${v}" class="${v === a ? 'on' : ''}">${n}</button>`).join('')}</div>${body}`;
+}
+/* 5-Dec-2026 (user): OPEN INTEREST & POSITIONING - MCX (all expiries, today vs last session) + international funds (CFTC) + Shanghai (reference) */
+function dkOiProfile() {
+  const cv = (DK.L.curve || []), n0 = cv[0], maxOi = Math.max(1, ...cv.map(x => x.oi || 0));
+  const oiTot = cv.reduce((a, c) => a + (c.oi || 0), 0), oiPrevTot = cv.reduce((a, c) => a + (c.oiPrev || 0), 0), hasPrev = cv.some(c => c.oiPrev != null);
+  const oiRead = (dp, doi) => dp == null || doi == null ? ['—', 'na'] : doi === 0 ? ['No change', 'na'] : dp >= 0 && doi > 0 ? ['Fresh buying', 'up'] : dp < 0 && doi > 0 ? ['Fresh selling', 'dn'] : dp >= 0 && doi < 0 ? ['Short covering', 'up'] : ['Long unwinding', 'dn'];
+  if (!cv.length) return dkC(esc(S[DK.ck].exch) + ' open-interest profile', '', '<div class="dkm">No contract data.</div>');
+  const g = dkG(), tr = hasPrev ? oiRead(g && g.change, oiTot - oiPrevTot) : null;
+  return dkC(esc(S[DK.ck].exch) + ' open-interest profile', 'live · vs ' + (DK.L.oiPrevDay ? fmtDate(DK.L.oiPrevDay) : 'last session'), `${tr ? `<p style="margin:0 0 6px">All expiries together: <b class="${tr[1]}">${tr[0]}</b> <span class="dkm">(price ${pc(g && g.change)} · OI ${sgn(oiTot - oiPrevTot)}${nf(oiTot - oiPrevTot, 0)})</span></p>` : ''}<table><thead><tr><th>Expiry</th><th style="width:26%"></th><th class="n">OI</th><th class="n">OI chg</th><th class="n">Price %</th><th>Read</th></tr></thead><tbody>${cv.map(c => {
+      const doi = c.oiPrev != null && c.oi != null ? c.oi - c.oiPrev : null, rd = oiRead(c.chp, doi);
+      return `<tr><td>${fmtDate(c.expiry)}</td><td><div style="height:9px;background:var(--dgr);border-radius:3px;overflow:hidden"><i style="display:block;height:100%;width:${(c.oi || 0) / maxOi * 100}%;background:var(--dgo)"></i></div></td><td class="n">${nf(c.oi, 0)}</td>${cell(doi, 0, '')}${cell(c.chp)}<td class="${rd[1]}"><b>${rd[0]}</b></td></tr>`; }).join('')}</tbody></table>
+    <div class="dkm" style="margin-top:6px">Total OI ${nf(oiTot, 0)}${hasPrev ? ` (${sgn(oiTot - oiPrevTot)}${nf(oiTot - oiPrevTot, 0)})` : ''} · near month ${Math.round((n0.oi || 0) / Math.max(1, oiTot) * 100)}%${hasPrev ? '' : ' · OI change shows after the first full day'}. Price up + OI up = fresh buying; price down + OI up = fresh selling; price up + OI down = short covering; price down + OI down = long unwinding.</div>`);
+}
+function dkOiTab() {
+  const me = dkIsME(DK.ck), cv = DK.L.curve || [];
+  const vol = cv.length ? dkC(esc(S[DK.ck].exch) + ' volume vs open interest', 'live · today', `<table><thead><tr><th>Expiry</th><th class="n">Volume</th><th class="n">OI</th><th class="n">Vol ÷ OI</th></tr></thead><tbody>${cv.map(c => `<tr><td>${fmtDate(c.expiry)}</td><td class="n">${nf(c.vol, 0)}</td><td class="n">${nf(c.oi, 0)}</td><td class="n">${c.oi ? ((c.vol || 0) / c.oi).toFixed(2) : '—'}</td></tr>`).join('')}</tbody></table>
+    <div class="dkm" style="margin-top:6px">Volume ÷ OI above 1 = mostly day trading; low = positions being held.</div>`) : '';
+  const sh = DK_PM[DK.ck] ? `<div class="dksh"><span>Shanghai</span></div><div class="dkg3">${dkC('Shanghai (SHFE)', 'reference', '<div class="dkm">Shanghai price premium and SHFE stocks are in <a href="#" data-gotab="sk" style="color:var(--dgo)">Stocks &amp; flows</a> (East vs West, physical stocks). SHFE does not publish fund positions like the CFTC.</div>')}</div>` : '';
+  return `<div class="dksh"><span>India · ${esc(S[DK.ck].exch)} open interest</span></div><div class="dkg3">${dkOiProfile()}${vol}</div>
+    ${me ? `<div class="dksh"><span>International · CFTC funds (US futures)</span></div>${dkCot()}` : ''}${sh}`;
 }
 function dkHero() {
   const k = DK.ck, s = S[k], g = dkG(), b = dkDaily();
@@ -2732,7 +2795,7 @@ function dkCallsList(open, closed, max) {
       return `<tr><td>${day(c.cd || c.d, c.ct)}</td><td style="white-space:normal">${esc(c.txt || c.sc)}</td><td class="n ${good == null || c.pl === 0 ? 'na' : good ? 'up' : 'dn'}"><b>${lab} ${px(c.cp)}</b>${c.pl != null ? `<br><small>${pc(c.pl)}</small>` : ''}</td></tr>`; }).join('')}</tbody></table>` : '');
 }
 function dkSummary(b) {                    /* 4-Dec-2026: one card with the main reads in plain words (all from data already on the page) */
-  if (b.length < 60) return '';
+  if (b.length < 60) return dkC('Desk summary', '', dkWait);
   const k = DK.ck, s = S[k], g = dkG(), L = DK.L, pts = [], price = g ? g.close : b[b.length - 1].c;
   const vd = verdictOf(techRows(b)), W = agg(b, 'W'), vw = W.length >= 30 ? verdictOf(techRows(W)) : null;
   pts.push(`Trend: daily <b class="${vd[1]}">${vd[0]}</b>${vw ? `, weekly <b class="${vw[1]}">${vw[0]}</b>` : ''} (our technicals).`);
@@ -2744,16 +2807,61 @@ function dkSummary(b) {                    /* 4-Dec-2026: one card with the main
   if (PR && I && sp && inr && g) { const dP = dkDuty(k), f = PR.conv * (PR.purity || 1);
     const land = sp * inr * f * (1 + dP / 100), pL = (price / land - 1) * 100, M = dkByDay(DK.fut), SP = dkByDay(DK.intl), R = dkByDay(DK.peers['FX:USDINR']);
     const st = dkSt(Object.keys(M).sort().slice(-90).map(d => SP[d] && R[d] ? (M[d] / (SP[d] * R[d] * f * (1 + dP / 100)) - 1) * 100 : null)), z = dkZ(pL, st);
-    pts.push(`MCX vs import cost: ${pc(pL)}${st ? ` (normal ${pc(st.avg)})` : ''} – ${!st ? 'history still loading' : z != null && z >= DK.par.band ? '<b class="dn">MCX rich</b> (see Rates &amp; parity)' : z != null && z <= -DK.par.band ? '<b class="up">MCX cheap</b> (see Rates &amp; parity)' : 'in its usual range'}.`); }
+    pts.push(`MCX vs import cost: ${pc(pL)}${st ? ` (normal ${pc(st.avg)})` : ''} – ${!st ? 'history still loading' : z != null && z >= DK.par.band ? '<b class="dn">MCX rich</b> (see Opportunities)' : z != null && z <= -DK.par.band ? '<b class="up">MCX cheap</b> (see Opportunities)' : 'in its usual range'}.`); }
   const y = b.filter(x => x.time >= b[b.length - 1].time - 365 * 86400), hi = Math.max(...y.map(x => x.h)), lo = Math.min(...y.map(x => x.l));
   pts.push(`52-week range: ${((price - lo) / (hi - lo) * 100).toFixed(0)}% of the way from low ${nf(lo)} to high ${nf(hi)}.`);
   const cv = L.curve || []; if (cv.length > 1) { const tot = cv.reduce((a, c) => a + (c.oi || 0), 0); pts.push(`Open interest: ${nf(tot, 0)} lots in all expiries, ${Math.round((cv[0].oi || 0) / Math.max(1, tot) * 100)}% in the near month (expiry ${fmtDate(cv[0].expiry)}).`); }
   if (DK.calls && (DK.calls.open || []).length) pts.push(`KEDIA calls: <b>${DK.calls.open.length} open</b> for ${esc(CFG[k].tab)} (see KEDIA calls).`);
-  return dkC('Desk summary', 'live · auto read from this page', `<ul>${pts.map(p => `<li>${p}</li>`).join('')}</ul><div class="dkm" style="margin-top:6px">Analytical read for the desk, not a buy / sell recommendation.</div>`, 'wide');
+  return dkC('Desk summary', 'live · auto read from this page', `<ul>${pts.map(p => `<li>${p}</li>`).join('')}</ul><div class="dkm" style="margin-top:6px">Analytical read for the desk, not a buy / sell recommendation.</div>`);
+}
+/* 5-Dec-2026 (user): ALERTS box beside the Desk summary - (1) team alerts typed in the back panel → Desk notes with type Breaking news /
+   Economic data / Technical alert (shown with time), (2) today's economic data with the expected impact, (3) technical extremes worked out
+   here (RSI, 52-week high / low, big day, outside the Bollinger band), (4) the latest headlines (click = News tab) */
+const DK_ALH = { 'ALERT:BREAKING': ['Breaking', 'dn'], 'ALERT:ECO': ['Economic', 'na'], 'ALERT:TECH': ['Technical', 'up'] };
+function dkAlerts(b) {
+  const k = DK.ck, nm = esc(CFG[k].tab.toLowerCase()), istNow = new Date(Date.now() + 5.5 * 3600e3).toISOString(), today = istNow.slice(0, 10), out = [];
+  const when = (d, tm) => (d === today ? 'Today' : fmtDate(d)) + (tm ? ' · ' + fmtDT(d + ' ' + tm).split(' ').slice(2).join(' ') : '');
+  /* 1 team alerts (last 3 days) */
+  const lim = new Date(Date.now() + 5.5 * 3600e3 - 3 * 864e5).toISOString().slice(0, 10);
+  const T = ((DK.notes && DK.notes.notes) || []).filter(x => DK_ALH[x.head] && (x.d || '') >= lim).slice(0, 5);
+  const team = T.map(x => { const h = DK_ALH[x.head], tm = (x.at || '').slice(11, 16);
+    return `<div class="dkal"><span class="dktag ${x.tone || h[1]}">${h[0]}</span><small>${when(x.d, x.d === (x.at || '').slice(0, 10) ? tm : '')}${x.src ? ' · ' + esc(x.src) : ''}</small><div>${x.val ? `<b class="dkgold">${esc(x.val)}</b> ` : ''}${esc(x.text)}</div></div>`; }).join('');
+  /* 2 economic data today (or the next one) */
+  let eco = ''; const E = DK.eco;
+  if (E && E.next) { const tag = (s, lab) => lab ? `<b class="${s > 0 ? 'up' : s < 0 ? 'dn' : 'na'}">${esc(lab)}</b>` : '';
+    const rel = (E.done || []).filter(r => (r.ist || '').slice(0, 10) === today).slice(0, 2), nx = E.next.filter(r => (r.ist || '').slice(0, 10) === today).slice(0, 3);
+    const rows = rel.map(r => `<div class="dkal"><span class="dktag na">Out</span><small>${ecoWhen(r.ist)} · ${esc(r.country)}</small><div>${esc(r.title)}: <b>${esc(r.actual || '—')}</b> vs forecast ${esc(r.forecast || '—')} → ${tag(r.score, r.impact) || 'no clear impact'} for ${nm}</div></div>`)
+      .concat(nx.map(r => `<div class="dkal"><span class="dktag na">Due</span><small>${ecoWhen(r.ist)} · ${esc(r.country)}</small><div>${esc(r.title)}${r.forecast ? ` (forecast ${esc(r.forecast)}, previous ${esc(r.previous || '—')})` : ''}${r.expImpact ? ` → if as forecast: ${tag(r.expScore, r.expImpact)}` : ''}</div></div>`));
+    if (!rows.length && E.next[0]) { const r = E.next[0]; rows.push(`<div class="dkal"><span class="dktag na">Next</span><small>${ecoWhen(r.ist)} · ${esc(r.country)}</small><div>No big data today. Next: ${esc(r.title)}${r.expImpact ? ` → if as forecast: ${tag(r.expScore, r.expImpact)}` : ''}</div></div>`); }
+    eco = rows.join(''); }
+  else if (DK.w && DK.w.overall && DK.w.overall['7']) { const o = DK.w.overall['7']; eco = `<div class="dkal"><span class="dktag na">Weather</span><small>next 7 days · crop areas</small><div><b class="${dkTone(o.score)}">${esc(o.impact)}</b>${o.risks && o.risks.length ? ' – ' + esc(o.risks[0]) : ''}</div></div>`; }
+  /* 3 technical extremes */
+  const tech = [];
+  if (b.length >= 30) { const c = b.map(x => x.c), last = b[b.length - 1], prev = b[b.length - 2], r = rsi(c)[c.length - 1], W = agg(b, 'W'), rw = W.length > 20 ? rsi(W.map(x => x.c))[W.length - 1] : null;
+    const y = b.filter(x => x.time >= last.time - 365 * 86400), hi = Math.max(...y.map(x => x.h)), lo = Math.min(...y.map(x => x.l));
+    const mv = b.slice(-15).map((x, i, a) => i ? Math.abs(x.c / a[i - 1].c - 1) * 100 : null).filter(v => v != null), avgMv = mv.slice(0, -1).reduce((s2, v) => s2 + v, 0) / Math.max(1, mv.length - 1), dMv = (last.c / prev.c - 1) * 100;
+    const c20 = c.slice(-20), m20 = c20.reduce((s2, v) => s2 + v, 0) / 20, sd = Math.sqrt(c20.reduce((s2, v) => s2 + (v - m20) ** 2, 0) / 20);
+    const add = (cl, txt) => tech.push(`<div class="dkal"><span class="dktag ${cl}">${cl === 'up' ? 'Bullish' : cl === 'dn' ? 'Bearish' : 'Watch'}</span><small>technical · daily</small><div>${txt}</div></div>`);
+    if (r != null && r >= 70) add('dn', `RSI daily <b>${r.toFixed(0)}</b> – overbought; chasing is risky, a pause or pullback is common.`);
+    if (r != null && r <= 30) add('up', `RSI daily <b>${r.toFixed(0)}</b> – oversold; bounce risk for shorts.`);
+    if (rw != null && rw >= 70) add('dn', `RSI weekly <b>${rw.toFixed(0)}</b> – overbought on the weekly chart.`);
+    if (rw != null && rw <= 30) add('up', `RSI weekly <b>${rw.toFixed(0)}</b> – oversold on the weekly chart.`);
+    if (last.h >= hi * 0.995) add('up', `At a <b>52-week high</b> (${nf(hi)}) – strong trend; watch for a breakout or a double top.`);
+    if (last.l <= lo * 1.005) add('dn', `At a <b>52-week low</b> (${nf(lo)}) – weak trend; watch for support.`);
+    if (avgMv > 0 && Math.abs(dMv) >= 2.2 * avgMv && Math.abs(dMv) >= 1) add(dMv > 0 ? 'up' : 'dn', `Big day: <b>${pc(dMv)}</b>, about ${(Math.abs(dMv) / avgMv).toFixed(1)}× the usual daily move.`);
+    if (sd > 0 && last.c > m20 + 2 * sd) add('na', `Closed <b>above the upper Bollinger band</b> (20, 2) – stretched on the upside.`);
+    if (sd > 0 && last.c < m20 - 2 * sd) add('na', `Closed <b>below the lower Bollinger band</b> (20, 2) – stretched on the downside.`);
+    if (!tech.length && r != null) tech.push(`<div class="dkal"><span class="dktag na">Normal</span><small>technical · daily</small><div>No extreme now · RSI daily ${r.toFixed(0)}${rw != null ? ` · weekly ${rw.toFixed(0)}` : ''} · inside the Bollinger band.</div></div>`); }
+  /* 4 latest headlines */
+  const it = DK.news ? notOurs(DK.news.items).slice(0, 3) : null;
+  const nws = it == null ? dkWait : it.length ? it.map(x => `<div class="dkal"><span class="dktag na">News</span><small>${ago(x.ts)} · ${esc(x.source)}</small><div><a href="#new" data-golink="${esc(x.link)}">${esc(x.title)}</a></div></div>`).join('') : '<div class="dkm">No news in the last 14 days.</div>';
+  const sec = (h, x) => x ? `<div class="dkalh">${h}</div>${x}` : '';
+  return dkC('Alerts', 'live · team + data + technicals', sec('Team alerts', team) + sec(dkIsME(k) ? 'Economic data' : 'Weather', eco) + sec('Technical extremes', tech.join('')) + sec('Latest news', nws) +
+    (dkClient() ? '' : '<div class="dkm" style="margin-top:6px;font-size:10.5px">Team alerts: back panel → Desk notes → Type "Breaking news / Economic data / Technical alert" (shows here with the time for 3 days).</div>'));
 }
 function dkOv() {
   const b = dkDaily(), s = S[DK.ck], c = DK.calls;
-  return dkHero() + `<div class="dkg3" style="margin-top:10px">${dkSummary(b)}</div><div class="dksh"><span>Market snapshot</span></div><div class="dktiles" id="dkTiles">${dkTilesHtml()}</div>
+  return dkHero() + `<div class="dkov2">${dkSummary(b)}${dkAlerts(b)}</div><div class="dksh"><span>Market snapshot</span></div><div class="dktiles" id="dkTiles">${dkTilesHtml()}</div>
     ${DK_PM[DK.ck] ? dkPmBrief() : ''}${dkIsME(DK.ck) ? '' : dkAgBrief()}
     <div class="dksh"><span>Chart, technicals, levels and news</span></div><div class="dkg3">
     ${dkC(esc(CFG[DK.ck].fut || CFG[DK.ck].tab) + ' · daily chart', 'live · 3 months · lines: 20 dotted gold · 50 red · 200 white', '<div class="dkch" data-chart="fut" data-rng="3M" data-ty="l"></div>')}
@@ -2774,18 +2882,15 @@ function dkCh() {
   const oiTot = cv.reduce((a, c) => a + (c.oi || 0), 0), oiPrevTot = cv.reduce((a, c) => a + (c.oiPrev || 0), 0), hasPrev = cv.some(c => c.oiPrev != null);
   const oiRead = (dp, doi) => dp == null || doi == null ? ['—', 'na'] : doi === 0 ? ['No change', 'na'] : dp >= 0 && doi > 0 ? ['Fresh buying', 'up'] : dp < 0 && doi > 0 ? ['Fresh selling', 'dn'] : dp >= 0 && doi < 0 ? ['Short covering', 'up'] : ['Long unwinding', 'dn'];
   const pairs = []; cv.forEach((a, i) => cv.forEach((b, j) => { if (j > i) pairs.push([a, b]); }));
-  return `<div class="dksh"><span>Price chart</span></div><div class="dkg3">
+  /* 5-Dec-2026 (user): technical rating, key levels and momentum FIRST, the price chart below them; open interest moved to Data analysis */
+  return `<div class="dksh"><span>Technicals</span></div><div class="dkg3">${dkTech(dkDaily())}${dkLevels()}${dkMom()}</div>
+    <div class="dksh"><span>Price chart</span></div><div class="dkg3">
     ${dkC(esc(cname) + ' · ' + tfn, 'live · lines: 20 dotted gold · 50 red · 200 white · panes: CHOP · RSI · MACD', ctl + `<div class="dkch big" data-chart="${csrc}" data-tf="${DK.ctf}" data-rng="${rng}" data-ty="${DK.ty}" data-ind="1"></div>
-      <div class="dkpane" data-pane="chop"></div><div class="dkpane" data-pane="rsi"></div><div class="dkpane" data-pane="macd"></div>`, 'wide')}
-    ${dkTech(dkDaily())}${dkLevels()}${dkMom()}</div>
+      <div class="dkpane" data-pane="chop"></div><div class="dkpane" data-pane="rsi"></div><div class="dkpane" data-pane="macd"></div>`, 'wide')}</div>
     <div class="dksh"><span>Futures curve</span></div><div class="dkg3">
     ${dkC('Futures curve', 'live · all open expiries', cv.length ? `<table><thead><tr><th>Expiry</th><th class="n">Price</th><th class="n">Day %</th><th class="n">Spread</th><th class="n">Carry %/yr*</th></tr></thead><tbody>${cv.map((c, i) => {
       const dd = (new Date(c.expiry) - new Date(n0.expiry)) / 864e5, carry = i && dd > 0 ? (c.close / n0.close - 1) * 365 / dd * 100 : null;
-      return `<tr><td>${fmtDate(c.expiry)}</td><td class="n">${nf(c.close)}</td>${cell(c.chp)}<td class="n">${i ? sgn(c.close - n0.close) + nf(c.close - n0.close) : '—'}</td><td class="n">${carry == null ? '—' : carry.toFixed(1) + '%'}</td></tr>`; }).join('')}</tbody></table><div class="dkm" style="margin-top:6px">* derived: (far ÷ near − 1) × 365 ÷ days between expiries.</div>` : '<div class="dkm">No curve.</div>')}
-    ${dkC('Open-interest profile', 'live · vs ' + (DK.L.oiPrevDay ? fmtDate(DK.L.oiPrevDay) : 'last session'), `<table><thead><tr><th>Expiry</th><th style="width:30%"></th><th class="n">OI</th><th class="n">OI chg</th><th class="n">Price %</th><th>Read</th></tr></thead><tbody>${cv.map(c => {
-        const doi = c.oiPrev != null && c.oi != null ? c.oi - c.oiPrev : null, rd = oiRead(c.chp, doi);
-        return `<tr><td>${fmtDate(c.expiry)}</td><td><div style="height:9px;background:var(--dgr);border-radius:3px;overflow:hidden"><i style="display:block;height:100%;width:${(c.oi || 0) / maxOi * 100}%;background:var(--dgo)"></i></div></td><td class="n">${nf(c.oi, 0)}</td>${cell(doi, 0, '')}${cell(c.chp)}<td class="${rd[1]}"><b>${rd[0]}</b></td></tr>`; }).join('')}</tbody></table>
-      <div class="dkm" style="margin-top:6px">Total OI ${nf(oiTot, 0)}${hasPrev ? ` (${sgn(oiTot - oiPrevTot)}${nf(oiTot - oiPrevTot, 0)})` : ''}${cv.length ? ` · near month ${Math.round((n0.oi || 0) / Math.max(1, oiTot) * 100)}%` : ''}${hasPrev ? '' : ' · OI change shows after the first full day'}</div>`)}
+      return `<tr><td>${fmtDate(c.expiry)}</td><td class="n">${nf(c.close)}</td>${cell(c.chp)}<td class="n">${i ? sgn(c.close - n0.close) + nf(c.close - n0.close) : '—'}</td><td class="n">${carry == null ? '—' : carry.toFixed(1) + '%'}</td></tr>`; }).join('')}</tbody></table><div class="dkm" style="margin-top:6px">* derived: (far ÷ near − 1) × 365 ÷ days between expiries. Open interest by expiry: <a href="#" data-gotab="an" data-goan="oi" style="color:var(--dgo)">Data analysis → Open interest</a>.</div>` : '<div class="dkm">No curve.</div>')}
     ${dkC('Volume by contract', 'live · today · lots', cv.map(c => `<div class="dkbar"><span>${fmtDate(c.expiry)}</span><div><i style="width:${(c.vol || 0) / maxV * 100}%;background:var(--dcy)"></i></div><b>${nf(c.vol, 0)}</b></div>`).join('') +
       /* 4-Dec-2026 (user): the other contracts of the family (Gold Mini, Ten, Guinea, Petal ...) under it */
       (fam.length > 1 ? (() => { const fr = fam.filter(v => v.root !== s.root), mv = Math.max(1, ...fr.map(v => v.volume || 0));
@@ -2819,9 +2924,61 @@ function dkRt() {
   const LK = dkLeaseKind(DK_LEASE_CK[DK.ck]), LW = LK.tight ? 'Tightness' : 'Lease';
   if (lr) { const z = lr[lr.length - 1]; all += `<tr><td>${LW}</td><td>1-month ${LK.word}</td><td class="n">${z[1] == null ? '—' : z[1].toFixed(2)}</td><td>% a year</td><td></td></tr><tr><td>${LW}</td><td>3-month ${LK.word}</td><td class="n">${z[2] == null ? '—' : z[2].toFixed(2)}</td><td>% a year</td><td></td></tr><tr><td>US rate</td><td>SOFR</td><td class="n">${z[4] == null ? '—' : z[4].toFixed(2)}</td><td>%</td><td></td></tr>`; }
   return `${DK_LEASE_CK[DK.ck] ? `<div class="dksh"><span>${LK.tight ? 'Tightness rate' : 'Lease rate'} · ${esc(CFG[DK.ck].tab)}</span></div>${dkLease()}` : ''}<div class="dksh"><span>Parity &amp; arbitrage desk</span></div>${par}
-    <div class="dksh"><span>Rates</span></div><div class="dkg3">${dkC('All rates under one roof', 'live', `<table><thead><tr><th>Market</th><th>Quote</th><th class="n">Price</th><th>Unit</th><th class="n">Day %</th></tr></thead><tbody>${all}</tbody></table>`)}${arb}${ch}</div>`;
+    ${dkOpp()}<div class="dksh"><span>Rates</span></div><div class="dkg3">${dkC('All rates under one roof', 'live', `<table><thead><tr><th>Market</th><th>Quote</th><th class="n">Price</th><th>Unit</th><th class="n">Day %</th></tr></thead><tbody>${all}</tbody></table>`)}${arb}${ch}</div>`;
 }
-/* ------------------------------------------------------------ 4-Dec-2026 (user): PARITY & ARBITRAGE DESK
+/* ------------------------------------------------------------ 5-Dec-2026 (user): OPPORTUNITIES
+   1 Cash vs futures (spot = IBJA rate typed by the team in Desk notes, else the landed spot worked out from world spot + USDINR + duty)
+   2 Calendar yield: buy the near month, sell a later month = a locked return till the near expiry -> a yearly % to compare with an FD
+   3 Big vs mini contracts (Gold vs Gold Mini / Ten / Guinea / Petal, Silver vs Mini / Micro, Crude vs Mini ...) on the same unit
+   4 Gold / silver ratio trade (gold and silver only).  Analytical views, before costs - NOT advice. */
+function dkLotQty(lot, unit) {                /* how many price-units one lot holds, e.g. "1 kg" in "₹/10 g" = 100 */
+  const q = s => { const m = String(s || '').replace(/,/g, '').match(/([\d.]+)?\s*(kg|g|bbl|mmBtu|MT|quintal|t)\b/i); if (!m) return null; const v = m[1] ? +m[1] : 1, u = m[2].toLowerCase();
+    return u === 'kg' ? [v * 1000, 'g'] : u === 'mt' || u === 't' ? [v * 1000, 'kgw'] : u === 'quintal' ? [v * 100, 'kgw'] : [v, u]; };
+  const a = q(lot), b = q(String(unit || '').split('/')[1]); return a && b && a[1] === b[1] && b[0] ? a[0] / b[0] : null;
+}
+function dkOpp() {
+  const k = DK.ck, s = S[k], L = DK.L, cv = L.curve || [], g = dkG(), PR = s.parity, out = [], dl = d => Math.max(1, Math.round((new Date(d + 'T23:30:00+05:30') - Date.now()) / 864e5));
+  const fd = DK.par.inr, fam = (s.family || []).map(f => [f, L.fut[f[0]]]).filter(x => x[1]), mult = fam.length ? dkLotQty(fam[0][0][3], fam[0][0][4]) : null;
+  /* 1 cash vs futures */
+  if (cv.length && PR && (k === 'GOLD' || k === 'SILVER')) {
+    const ib = ((DK.notes && DK.notes.notes) || []).find(x => x.head === 'IBJA' && (x.ck === k) && isFinite(parseFloat(String(x.val).replace(/,/g, ''))));
+    const sp0 = (L.quotes[PR.sym] || {}).lp, inr = (L.quotes['FX:USDINR'] || {}).lp, dP = dkDuty(k);
+    let spot = null, src = '';
+    if (ib) { const v = parseFloat(String(ib.val).replace(/,/g, '')); spot = k === 'GOLD' ? v * 0.995 / 0.999 : v; src = `IBJA 999 ₹${nf(v)} (${fmtDate(ib.d)}${ib.text ? ', ' + esc(ib.text) : ''})${k === 'GOLD' ? ' → 995 basis' : ''}`; }
+    else if (sp0 && inr) { spot = sp0 * inr * PR.conv * (PR.purity || 1) * (1 + dP / 100); src = `landed spot = world spot × USDINR + ${nf(dP, 1, 'en-US')}% duty (no IBJA rate typed today)`; }
+    if (spot) { const rows = cv.slice(0, 3).map(c => { const d = dl(c.expiry), bs = c.close - spot, pct = bs / spot * 100, yr = pct * 365 / d;
+        return `<tr><td>${fmtDate(c.expiry)}</td><td class="n">${nf(c.close)}</td><td class="n ${cls(bs)}">${sgn(bs)}${nf(bs)}</td><td class="n">${pc(pct)}</td><td class="n">${d}</td><td class="n"><b class="${yr > fd + 1 ? 'up' : yr < 0 ? 'dn' : ''}">${yr.toFixed(1)}%</b></td></tr>`; }).join('');
+      const n0 = cv[0], y0 = (n0.close / spot - 1) * 100 * 365 / dl(n0.expiry);
+      out.push(dkC('1 · Cash vs futures (India)', 'live · MCX vs spot', `<table><thead><tr><th>Future</th><th class="n">Price</th><th class="n">vs spot ₹</th><th class="n">%</th><th class="n">Days</th><th class="n">% a year</th></tr></thead><tbody>${rows}</tbody></table>
+        <p style="margin-top:8px">${y0 > fd + 1 ? `<b class="up">Cash-and-carry works:</b> buy physical ${nm2(k === 'GOLD')} and sell the ${fmtDate(n0.expiry)} future = about <b>${y0.toFixed(1)}% a year</b>, above the ${fd}% India rate.` : y0 < 0 ? `<b class="dn">Futures below spot:</b> holders of physical ${nm2(k === 'GOLD')} can sell spot and buy futures (reverse cash-and-carry).` : `Futures pay about the interest cost over spot (${y0.toFixed(1)}% a year vs ${fd}%) – no cash-and-carry edge.`}</p>
+        <div class="dkm" style="margin-top:4px">Spot: ${src}. MCX gold is 995 purity. Before GST (3%), making / assaying, delivery and margin costs.</div>`)); }
+  }
+  /* 2 calendar yield */
+  if (cv.length > 1) { const n0 = cv[0], rows = cv.slice(1).map(c => { const dd = Math.max(1, Math.round((new Date(c.expiry) - new Date(n0.expiry)) / 864e5)), sp = c.close - n0.close, yr = (c.close / n0.close - 1) * 100 * 365 / dd;
+      return `<tr><td>Buy ${fmtDate(n0.expiry)} · sell ${fmtDate(c.expiry)}</td><td class="n ${cls(sp)}">${sgn(sp)}${nf(sp)}</td><td class="n">${dd}</td><td class="n"><b class="${yr > fd + 1 ? 'up' : yr < fd - 1 ? 'dn' : ''}">${yr.toFixed(1)}%</b></td>${mult ? `<td class="n">₹${nf(sp * mult, 0)}</td>` : ''}</tr>`; }).join('');
+    const y1 = (cv[1].close / n0.close - 1) * 100 * 365 / Math.max(1, (new Date(cv[1].expiry) - new Date(n0.expiry)) / 864e5), en = k === 'CRUDEOIL' || k === 'NATURALGAS';
+    out.push(dkC('2 · Calendar yield (buy near, sell later)', 'live · MCX curve', `<table><thead><tr><th>Trade</th><th class="n">Spread ₹</th><th class="n">Days</th><th class="n">% a year</th>${mult ? '<th class="n">Per lot</th>' : ''}</tr></thead><tbody>${rows}</tbody></table>
+      <p style="margin-top:8px">${en ? 'For oil / gas the curve shows supply (contango = plenty, backwardation = tight); delivery is not a simple carry, so read the % as the cost to roll.' : y1 > fd + 1 ? `<b class="up">Investor yield:</b> buy the near month and sell the next = about <b>${y1.toFixed(1)}% a year</b> (above the ${fd}% India rate). Take delivery at the near expiry and give it against the next month.` : y1 < 0 ? '<b class="dn">Next month below near:</b> no carry yield; holding longs into the next month is cheap.' : `Yield about the interest cost (${y1.toFixed(1)}% vs ${fd}%) – no extra edge.`}</p>
+      <div class="dkm" style="margin-top:4px">${mult ? `Per lot = spread × ${nf(mult, 0)} (${esc(fam[0][0][3])} lot). ` : ''}Before delivery, storage, GST and margin-interest costs. Rolling a long from near to next costs the same spread.</div>`)); }
+  /* 3 big vs mini */
+  if (fam.length > 1) { const base = fam[0], conv = f => { const id = f[0][0], p = f[1].close; if (!p) return null;
+      if (id === 'GOLDGUINEA') return p * 10 / 8; if (id === 'GOLDPETAL') return p * 10; return p; };      /* weight only: MCX prices the small gold contracts on the same per-gram basis */
+    /* big contract's own curve gives the carry a year; a small contract of another month is compared with the big price moved to ITS expiry */
+    const r0 = cv.length > 1 ? (cv[1].close / cv[0].close - 1) / Math.max(1, (new Date(cv[1].expiry) - new Date(cv[0].expiry)) / 864e5) : 0, e0 = base[1].expiry || (cv[0] && cv[0].expiry);
+    const fairAt = e => conv(base) * (1 + (e && e0 ? r0 * (new Date(e) - new Date(e0)) / 864e5 : 0));
+    const bp = conv(base), rows = fam.slice(1).map(f => { const fb = fairAt(f[1].expiry), v = conv(f), d = v != null && fb ? v - fb : null, pct = d != null ? d / fb * 100 : null, q1 = dkLotQty(base[0][3], 'x/1 g') || dkLotQty(base[0][3], base[0][4]), q2 = dkLotQty(f[0][3], 'x/1 g') || dkLotQty(f[0][3], f[0][4]), sameX = !f[1].expiry || !base[1].expiry || f[1].expiry.slice(0, 7) === base[1].expiry.slice(0, 7);
+      return `<tr><td>${esc(f[1].name || f[0][1])}<div class="dkm" style="font-size:10px">${esc(f[0][3])} · ${esc(f[0][2])}${q1 && q2 ? ` · ${nf(q1 / q2, 0)} lots = 1 ${esc(base[0][1])}` : ''}${f[1].expiry ? ` · exp ${fmtDate(f[1].expiry)}` : ''}${(f[1].volume || 0) > 0 ? '' : ' · <span class="dn">no trades today</span>'}</div></td><td class="n">${nf(f[1].close)}</td><td class="n">${nf(v)}</td>${cell(d, s.dec || 0, '')}${cell(pct, 2)}</tr>`; }).join('');
+    const worst = fam.slice(1).filter(f => (f[1].volume || 0) > 0).map(f => { const v = conv(f), fb = fairAt(f[1].expiry); return v && fb ? [f, (v / fb - 1) * 100] : null; })      /* no trades today = stale price, no signal */.filter(Boolean).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))[0];
+    out.push(dkC('3 · Big vs mini contracts', 'live · same unit as ' + esc(base[0][1]), `<table><thead><tr><th>Contract</th><th class="n">Price</th><th class="n">On ${esc(base[0][1])} unit</th><th class="n">vs ${esc(base[0][1])}*</th><th class="n">%</th></tr></thead><tbody><tr><td><b>${esc(base[0][1])}</b><div class="dkm" style="font-size:10px">${esc(base[0][3])} · ${esc(base[0][2])}</div></td><td class="n">${nf(base[1].close)}</td><td class="n">${nf(bp)}</td><td class="n">—</td><td class="n">—</td></tr>${rows}</tbody></table>
+      <p style="margin-top:8px">${worst && Math.abs(worst[1]) >= 0.35 ? `<b>${esc(worst[0][0][1])}</b> is ${worst[1] > 0 ? '<b class="dn">above</b>' : '<b class="up">below</b>'} ${esc(base[0][1])} by ${Math.abs(worst[1]).toFixed(2)}% → spread view: ${worst[1] > 0 ? `<b>SELL ${esc(worst[0][0][1])} · BUY ${esc(base[0][1])}</b>` : `<b>BUY ${esc(worst[0][0][1])} · SELL ${esc(base[0][1])}</b>`} (same quantity); the gap usually closes by expiry.` : 'Small contracts are in line with the big one (gap under 0.35% after carry) – no spread edge.'}</p>
+      <div class="dkm" style="margin-top:4px">Converted by weight to the ${esc(base[0][1])} unit${k === 'GOLD' ? ' (Guinea ÷ 8 × 10, Petal × 10)' : ''}. * Carry-adjusted: the ${esc(base[0][1])} price moved to each contract's expiry with its own curve (${(r0 * 36500).toFixed(1)}% a year). Thin contracts can show stale prices – check volume.</div>`)); }
+  /* 4 gold / silver ratio trade */
+  if (k === 'GOLD' || k === 'SILVER') { const R = dkRatioStats('TVC:GOLD', 'TVC:SILVER');
+    if (R) { const p = R.pos; out.push(dkC('4 · Gold / silver ratio trade', 'live · spot ratio, 1 year', `<p style="font-size:15px">Ratio <b>${nf(R.now, 1, 'en-US')}</b> · ${p.toFixed(0)}% of its 1-year range (${nf(R.lo, 1, 'en-US')} – ${nf(R.hi, 1, 'en-US')}, average ${nf(R.avg, 1, 'en-US')})</p>
+      <p style="margin-top:6px">${p >= 80 ? '<b class="up">Ratio high:</b> silver is cheap against gold → pair view: <b>BUY silver · SELL gold</b> (equal rupee value). Gains if the ratio falls back toward its average.' : p <= 20 ? '<b class="dn">Ratio low:</b> silver is dear against gold → pair view: <b>BUY gold · SELL silver</b> (equal rupee value). Gains if the ratio rises back toward its average.' : 'Ratio in the middle of its range – no pair trade.'}</p>
+      <div class="dkm" style="margin-top:4px">Equal value = the rupee value of the gold leg equals the silver leg (for example Gold Mini 100 g against enough Silver Mini 5 kg lots).</div>`)); } }
+  return out.length ? `<div class="dksh"><span>Opportunities</span></div><div class="dkg3 dkpargrid">${out.join('')}</div><div class="dkm" style="margin:-2px 0 6px">Analytical views for the desk before costs – not a buy / sell recommendation.</div>` : '';
+}/* ------------------------------------------------------------ 4-Dec-2026 (user): PARITY & ARBITRAGE DESK
    "COMEX vs spot - what to buy / sell; MCX vs COMEX - what is the difference, what fits, why". Four reads, each = gap NOW vs its own
    last-60-day normal (z-score) and / or vs a fair carry:  1 MCX vs international landed cost (import parity)   2 MCX vs COMEX futures
    3 COMEX futures vs spot (copper: COMEX vs LME)   4 MCX near vs next month.  Analytical read for the desk, NOT advice. Inputs saved per browser. */
@@ -2932,16 +3089,23 @@ function dkPmStressHtml(X) {
     <div class="dkt"><span>Registered (deliverable)</span><b>${dkMoz(X.reg[2], 2)} Moz</b><em class="dkm dks">${fmtDate(X.reg[0])}</em></div>
     <div class="dkt"><span>Busiest month vs spot</span><b class="${X.fvs > 0 ? '' : 'up'}">${X.fvs == null ? '—' : (X.fvs > 0 ? '+' : '') + X.fvs.toFixed(2) + '%'}</b><em class="dkm dks">${X.fvs == null ? '' : X.fvs >= 0 ? 'contango (normal)' : 'backwardation (tight)'} · ${X.busy ? esc(X.busy[0].replace('COMEX:', '')) : ''}</em></div></div>`;
 }
+/* 5-Dec-2026: ratio of two daily series (spot) - now, 1 week ago, 1-year high / low / average, place in range */
+function dkRatioStats(a, b) {
+  const xs = dkSymRows(a), ys = dkAsof(dkSymRows(b)), rat = xs.map(([d, v]) => { const y = ys(d); return y ? [d, v / y] : null; }).filter(Boolean).slice(-260);
+  const xl = dkLiveP(a), yl = dkLiveP(b), now = xl && yl ? xl / yl : null; if (!now || rat.length < 20) return null;
+  const v = rat.map(r => r[1]), hi = Math.max(...v, now), lo = Math.min(...v, now), avg = v.reduce((s, x) => s + x, 0) / v.length, w1 = dkAsof(rat)(new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10));
+  return { now, hi, lo, avg, w1, pos: hi > lo ? (now - lo) / (hi - lo) * 100 : 50, avgPos: hi > lo ? (avg - lo) / (hi - lo) * 100 : 50 };
+}
 function dkPmBrief() {
   const R = DK.stk && DK.stk.kind === 'pm' ? DK.stk : null, g = DK.ck === 'GOLD', P = dkPmPrem();
-  const gs = dkSymRows('TVC:GOLD'), ss = dkAsof(dkSymRows('TVC:SILVER')), rat = gs.map(([d, v]) => { const s = ss(d); return s ? [d, v / s] : null; }).filter(Boolean).slice(-260);
-  const gl = dkLiveP('TVC:GOLD'), sl = dkLiveP('TVC:SILVER'), rNow = gl && sl ? gl / sl : null, rHi = rat.length ? Math.max(...rat.map(r => r[1])) : null, rLo = rat.length ? Math.min(...rat.map(r => r[1])) : null;
-  const r1w = dkAsof(rat)(new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10));
-  const rPos = rNow && rHi > rLo ? (rNow - rLo) / (rHi - rLo) * 100 : null;
-  const ratio = dkC('Gold / silver ratio', 'live · spot', rNow ? `<div style="display:flex;align-items:baseline;gap:10px"><b style="font-size:28px">${nf(rNow, 1, 'en-US')}</b>${r1w ? `<span class="${rNow < r1w ? 'up' : 'dn'}">${rNow < r1w ? '▼' : '▲'} ${nf(Math.abs(rNow / r1w - 1) * 100, 1, 'en-US')}% in a week</span>` : ''}</div>
-    <div style="position:relative;height:8px;border-radius:4px;background:var(--dgr);margin:10px 0 4px"><i style="position:absolute;left:${rPos}%;top:-4px;width:3px;height:16px;background:var(--dgo)"></i></div><div class="dkm" style="display:flex;justify-content:space-between"><span>1-yr low ${nf(rLo, 1, 'en-US')}</span><span>1-yr high ${nf(rHi, 1, 'en-US')}</span></div>
-    <p style="margin-top:8px">${rPos == null ? '' : rPos > 70 ? 'Ratio near its 1-year high – silver is cheap against gold; a falling ratio would favour silver.' : rPos < 30 ? 'Ratio near its 1-year low – silver has already outperformed gold.' : 'Ratio in the middle of its 1-year range.'} Falling ratio = silver doing better than gold.</p>` : dkWait);
-  const duty = dkDuty(DK.ck), nm = g ? 'Gold' : 'Silver';
+  /* 5-Dec-2026 (user): ratio card in two parts - Gold / silver and Gold / crude - each with 1-year high, low and average */
+  const rb = (title, R, read, d = 1) => !R ? `<div><div class="dkalh">${title}</div>${dkWait}</div>` : `<div><div class="dkalh">${title}</div><div style="display:flex;align-items:baseline;gap:10px;margin-top:4px"><b style="font-size:26px">${nf(R.now, d, 'en-US')}</b>${R.w1 ? `<span class="${R.now < R.w1 ? 'up' : 'dn'}">${R.now < R.w1 ? '▼' : '▲'} ${nf(Math.abs(R.now / R.w1 - 1) * 100, 1, 'en-US')}% in a week</span>` : ''}</div>
+    <div style="position:relative;height:8px;border-radius:4px;background:var(--dgr);margin:10px 0 4px"><i style="position:absolute;left:${R.pos}%;top:-4px;width:3px;height:16px;background:var(--dgo)"></i><i style="position:absolute;left:${R.avgPos}%;top:-2px;width:1px;height:12px;background:var(--dmu)"></i></div>
+    <table style="margin-top:4px"><tbody><tr><td>1-year high</td><td class="n">${nf(R.hi, d, 'en-US')}</td></tr><tr><td>1-year average</td><td class="n">${nf(R.avg, d, 'en-US')}</td></tr><tr><td>1-year low</td><td class="n">${nf(R.lo, d, 'en-US')}</td></tr><tr><td>Place in range</td><td class="n">${R.pos.toFixed(0)}%</td></tr></tbody></table>
+    <p style="margin-top:8px">${read(R.pos)}</p></div>`;
+  const RS = dkRatioStats('TVC:GOLD', 'TVC:SILVER'), RC = dkRatioStats('TVC:GOLD', 'TVC:USOIL');
+  const ratio = dkC('Gold / silver · Gold / crude ratios', 'live · spot · 1 year', `<div class="dkrat2">${rb('Gold / silver', RS, p => (p > 70 ? 'Near its 1-year high – silver is cheap against gold; a falling ratio would favour silver.' : p < 30 ? 'Near its 1-year low – silver has already outperformed gold.' : 'In the middle of its 1-year range.') + ' <b>Falling ratio = silver doing better than gold.</b>')}
+    ${rb('Gold / crude (barrels per ounce)', RC, p => (p > 70 ? 'Near its 1-year high – crude is cheap against gold (often slow growth / risk-off).' : p < 30 ? 'Near its 1-year low – crude is dear against gold (strong demand or supply worries).' : 'In the middle of its 1-year range.') + ' <b>Falling ratio = crude doing better than gold.</b>')}</div>`, 'wide2');  const duty = dkDuty(DK.ck), nm = g ? 'Gold' : 'Silver';
   const row = (lab, now, a30, px, note) => now == null ? '' : `<tr><td>${lab}${note ? `<div class="dkm" style="font-size:10px">${note}</div>` : ''}</td><td class="n">$${nf(px, g ? 0 : 2, 'en-US')}</td><td class="n"><b class="${now >= 0 ? 'up' : 'dn'}">${(now >= 0 ? '+' : '') + now.toFixed(1)}%</b></td><td class="n">${a30 == null ? '—' : (a30 >= 0 ? '+' : '') + a30.toFixed(1) + '%'}</td></tr>`;
   const cz = P.chn[P.chn.length - 1];
   const indRead = P.indNow ? P.indNow[0] - duty : null;
@@ -2994,24 +3158,45 @@ function dkStkPm(R) {
     c4 = dkC('India ' + nm2(g) + ' imports', 'live · Commerce Ministry (TradeStat) · HS ' + esc((DK.trade.codes || []).join(', ')), `<div class="dktiles" style="grid-template-columns:repeat(3,1fr)"><div class="dkt"><span>${mName(lm)}</span><b>${unit(t(lm))}</b><em class="dkm dks">vs ${mName(ly)} <i class="${vs >= 0 ? 'up' : 'dn'}">${vs == null ? '—' : (vs >= 0 ? '+' : '') + vs.toFixed(0) + '%'}</i></em></div>
       <div class="dkt"><span>This FY (from Apr)</span><b>${unit(fy)}</b><em class="dkm dks">vs last FY same months <i class="${vfy >= 0 ? 'up' : 'dn'}">${vfy == null ? '—' : (vfy >= 0 ? '+' : '') + vfy.toFixed(0) + '%'}</i></em></div><div class="dkt"><span>Last 12 months</span><b>${unit(l12)}</b><em class="dkm dks">US$ ${nf(ms.slice(-12).reduce((s, k) => s + (T.m[k][0] || 0), 0), 0, 'en-US')} mn</em></div></div>
       <p style="margin-top:8px">${vs == null ? '' : vs > 20 ? 'Imports well above last year – strong Indian buying (often when the local premium is high or prices dip); supportive for world prices.' : vs < -20 ? 'Imports well below last year – Indian demand weak at these prices (or a discount in India).' : 'Imports close to last year.'}</p>
-      ${(T.top || []).length ? `<table style="margin-top:6px"><thead><tr><th>Top countries · ${T.topMonths ? mName(T.topMonths[0]) + ' – ' + mName(T.topMonths[1]) : '12 months'}</th><th class="n">Tonnes</th><th class="n">US$ mn</th></tr></thead><tbody>${T.top.slice(0, 6).map(r => `<tr><td>${esc(r[0])}</td><td class="n">${nf(r[1], g ? 1 : 0, 'en-US')}</td><td class="n">${nf(r[2], 0, 'en-US')}</td></tr>`).join('')}</tbody></table>` : ''}
+      ${(T.top || []).length ? `<table style="margin-top:6px"><thead><tr><th>Top countries · ${T.topMonths ? mName(T.topMonths[0]) + ' – ' + mName(T.topMonths[1]) : '12 months'} · click one</th><th class="n">Tonnes</th><th class="n">US$ mn</th><th class="n">vs last yr</th></tr></thead><tbody>${T.top.slice(0, 8).map(r => `<tr data-cty="${esc(r[0])}" style="cursor:pointer${DK.cty === r[0] ? ';background:var(--din);font-weight:700' : ''}"><td>${DK.cty === r[0] ? '▾ ' : '▸ '}${esc(r[0])}</td><td class="n">${nf(r[1], g ? 1 : 0, 'en-US')}</td><td class="n">${nf(r[2], 0, 'en-US')}</td>${cell(r[3] ? (r[1] / r[3] - 1) * 100 : null, 0)}</tr>`).join('')}</tbody></table>${dkCtyHtml(T, g)}` : ''}
       <div class="dkm" style="margin-top:4px">Monthly, out about 6 weeks after the month ends.</div>`);
     c5 = dkC('Imports by month · tonnes', 'gold bars = this year · line = same month last year', '<div class="dkch" data-stk="imp" style="height:220px"></div>', 'wide2');
   }
   const c6 = dkC('East vs West · premium history', 'India (MCX) and Shanghai (SHFE) over spot, %', segR + '<div class="dkch" data-stk="prem" style="height:220px"></div>', 'wide2');
-  return `<div class="dksh"><span>Physical stocks · ${esc(R.name)}</span></div><div class="dkg3 dkpargrid">${c1}${c2}</div>
-    <div class="dksh"><span>Delivery stress &amp; India imports</span></div><div class="dkg3 dkpargrid">${c3}${c4}</div>${c5 ? `<div class="dkg3 dkpargrid">${c5}</div>` : ''}
-    <div class="dksh"><span>East vs West</span></div><div class="dkg3 dkpargrid">${c6}</div>
+  /* 5-Dec-2026 (user): two sections - INDIA first (imports, local premium, Indian ETF), then INTERNATIONAL (COMEX / Shanghai / London stocks,
+     delivery stress, East vs West, US ETF); ETFs moved here from Drivers (no duplicates) */
+  const P = dkPmPrem(), duty = dkDuty(DK.ck), ir = P.indNow ? P.indNow[0] - duty : null;
+  const inPrem = dkC('India premium / discount', 'live · MCX vs import parity', P.indNow ? `<div style="display:flex;align-items:baseline;gap:10px"><b style="font-size:26px" class="${ir > 1 ? 'up' : ir < -1 ? 'dn' : ''}">${(ir >= 0 ? '+' : '') + ir.toFixed(1)}%</b><span class="dkm">MCX vs world spot after ${nf(duty, 1, 'en-US')}% duty</span></div>
+    <table style="margin-top:6px"><tbody><tr><td>MCX over world spot (with duty)</td><td class="n">${(P.indNow[0] >= 0 ? '+' : '') + P.indNow[0].toFixed(1)}%</td></tr><tr><td>30-day average</td><td class="n">${P.ind30 == null ? '—' : (P.ind30 >= 0 ? '+' : '') + P.ind30.toFixed(1) + '%'}</td></tr></tbody></table>
+    <p style="margin-top:8px">${ir > 1 ? 'India pays above import parity – strong local demand / short supply; imports usually pick up.' : ir < -1 ? 'India at a discount to import parity – weak local demand; imports slow.' : 'India close to import parity.'}</p>` : dkWait);
+  const etf = (list, title) => { const have = list.filter(([, sym]) => dkLiveP(sym) != null); if (!have.length) return '';
+    const nt = ((DK.notes && DK.notes.notes) || []).filter(x => /ETF/i.test(x.head || '')).slice(0, 3);
+    return dkC(title, 'live · price · holdings from desk notes', `<table><thead><tr><th>ETF</th><th class="n">Price</th><th class="n">Day</th><th class="n">1 week</th><th class="n">1 month</th></tr></thead><tbody>${have.map(([n, sym]) => { const q = (DK.L.quotes || {})[sym] || {}, pb = DK.peers[sym];
+      return `<tr><td>${n}</td><td class="n">${nf(dkLiveP(sym), 2, /^NSE:/.test(sym) ? 'en-IN' : 'en-US')}</td>${cell(q.chp != null ? q.chp : pb && pb.length > 1 ? (pb[pb.length - 1].c / pb[pb.length - 2].c - 1) * 100 : null)}${cell(dkChg(pb, 7))}${cell(dkChg(pb, 30))}</tr>`; }).join('')}</tbody></table>
+      ${nt.length ? nt.map(x => `<div class="dkcall" style="margin-top:6px"><b>${esc(x.head)}</b>${x.val ? ` <span class="dkgold">${esc(x.val)}</span>` : ''} ${esc(x.text)}<div class="dkm" style="font-size:10.5px">${esc(x.src || '')} · ${fmtDate(x.d)}</div></div>`).join('') : dkClient() ? '' : '<div class="dkm" style="margin-top:6px">AUM / holdings (tonnes) have no free live feed: add them in back panel → Desk notes with a heading that has "ETF" (e.g. "SPDR ETF holdings") – they show here.</div>'}`); };
+  const etfIn = etf(g ? [['Gold BeES (Nippon India)', 'NSE:GOLDBEES']] : [['Silver BeES (Nippon India)', 'NSE:SILVERBEES']], 'Indian ' + nm2(g) + ' ETF');
+  const etfUs = etf(g ? [['SPDR Gold (GLD)', 'AMEX:GLD']] : [['iShares Silver (SLV)', 'AMEX:SLV']], 'US ' + nm2(g) + ' ETF');
+  return `<div class="dksh"><span>India · imports, premium, ETF</span></div><div class="dkg3 dkpargrid">${c4}${inPrem}${etfIn}</div>${c5 ? `<div class="dkg3 dkpargrid">${c5}</div>` : ''}
+    <div class="dksh"><span>International · COMEX, Shanghai, London</span></div><div class="dkg3 dkpargrid">${c1}${c2}</div>
+    <div class="dkg3 dkpargrid">${c3}${etfUs}</div>
+    <div class="dksh"><span>International · East vs West</span></div><div class="dkg3 dkpargrid">${c6}</div>
     <div class="dkm" style="margin-top:6px">${esc(R.source || '')}${R.err ? ' · note: ' + esc(R.err) : ''}</div>`;
 }
-const nm2 = g => g ? 'gold' : 'silver';
+/* 5-Dec-2026 (user): one import country, month by month (tonnes, US$ mn, tonnes in the same month a year before) */
+function dkCtyHtml(T, g) {
+  const c = DK.cty, M = c && T.cm && T.cm[c]; if (!c) return '';
+  if (!M) return `<div class="dkm" style="margin-top:6px">${esc(c)}: month-by-month figures come with the next data copy (Google refreshes it within 15 minutes).</div>`;
+  const ks = Object.keys(M).sort();
+  return `<div style="margin-top:8px;border:1px solid var(--dbd);border-left:3px solid var(--dgo);border-radius:7px;padding:6px 8px"><b>${esc(c)} · month by month</b><table style="margin-top:4px"><thead><tr><th>Month</th><th class="n">Tonnes</th><th class="n">US$ mn</th><th class="n">Last year</th><th class="n">Change</th></tr></thead><tbody>${ks.map(k => { const v = M[k];
+    return `<tr><td>${MON[+k.slice(5) - 1]} ${k.slice(0, 4)}</td><td class="n">${nf(v[0], g ? 1 : 0, 'en-US')}</td><td class="n">${nf(v[1], 0, 'en-US')}</td><td class="n">${nf(v[2], g ? 1 : 0, 'en-US')}</td>${cell(v[2] ? (v[0] / v[2] - 1) * 100 : null, 0)}</tr>`; }).join('')}</tbody></table></div>`;
+}const nm2 = g => g ? 'gold' : 'silver';
 /* 4-Dec-2026 (user): SEASONALITY in the Desk view (was on the old page) - same maths as SeasonBlock */
 function dkSeason() {
   const s = S[DK.ck], src = s.intl && !s.spotOnly ? (DK.sssrc || 'fut') : 'fut', v = DK.ssv || 'heat', yrs = Number(DK.ssy) || 5;
   const daily = src === 'fut' ? dkDaily() : DK.intl || [];
   let monthly = agg(daily, 'M');
   if (src === 'intl') { const sym = s.intl.sym, lg = (DK.ssLong || {})[sym];
-    if (lg === undefined) { DK.ssLong = DK.ssLong || {}; DK.ssLong[sym] = null; api(`/api/bars?sym=${encodeURIComponent(sym)}&res=1M&n=700`).then(r => { DK.ssLong[sym] = toBars(r.bars || []); if (DK.tab === 'ss') dkRender(); }).catch(() => { DK.ssLong[sym] = []; }); }
+    if (lg === undefined) { DK.ssLong = DK.ssLong || {}; DK.ssLong[sym] = null; api(`/api/bars?sym=${encodeURIComponent(sym)}&res=1M&n=700`).then(r => { DK.ssLong[sym] = toBars(r.bars || []); if (DK.tab === 'an' && DK.an === 'ss') dkRender(); }).catch(() => { DK.ssLong[sym] = []; }); }
     else if (lg && lg.length && monthly.length) monthly = lg.filter(b => b.time < monthly[0].time - 20 * 86400).concat(monthly); }
   const ctl = `<div style="display:flex;flex-wrap:wrap;gap:0 18px;align-items:center">${s.intl && !s.spotOnly ? dkSeg('sssrc', [['fut', 'MCX / NCDEX ₹'], ['intl', esc(s.intl.name || 'International')]], src) : ''}${dkSeg('ssv', [['heat', 'Monthly returns'], ['avg', 'Month average'], ['wd', 'Weekday'], ['big', 'Big moves']], v)}${v === 'wd' || v === 'big' ? dkSeg('ssy', [[5, '5Y'], [10, '10Y'], [15, '15Y']], yrs) : ''}</div>`;
   const label = src === 'fut' ? (CFG[DK.ck].fut || CFG[DK.ck].tab) : s.intl.name, dec = src === 'intl' ? (s.intl.dec == null ? 2 : s.intl.dec) : (s.dec || 0), loc = src === 'intl' ? 'en-US' : 'en-IN';
@@ -3020,11 +3205,11 @@ function dkSeason() {
   const years = Object.keys(ret).map(Number).sort((a, b) => b - a), nowM = new Date().getMonth();
   const stat = m => { const x = years.map(y => ret[y][m]).filter(z => z != null); return { avg: x.reduce((a, b) => a + b, 0) / (x.length || 1), up: x.filter(z => z > 0).length / (x.length || 1) * 100, n: x.length }; };
   let body = '', note = '';
-  if (v === 'heat') { const ys = years.slice(0, 25);
+  if (v === 'heat') { const ys = years.slice(0, 12);     /* 5-Dec-2026 (user): smaller table - last 12 years, fits the width, still readable */
     body = '<table><thead><tr><th>Year</th>' + MON.map(m => `<th class="n">${m}</th>`).join('') + '<th class="n">Year</th></tr></thead><tbody>' + ys.map(y => { const yr = Object.values(ret[y]).reduce((a, x) => a * (1 + x / 100), 1);
       return `<tr><td>${y}</td>` + MON.map((_, m) => { const x = ret[y][m]; return x == null ? '<td></td>' : `<td class="n" style="${heatBg(x)}">${x.toFixed(1)}</td>`; }).join('') + `<td class="n ${cls(yr - 1)}"><b>${((yr - 1) * 100).toFixed(1)}</b></td></tr>`; }).join('') +
       '<tr><td><b>Average</b></td>' + MON.map((_, m) => { const st = stat(m); return `<td class="n" style="${heatBg(st.avg, 3)}"><b>${st.avg.toFixed(1)}</b></td>`; }).join('') + '<td></td></tr></tbody></table>';
-    note = `% change each month (last ${ys.length} years; average uses all ${years.length}).`; }
+    note = `% change each month (last ${ys.length} years; average uses all ${years.length}). "Year" = the full calendar-year change.`; }
   else if (v === 'avg') { body = '<table><thead><tr><th>Month</th><th class="n">Average %</th><th class="n">Up years</th><th class="n">Years</th></tr></thead><tbody>' + MON.map((m, i) => { const st = stat(i);
       return `<tr style="${i === nowM ? 'outline:1px solid var(--dgo)' : ''}"><td>${m}${i === nowM ? ' <span class="dkgold">◀ now</span>' : ''}</td>${cell(st.avg)}<td class="n">${st.up.toFixed(0)}%</td><td class="n">${st.n}</td></tr>`; }).join('') + '</tbody></table>';
     const st = stat(nowM), nx = stat((nowM + 1) % 12); note = `This month (${MON[nowM]}): average ${(st.avg >= 0 ? '+' : '') + st.avg.toFixed(1)}%, up in ${st.up.toFixed(0)}% of years. Next month (${MON[(nowM + 1) % 12]}): ${(nx.avg >= 0 ? '+' : '') + nx.avg.toFixed(1)}%, up ${nx.up.toFixed(0)}%.`; }
@@ -3039,8 +3224,12 @@ function dkSeason() {
     body = '<table><thead><tr><th>#</th><th>Biggest up day</th><th class="n">Change</th><th class="n">Close</th><th>Biggest down day</th><th class="n">Change</th><th class="n">Close</th></tr></thead><tbody>' + up.map((u, i) => `<tr><td>${i + 1}</td><td>${fmtDate(dstr(u.t))}</td>${cell(u.p)}<td class="n">${nf(u.c, dec, loc)}</td><td>${dn[i] ? fmtDate(dstr(dn[i].t)) : ''}</td>${dn[i] ? cell(dn[i].p) : '<td></td>'}<td class="n">${dn[i] ? nf(dn[i].c, dec, loc) : ''}</td></tr>`).join('') + '</tbody></table>';
     note = `The 10 biggest one-day rises and falls in the last ${yrs} years.` + (src === 'fut' ? ' Days around a contract change can show a jump from the roll.' : ''); }
   const st = stat(nowM);
-  return `<div class="dkg3">${dkC('Seasonality · ' + esc(label), 'live · same prices as the charts', ctl + `<div style="overflow-x:auto">${body}</div><div class="dkm" style="margin-top:6px">${note}</div>
-    <p style="margin-top:6px"><b class="dkgold">This month:</b> ${MON[nowM]} has averaged ${(st.avg >= 0 ? '+' : '') + st.avg.toFixed(1)}% and closed higher in ${st.up.toFixed(0)}% of ${st.n} years – ${st.up >= 65 ? 'a seasonally strong month' : st.up <= 35 ? 'a seasonally weak month' : 'no strong seasonal pattern'}. Seasonality is a background tilt, not a signal on its own.</p>`, 'wide')}</div>`;
+  /* 5-Dec-2026 (user): table card + a small "best / worst months" card beside it (no empty space) */
+  const all12 = MON.map((m, i) => [m, stat(i), i]), best = all12.slice().sort((a, b2) => b2[1].avg - a[1].avg), nxt = stat((nowM + 1) % 12);
+  const side = dkC('Best &amp; weakest months', 'average % · up years', `<table><thead><tr><th>Month</th><th class="n">Avg %</th><th class="n">Up years</th></tr></thead><tbody>${best.slice(0, 3).concat(best.slice(-3)).map(([m, x, i], j) => `<tr${j === 3 ? ' style="border-top:2px solid var(--dbd)"' : ''}${i === nowM ? ' class="dkgold"' : ''}><td>${m}${i === nowM ? ' ◀ now' : ''}</td>${cell(x.avg, 1)}<td class="n">${x.up.toFixed(0)}%</td></tr>`).join('')}</tbody></table>
+    <p style="margin-top:8px"><b class="dkgold">This month:</b> ${MON[nowM]} has averaged ${(st.avg >= 0 ? '+' : '') + st.avg.toFixed(1)}% and closed higher in ${st.up.toFixed(0)}% of ${st.n} years – ${st.up >= 65 ? 'a seasonally strong month' : st.up <= 35 ? 'a seasonally weak month' : 'no strong seasonal pattern'}.</p>
+    <p style="margin-top:4px"><b>Next month (${MON[(nowM + 1) % 12]}):</b> ${(nxt.avg >= 0 ? '+' : '') + nxt.avg.toFixed(1)}%, up in ${nxt.up.toFixed(0)}% of years.</p><p class="dkm" style="margin-top:4px">Seasonality is a background tilt, not a signal on its own.</p>`);
+  return `<div class="dkg3">${dkC('Seasonality · ' + esc(label), 'live · same prices as the charts', ctl + `<div style="overflow-x:auto"${v === 'heat' ? ' class="dkheat"' : ''}>${body}</div><div class="dkm" style="margin-top:6px">${note}</div>`, 'wide2')}${side}</div>`;
 }
 function dkStkMetal(R) {
   const lme = R.lme || [], sw = R.shfeW || [], cx = R.cmx || [], lz = lme[lme.length - 1], sz = sw[sw.length - 1], cz = cx[cx.length - 1];
@@ -3410,17 +3599,19 @@ function dkDr() {
   const link = (s.peers || []).map(([n, sym]) => { const pb = DK.peers[sym]; let cr = null;
     if (pb && pb.length > 30) { const x = [], y = []; pb.slice(-61).forEach((b, i, a) => { if (!i) return; const k = dstr(b.time); if (gd[k] != null) { x.push(gd[k]); y.push(b.c / a[i - 1].c - 1); } }); cr = corr(x, y); }
     return `<tr><td>${esc(n)}</td><td class="n ${cr == null ? 'na' : cr > 0.3 ? 'up' : cr < -0.3 ? 'dn' : 'na'}"><b>${cr == null ? '—' : (cr > 0 ? '+' : '') + cr.toFixed(2)}</b></td><td>${cr == null ? '' : cr > 0.6 ? 'moves strongly with' : cr > 0.3 ? 'moves with' : cr < -0.6 ? 'moves strongly against' : cr < -0.3 ? 'moves against' : 'little link'}</td></tr>`; }).join('');
-  const etf = [['GLD (SPDR Gold ETF, US)', 'AMEX:GLD'], ['Gold BeES (India ETF)', 'NSE:GOLDBEES']].filter(([, sym]) => DK.ck === 'GOLD' && L2.quotes[sym]);
-  return `${me ? `<div class="dksh"><span>Positioning · CFTC COT (US futures)</span></div>${dkCot()}` : ''}<div class="dksh"><span>Drivers</span></div><div class="dkg3 dkpargrid">
-    ${dkNotesCard(me ? 'Decision board' : 'Crop · market · watchlist')}
+  /* 5-Dec-2026 (user): no duplicates - CFTC positioning is in Data analysis → Open interest, Gold ETFs in Stocks & flows */
+  const nb = dkNotesCard(me ? 'Decision board' : 'Crop · market · watchlist');
+  const mv = dkC('Related markets · moves', 'live · day · 1 week · 1 month', `<table><thead><tr><th>Market</th><th class="n">Last</th><th class="n">Day</th><th class="n">1 week</th><th class="n">1 month</th></tr></thead><tbody>${(s.peers || []).map(([n, sym]) => { const q = L2.quotes[sym] || {}, pb = DK.peers[sym];
+    return `<tr><td>${esc(n)}</td><td class="n">${nf(q.lp != null ? q.lp : pb && pb.length ? pb[pb.length - 1].c : null, dkDec(sym), /^NCDEX:|^NSE:/.test(sym) ? 'en-IN' : 'en-US')}</td>${cell(q.chp)}${cell(dkChg(pb, 7))}${cell(dkChg(pb, 30))}</tr>`; }).join('')}</tbody></table>`);
+  return `<div class="dksh"><span>Drivers</span></div><div class="dkg3 dkpargrid">
     ${dkC('Read-across · 60-day link', 'live · daily changes', `<table><thead><tr><th>Market</th><th class="n">Link</th><th>Read</th></tr></thead><tbody>${link}</tbody></table><div class="dkm" style="margin-top:6px">+1 = moves together with ${esc(CFG[DK.ck].tab.toLowerCase())}, −1 = moves opposite.</div>`)}
-    ${etf.length ? dkC('Gold ETFs', 'live · price', `<table><tbody>${etf.map(([n, sym]) => { const q = L2.quotes[sym]; return `<tr><td>${n}</td><td class="n">${nf(q.lp, 2, 'en-US')}</td>${cell(q.chp)}<td class="n">1W ${pc(dkChg(DK.peers[sym], 7), 1)}</td></tr>`; }).join('')}</tbody></table>${dkClient() ? '' : '<div class="dkm" style="margin-top:6px">ETF holdings in tonnes can be added in Desk notes (weekly WGC / SPDR figure).</div>'}`) : ''}</div>`;
+    ${mv}${nb}</div>`;
 }
 /* 4-Dec-2026 (user): Decision board = Desk notes typed in the back panel (admin / analyst), newest first, with date + source */
 function dkNotesCard(title) {
   if (dkClient()) return '';                       /* 4-Dec-2026 (main page): desk notes are internal - staff only */
   const N = DK.notes; if (N == null) return dkC(title, 'desk notes', dkWait);
-  const list = (N.notes || []);
+  const list = (N.notes || []).filter(x => !DK_ALH[x.head]);      /* 5-Dec-2026: alerts go to the Overview Alerts box */
   return dkC(title, 'desk notes · back panel → Desk notes', list.length ? `<div class="dcg2">${list.slice(0, 8).map(x => `<div class="dkcall" style="border-left-color:${x.tone === 'up' ? 'var(--dup)' : x.tone === 'dn' ? 'var(--ddn)' : 'var(--dgo)'}">
       ${x.head ? `<div style="font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--dmu)">${esc(x.head)}</div>` : ''}${x.val ? `<div style="font-size:17px;font-weight:800;color:var(--dgo)">${esc(x.val)}</div>` : ''}
       <div style="font-weight:600">${esc(x.text)}</div><div class="dkm" style="font-size:10.5px">${esc(x.src || '')}${x.src ? ' · ' : ''}${x.d ? fmtDate(x.d) : ''}</div></div>`).join('')}</div>`
@@ -3502,17 +3693,21 @@ function dkNews() {
     <div class="pane" id="dkNwPane">${dkNewsPaneHtml()}</div></div>`;
 }
 function dkNewsPaneHtml() {
-  let x = (DK.nwList || [])[DK.nwSel]; if (!x) return dkC('Story', '', '<div class="dkm">Click a headline to read it here.</div>');
+  const x = (DK.nwList || [])[DK.nwSel]; if (!x) return dkC('Story', '', '<div class="dkm">Click a headline to read it here.</div>');
+  return dkC('Story', esc(x.source), dkStoryHtml(x));
+}
+/* 4-Dec-2026 (user): on phone / tablet / app the story opens right under its headline (no jump to another site) */
+function dkStoryHtml(x) {
   const when = x.ts ? new Date(x.ts * 1000).toLocaleString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '';
   /* 4-Dec-2026 FIX: some feeds send HTML in the description - show plain text; drop it when it only repeats the headline */
   let ds = String(x.desc || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
   if (ds && ds.toLowerCase().startsWith(x.title.slice(0, 40).toLowerCase())) ds = '';
   x = Object.assign({}, x, { desc: ds });
-  return dkC('Story', esc(x.source), `<h3 style="margin:2px 0 6px;font-size:17px;line-height:1.35">${esc(x.title)}</h3>
+  return `<h3 class="dkstoryh" style="margin:2px 0 6px;font-size:17px;line-height:1.35">${esc(x.title)}</h3>
     <div class="dkm">${esc(x.source)} · ${when} · ${ago(x.ts)}</div><div style="margin:6px 0">${newsCats(x.title).map(c => `<span class="dktag" style="color:var(--dgo)">${NEWS_CATS.find(y => y[0] === c)[1]}</span>`).join('') || ''}</div>
     <p style="font-size:13.5px;line-height:1.6">${x.desc ? esc(x.desc) : '<span class="dkm">This news source gives only the headline. Open the article for the full story.</span>'}</p>
     <a class="dkbtn" style="display:inline-block;text-decoration:none;margin-top:6px" href="${esc(x.link)}" target="_blank" rel="noopener">Read full article ↗</a>
-    <div class="dkm" style="margin-top:8px;font-size:10.5px">The full article opens on the publisher's site (news sites do not allow their articles to be shown inside another page).</div>`);
+    <div class="dkm" style="margin-top:8px;font-size:10.5px">The full article opens on the publisher's site (news sites do not allow their articles to be shown inside another page).</div>`;
 }
 function dkNewsPane() { const p = $('dkNwPane'); if (p) p.innerHTML = dkNewsPaneHtml(); }
 function dkCalls() {
@@ -3564,8 +3759,30 @@ function dkAbout() {
     ${L('Reports tab (PDF pages)', 'Next step', 'Our existing Download PDF / report pages can be linked here')}
     </tbody></table>`, 'wide')}</div>`;
 }
+/* 5-Dec-2026 (user): one more line under the tabs listing the sections / cards of the open tab - click = jump straight to it */
+function dkJump() {
+  const body = $('dkBody'); if (!body) return; const old = $('dkJump'); if (old) old.remove();
+  const cards = [...body.querySelectorAll('.dkc > h4 > span')].filter(s => s.textContent.trim() && !s.closest('.dknx'));
+  if (cards.length < 3) return;
+  const items = cards.slice(0, 16).map((s, i) => { s.closest('.dkc').id = 'dkj' + i; return `<a data-jump="dkj${i}">${esc(s.textContent.split(' · ')[0].trim().slice(0, 34))}</a>`; });
+  body.insertAdjacentHTML('afterbegin', `<div class="dkjump" id="dkJump"><b>Go to</b>${items.join('')}</div>`);
+  body.querySelectorAll('[data-jump]').forEach(a => a.onclick = () => { const c = $(a.dataset.jump); if (!c) return; const j = $('dkJump'), y = c.getBoundingClientRect().top + window.scrollY - (j ? j.offsetHeight + 8 : 8);
+    window.scrollTo({ top: y, behavior: 'smooth' }); c.classList.add('dkflash'); setTimeout(() => c.classList.remove('dkflash'), 1200); });
+}
+/* 5-Dec-2026 (user): "% and figures not under their headers" - every column whose header is a number column is right-aligned (and the other way) */
+function dkAlignNums(root) {
+  (root || document).querySelectorAll('#deskView .dkc table').forEach(tb => { const hr = tb.tHead && tb.tHead.rows[tb.tHead.rows.length - 1]; if (!hr || tb.dataset.al === String(tb.rows.length)) return; tb.dataset.al = tb.rows.length;
+    const ths = [...hr.cells]; if (ths.some(c => c.colSpan > 1)) return;
+    [...(tb.tBodies[0] || { rows: [] }).rows].forEach(r => { if ([...r.cells].some(c => c.colSpan > 1)) return; [...r.cells].forEach((c, i) => { const h = ths[i]; if (!h) return;
+      if (h.classList.contains('n') && !c.classList.contains('n')) c.classList.add('n'); }); });
+    ths.forEach((h, i) => { if (h.classList.contains('n') || !i) return; const col = [...tb.tBodies[0].rows].map(r => r.cells[i]).filter(Boolean); if (col.length && col.every(c => c.classList.contains('n') || !c.textContent.trim())) h.classList.add('n'); });
+  });
+}
+let dkAlMo = null;
 function dkAfter() {                       /* draw the charts placed in this view + wire the small controls */
   const el = $('deskView');
+  dkJump(); dkAlignNums();
+  if (!dkAlMo && window.MutationObserver) { let tm = 0; dkAlMo = new MutationObserver(() => { clearTimeout(tm); tm = setTimeout(() => dkAlignNums(), 60); }); dkAlMo.observe(el, { childList: true, subtree: true }); }
   el.querySelectorAll('[data-rng]').forEach(b => { if (b.tagName === 'BUTTON') b.onclick = () => { DK.rng = b.dataset.rng; dkRender(); }; });
   el.querySelectorAll('button[data-ty]').forEach(b => b.onclick = () => { DK.ty = b.dataset.ty; dkRender(); });
   el.querySelectorAll('[data-nc]').forEach(b => b.onclick = () => { DK.nwCat = b.dataset.nc; DK.nwSel = null; dkRender(); });
@@ -3579,7 +3796,11 @@ function dkAfter() {                       /* draw the charts placed in this vie
   el.querySelectorAll('button[data-mtf]').forEach(b => b.onclick = () => { DK.mtf = b.dataset.mtf; el.querySelectorAll('button[data-mtf]').forEach(x => x.classList.toggle('on', x === b)); dkFillMom(); });
   el.querySelectorAll('button[data-tsrc]').forEach(b => b.onclick = () => { DK.tsrc = b.dataset.tsrc; dkRender(); });
   el.querySelectorAll('button[data-csrc]').forEach(b => b.onclick = () => { DK.csrc = b.dataset.csrc; dkRender(); });
-  el.querySelectorAll('[data-nid]').forEach(a => a.onclick = e => { e.preventDefault(); DK.nwSel = +a.dataset.nid; dkNewsPane(); el.querySelectorAll('.dkn').forEach(x => x.classList.toggle('on', x.dataset.ni === a.dataset.nid)); });
+  el.querySelectorAll('[data-nid]').forEach(a => a.onclick = e => { e.preventDefault(); const i = +a.dataset.nid, row = a.closest('.dkn');
+    /* 4-Dec-2026 (user): narrow screens = story opens under the headline (tap again to close); wide screens = right pane */
+    if (matchMedia('(max-width: 900px)').matches) { const open = row.querySelector('.dknx'); el.querySelectorAll('.dknx').forEach(x => x.remove()); el.querySelectorAll('.dkn').forEach(x => x.classList.remove('on'));
+      if (open) return; const x = (DK.nwList || [])[i]; if (!x) return; DK.nwSel = i; row.classList.add('on'); row.insertAdjacentHTML('beforeend', `<div class="dknx">${dkStoryHtml(x)}</div>`); return; }
+    DK.nwSel = i; dkNewsPane(); el.querySelectorAll('.dkn').forEach(x => x.classList.toggle('on', x.dataset.ni === a.dataset.nid)); });
   el.querySelectorAll('input[data-par]').forEach(i => i.onchange = () => { const v = parseFloat(i.value); if (!isFinite(v)) return; DK.par[i.dataset.par] = v; try { localStorage.setItem('kediaDeskPar', JSON.stringify(DK.par)); } catch (e) {} dkRender(); });
   if ($('dkTechStrip')) dkFillTech(); if ($('dkLvTbl')) dkFillLevels(); if ($('dkMomTbl')) dkFillMom();
   el.querySelectorAll('button[data-lrng]').forEach(b => b.onclick = () => { DK.lrng = b.dataset.lrng; dkRender(); });
@@ -3795,7 +4016,7 @@ function boot() {
 }
 </script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(function () {});</script>
-<script>(function () { var V = '43a6949478', K = 'v';
+<script>(function () { var V = 'd35fa1fae0', K = 'v';
   function check() { try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     var n = j && j[K]; if (!n || n === V) return; try { if (sessionStorage.getItem('kediaVer') === n) return; sessionStorage.setItem('kediaVer', n); } catch (e) {}
     (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (x) { return caches.delete(x); })); }) : Promise.resolve())
