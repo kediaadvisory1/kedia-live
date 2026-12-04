@@ -1431,6 +1431,7 @@ async function viewNotes() {
   const today = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10), nm = k => k === 'ALL' ? 'All commodities' : ((j.comm.find(c => c[0] === k) || [k, k])[1]);
   const draw = () => {
     $('content').innerHTML = (canEdit ? `<div class="card"><div class="hd"><h2>Add a point</h2></div><div class="bd left"><div class="nrf" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end">
+        <label>Type<select id="dnType"><option value="">Desk note (Decision board)</option><option value="ALERT:BREAKING">Breaking news (Overview Alerts, with time)</option><option value="ALERT:ECO">Economic data alert (Overview Alerts)</option><option value="ALERT:TECH">Technical alert (Overview Alerts)</option><option value="IBJA">IBJA spot rate (Opportunities: cash vs futures)</option></select></label>
         <label>Commodity<select id="dnCk"><option value="ALL">All commodities</option>${j.comm.map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join('')}</select></label>
         <label>Heading (optional)<input id="dnHead" maxlength="60" placeholder="PBoC buying (Oct)"></label>
         <label>Big figure (optional)<input id="dnVal" maxlength="40" placeholder="+25.8 t"></label>
@@ -1440,10 +1441,12 @@ async function viewNotes() {
         <label style="grid-column:1/-1">Source<input id="dnSrc" maxlength="120" placeholder="China Daily, 8 Nov"></label></div>
       <button class="btn gold" id="dnAdd" style="margin-top:10px">${ic('plus')} Add point</button></div></div>` : '') +
       `<div class="card"><div class="hd"><h2>All points</h2><span class="note">${j.notes.length} · newest first</span></div>${j.notes.length ? `<div class="tw"><table class="t"><thead><tr><th>Date</th><th>Commodity</th><th>Point</th><th>Source</th><th>By</th><th></th></tr></thead><tbody>${j.notes.map(x => `<tr>
-        <td>${fmtD(x.d)}</td><td>${esc(nm(x.ck))}</td><td style="white-space:normal;max-width:420px">${x.head ? `<b>${esc(x.head)}</b> ` : ''}${x.val ? `<span class="tag g">${esc(x.val)}</span> ` : ''}${esc(x.text)}${x.tone ? ` <span class="tag ${x.tone === 'up' ? 'g' : 'r'}">${x.tone === 'up' ? 'supportive' : 'pressure'}</span>` : ''}</td>
+        <td>${fmtD(x.d)}</td><td>${esc(nm(x.ck))}</td><td style="white-space:normal;max-width:420px">${x.head ? `<b>${esc(({ 'ALERT:BREAKING': '🔴 Breaking', 'ALERT:ECO': 'Economic alert', 'ALERT:TECH': 'Technical alert', IBJA: 'IBJA rate' })[x.head] || x.head)}</b> ` : ''}${x.val ? `<span class="tag g">${esc(x.val)}</span> ` : ''}${esc(x.text)}${x.tone ? ` <span class="tag ${x.tone === 'up' ? 'g' : 'r'}">${x.tone === 'up' ? 'supportive' : 'pressure'}</span>` : ''}</td>
         <td style="white-space:normal">${esc(x.src)}</td><td><span class="note">${esc(x.by)}</span></td><td>${canEdit ? `<button class="btn red sm" data-dn="${esc(x.id)}">${ic('trash')}</button>` : ''}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">No points yet</div>'}</div>`;
+    /* 5-Dec-2026: Type = alert / IBJA rate -> heading is set by the type; IBJA: Big figure = rate (gold ₹/10 g 999, silver ₹/kg 999), pick Gold or Silver */
+    if ($('dnType')) $('dnType').onchange = () => { const v = $('dnType').value; $('dnHead').disabled = !!v; $('dnVal').placeholder = v === 'IBJA' ? 'IBJA rate, e.g. 125747' : '+25.8 t'; $('dnText').placeholder = v === 'IBJA' ? 'IBJA PM rate, 999' : v ? 'What happened – one or two lines' : '830k oz; 24th straight month; reserves 78.3 Moz'; };
     if ($('dnAdd')) $('dnAdd').onclick = async () => { const b = $('dnAdd'); busy(b, true, 'Adding…');
-      try { j = await call('admin_notes', { op: 'add', ck: $('dnCk').value, head: $('dnHead').value.trim(), val: $('dnVal').value.trim(), d: $('dnD').value, tone: $('dnTone').value, text: $('dnText').value.trim(), src: $('dnSrc').value.trim() });
+      try { j = await call('admin_notes', { op: 'add', ck: $('dnCk').value, head: $('dnType').value || $('dnHead').value.trim(), val: $('dnVal').value.trim(), d: $('dnD').value, tone: $('dnTone').value, text: $('dnText').value.trim(), src: $('dnSrc').value.trim() });
         toast('Point added – it shows in the Desk view'); draw(); } catch (e) { busy(b, false); toast(e.message, true); } };
     document.querySelectorAll('[data-dn]').forEach(b => b.onclick = async () => { if (!confirm('Delete this point?')) return; busy(b, true, '');
       try { j = await call('admin_notes', { op: 'delete', id: b.dataset.dn }); draw(); toast('Point deleted'); } catch (e) { busy(b, false); toast(e.message, true); } });
@@ -1453,6 +1456,24 @@ async function viewNotes() {
 /* ---------- 4-Dec-2026 (user): HOW IT WORKS - the method notes of the Desk view live HERE, not on the client page.
    Rule: every new feature / formula gets a short entry at the TOP of HOWTO (date, title, simple English). All staff can read it. */
 const HOWTO = [
+  { d: '2026-12-05', t: 'Alerts box · Opportunities · Data analysis tab · agri groups · news summaries', b: `
+<ul><li><b>Overview:</b> Desk summary on the left half, <b>Alerts</b> on the right: team alerts, today's economic data with the expected impact (agri: 7-day weather), technical extremes and the 3 latest headlines.</li>
+<li><b>Team alerts:</b> back panel → Desk notes → Type = Breaking news / Economic data alert / Technical alert. They show with the time for 3 days and stay out of the Decision board.</li>
+<li><b>Technical extremes</b> (worked out on the page from daily bars): RSI 14 daily or weekly ≥ 70 / ≤ 30; high or low within 0.5% of the 52-week high / low; a day move ≥ 2.2 × the average of the last 14 days (and ≥ 1%); close outside the 20-day Bollinger band (2 standard deviations).</li>
+<li><b>Ratios:</b> Gold / silver and Gold / crude (barrels per ounce) from spot daily closes: now, 1 week ago, 1-year high, low and average, and the place in the range.</li>
+<li><b>Opportunities</b> (was Rates &amp; parity). Order: lease rate, parity desk, opportunities, rates.
+<br>1 Cash vs futures: spot = the latest Desk note with Type "IBJA spot rate" (gold 999 ₹/10 g, moved to 995 × 0.995 ÷ 0.999; silver 999 ₹/kg). With no IBJA note the page uses world spot × USDINR + import duty. % a year = (future ÷ spot − 1) × 365 ÷ days to expiry, compared with the India rate.
+<br>IBJA asks commercial users to take its rates through its paid official API, so the page does NOT read the IBJA website; the team types the rate.
+<br>2 Calendar yield: buy the near month, sell a later month; % a year = (later ÷ near − 1) × 365 ÷ days between expiries; per lot = spread × lot size.
+<br>3 Big vs mini: each small contract converted by weight to the big unit (Guinea ÷ 8 × 10, Petal × 10). It is compared with the big price moved to its own expiry with the big contract's carry. A signal needs a gap ≥ 0.35% and trades today.
+<br>4 Gold / silver ratio trade: ≥ 80% of the 1-year range = buy silver / sell gold; ≤ 20% = the reverse (equal rupee value).</li>
+<li><b>Stocks &amp; flows (gold / silver):</b> India first (imports, India premium vs import parity, Indian ETF), then International (COMEX / Shanghai / London stocks, delivery stress, US ETF, East vs West). Click a country in the import table to see its months (tonnes, US$ mn, last year). ETF AUM / holdings: Desk note with "ETF" in the heading.</li>
+<li><b>Data analysis tab</b>, with sub-tabs: metals = Open interest &amp; positioning (MCX by expiry + CFTC funds), Economic data, Seasonality (last 12 years, compact), Drivers (read-across, related markets, Decision board). Agri = Seasonality, Weather, Open interest, Drivers &amp; outlook.</li>
+<li><b>Agri groups:</b> Spices, Oilseeds, Edible oils &amp; meals, Pulses, Guar, Cereals, Cotton / sugar / others. Clicking a group opens its first commodity in your plan.</li>
+<li><b>"Go to" line</b> under the tabs lists the cards of the open tab; a click scrolls to that card. Chart &amp; curve shows technicals first, then the price chart.</li>
+<li><b>Number alignment:</b> any column whose header is a number column is right-aligned under it.</li>
+<li><b>What is live</b> shows only for admin logins.</li>
+<li><b>News:</b> besides Google News, Google reads publisher feeds that carry a short summary: ET Markets commodities and BusinessLine commodities (all), Livemint markets and FXStreet (metals), OilPrice and Livemint (energy), BusinessLine agri-business (agri). The same word filter is used, and "kedia" is always blocked. On phone, tablet and app the story opens right under its headline.</li></ul>` },
   { d: '2026-12-04', t: 'Faster loading · chart zoom buttons · Agri Demat stock tab', b: `
 <ul><li><b>Faster:</b> every Google call takes 2–6 seconds. The page now keeps the last answer of each part on the phone / PC and shows it at once (top line says "Saved copy … getting fresh data"), then puts in the fresh data. Live price and price history are asked at the same time, and the 18–28 related prices come in ONE call (/api/barsm, last 300 days only). KEDIA calls are never saved (they depend on the plan).</li>
 <li><b>Charts:</b> every Desk chart has + (zoom in), − (zoom out), ⟲ (reset) and ⛶ (full screen) at the bottom-left. On a phone: one finger moves the chart sideways, an up-down swipe scrolls the page, two fingers pinch-zoom. Full screen shows the whole card (RSI / MACD panes too); ✕ or Esc closes it.</li>
@@ -1771,7 +1792,7 @@ function setup() {
 }
 setup();
 </script>
-<script>(function () { var V = '1fecf76060', K = 'va';
+<script>(function () { var V = '0f0771251e', K = 'va';
   function check() { try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     var n = j && j[K]; if (!n || n === V) return; try { if (sessionStorage.getItem('kediaVer') === n) return; sessionStorage.setItem('kediaVer', n); } catch (e) {}
     (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (x) { return caches.delete(x); })); }) : Promise.resolve())
