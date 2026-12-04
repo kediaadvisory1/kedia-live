@@ -1453,6 +1453,10 @@ async function viewNotes() {
 /* ---------- 4-Dec-2026 (user): HOW IT WORKS - the method notes of the Desk view live HERE, not on the client page.
    Rule: every new feature / formula gets a short entry at the TOP of HOWTO (date, title, simple English). All staff can read it. */
 const HOWTO = [
+  { d: '2026-12-04', t: 'Faster loading · chart zoom buttons · Agri Demat stock tab', b: `
+<ul><li><b>Faster:</b> every Google call takes 2–6 seconds. The page now keeps the last answer of each part on the phone / PC and shows it at once (top line says "Saved copy … getting fresh data"), then puts in the fresh data. Live price and price history are asked at the same time, and the 18–28 related prices come in ONE call (/api/barsm, last 300 days only). KEDIA calls are never saved (they depend on the plan).</li>
+<li><b>Charts:</b> every Desk chart has + (zoom in), − (zoom out), ⟲ (reset) and ⛶ (full screen) at the bottom-left. On a phone: one finger moves the chart sideways, an up-down swipe scrolls the page, two fingers pinch-zoom. Full screen shows the whole card (RSI / MACD panes too); ✕ or Esc closes it.</li>
+<li><b>Agri → Demat stock tab:</b> this commodity's NCDEX demat stock (now, 1 day / week / month / 3 months, read, by location, chart vs OI) + a table of EVERY NCDEX commodity (/api/dematall). Click a name to open it. "Arrivals, trade &amp; stock" is now "Arrivals &amp; trade".</li></ul>` },
   { d: '2026-12-04', t: 'Commodity Live is fully responsive (computer, tablet, phone)', b: `
 <ul><li><b>Big screen:</b> the page now uses the full width (no empty side gaps). At 1700 px and 2200 px wide, text, tiles and charts get a little bigger.</li>
 <li><b>Tablet (up to 1024 px):</b> cards sit 2 across, tiles are a bit smaller.</li>
@@ -1767,7 +1771,7 @@ function setup() {
 }
 setup();
 </script>
-<script>(function () { var V = 'd194ec19a9', K = 'va';
+<script>(function () { var V = '1fecf76060', K = 'va';
   function check() { try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     var n = j && j[K]; if (!n || n === V) return; try { if (sessionStorage.getItem('kediaVer') === n) return; sessionStorage.setItem('kediaVer', n); } catch (e) {}
     (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (x) { return caches.delete(x); })); }) : Promise.resolve())
