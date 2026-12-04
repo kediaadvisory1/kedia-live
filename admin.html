@@ -507,12 +507,12 @@ function navHtml() {
     a('expired', 'ban', 'Inactive', ex, 1) +                          /* 23-Nov-2026 (user): no 'Waiting for approval' - old Pending records show under Inactive */
     (isAdmin() ? a('team', 'team', 'Team (Admin / RM)') + a('deleted', 'trash', 'Deleted') : '') +
     '<div class="grp">Reports</div>' + a('sales', 'dash', 'Sales & RM performance') + a('plans', 'rupee', 'Plan history & amount') + a('history', 'hist', 'Login history') + up +
-    (isAdmin() ? '<div class="grp">Settings</div>' + a('newsset', 'search', 'News settings') : '');      /* 24-Nov-2026 (user): admins only */
+    (isAdmin() ? '<div class="grp">Settings</div>' + a('newsset', 'search', 'News settings') + a('dutyset', 'rupee', 'Import duty') : '');      /* 24-Nov-2026 / 4-Dec-2026 (user): admins only */
 }
 function route() {
-  const h = (location.hash || '#dash').slice(1); VIEW = ['dash', 'subs', 'free', 'expiring', 'expired', 'team', 'deleted', 'plans', 'history', 'sales', 'queries', 'upload', 'newsset'].includes(h) ? h : (h === 'pending' ? 'expired' : 'dash');
+  const h = (location.hash || '#dash').slice(1); VIEW = ['dash', 'subs', 'free', 'expiring', 'expired', 'team', 'deleted', 'plans', 'history', 'sales', 'queries', 'upload', 'newsset', 'dutyset'].includes(h) ? h : (h === 'pending' ? 'expired' : 'dash');
   if (ME && ME.role === 'analyst' && VIEW !== 'upload') VIEW = 'queries';
-  if ((VIEW === 'team' || VIEW === 'deleted' || VIEW === 'newsset') && !isAdmin()) VIEW = 'subs';
+  if ((VIEW === 'team' || VIEW === 'deleted' || VIEW === 'newsset' || VIEW === 'dutyset') && !isAdmin()) VIEW = 'subs';
   $('side').classList.remove('open'); navHtml(); window.scrollTo(0, 0);
   if (VIEW === 'dash') return viewDash();
   if (VIEW === 'history') return viewHist();
@@ -522,6 +522,7 @@ function route() {
   if (VIEW === 'queries') return viewQueries();
   if (VIEW === 'upload') return viewUpload();
   if (VIEW === 'newsset') return viewNewsSet();
+  if (VIEW === 'dutyset') return viewDutySet();
   F.tab = { subs: ['Pending', 'Soon', 'Free'].includes(F.tab) ? 'All' : F.tab, free: 'Free', pending: 'Pending', expiring: 'Soon', expired: 'Inactive', team: 'All' }[VIEW];
   F.role = VIEW === 'team' ? 'staff' : (F.role === 'staff' ? '' : F.role); F.page = 0;
   viewSubs();
@@ -1401,6 +1402,22 @@ function viewUpload() {
 /* ---------- 24-Nov-2026 (user): NEWS SETTINGS - admins only. Rules live in Google (sheet "News rules"); the app, Google page and PC page all use them.
    Include: website (Google News site:) / RSS link / keyword. Exclude: website or source name / RSS link (its website) / keyword in the headline.
    For all commodities or one. Saving clears the news cache, so the front pages show the change on their next news load. */
+/* ---------- 4-Dec-2026 (user): IMPORT DUTY per commodity - admins only. Used by the Desk view parity (MCX vs import cost / COMEX) for everyone. */
+async function viewDutySet() {
+  title('Import duty', 'Duty % used in the parity of the Desk view (MCX vs import cost) – one value for everyone');
+  $('content').innerHTML = '<div class="card"><div class="empty"><span class="spin"></span> Loading…</div></div>';
+  let j; try { j = await call('admin_settings', { op: 'get' }); } catch (e) { $('content').innerHTML = `<div class="card"><div class="empty left r">${esc(e.message)}</div></div>`; return; }
+  const draw = () => {
+    $('content').innerHTML = `<div class="card"><div class="hd"><h2>Import duty by commodity</h2><span class="note">${j.at ? 'last saved ' + new Date(j.at * 1000).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }) + (j.by ? ' by ' + esc(j.by) : '') : 'not changed yet – our default list is used'}</span></div>
+      <div class="tw"><table class="t"><thead><tr><th>Commodity</th><th>Our default</th><th>Duty in use %</th></tr></thead><tbody>${j.comm.map(([k, n, d]) => `<tr><td><b>${esc(n)}</b></td><td>${d}%</td>
+        <td><input type="number" step="0.25" min="0" max="100" data-k="${k}" value="${j.duty[k] != null ? j.duty[k] : ''}" placeholder="${d}" style="width:100px"> ${j.duty[k] != null ? '<span class="tag g">set</span>' : '<span class="note">default</span>'}</td></tr>`).join('')}</tbody></table></div>
+      <div class="bd left"><div class="note">Leave a box empty to use our default. Include all duties / cess the market prices in (e.g. gold: basic customs duty + AIDC). GST is NOT included here.</div>
+      <button class="btn gold" id="dtSave" style="margin-top:10px">${ic('ok')} Save duties</button></div></div>`;
+    $('dtSave').onclick = async () => { const b = $('dtSave'), duty = {}; document.querySelectorAll('input[data-k]').forEach(i => { if (i.value.trim() !== '') duty[i.dataset.k] = +i.value; });
+      busy(b, true, 'Saving…'); try { j = await call('admin_settings', { op: 'save', duty }); toast('Import duty saved – the Desk view uses it on the next load'); draw(); } catch (e) { busy(b, false); toast(e.message, true); } };
+  };
+  draw();
+}
 let NRULES = null, NCOMM = [];
 async function viewNewsSet() {
   title('News settings', 'Add or block news sources for the news on the app and web pages (admins only)');
@@ -1603,7 +1620,7 @@ function setup() {
 }
 setup();
 </script>
-<script>(function () { var V = '23c7ccf58e', K = 'va';
+<script>(function () { var V = 'e73353bff9', K = 'va';
   function check() { try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     var n = j && j[K]; if (!n || n === V) return; try { if (sessionStorage.getItem('kediaVer') === n) return; sessionStorage.setItem('kediaVer', n); } catch (e) {}
     (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (x) { return caches.delete(x); })); }) : Promise.resolve())
