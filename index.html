@@ -2927,7 +2927,7 @@ function dkRt() {
     ${dkOpp()}<div class="dksh"><span>Rates</span></div><div class="dkg3">${dkC('All rates under one roof', 'live', `<table><thead><tr><th>Market</th><th>Quote</th><th class="n">Price</th><th>Unit</th><th class="n">Day %</th></tr></thead><tbody>${all}</tbody></table>`)}${arb}${ch}</div>`;
 }
 /* ------------------------------------------------------------ 5-Dec-2026 (user): OPPORTUNITIES
-   1 Cash vs futures (spot = IBJA rate typed by the team in Desk notes, else the landed spot worked out from world spot + USDINR + duty)
+   1 Cash vs futures (spot = landed spot worked out from world spot + USDINR + duty; IBJA dropped by the user 5-Dec)
    2 Calendar yield: buy the near month, sell a later month = a locked return till the near expiry -> a yearly % to compare with an FD
    3 Big vs mini contracts (Gold vs Gold Mini / Ten / Guinea / Petal, Silver vs Mini / Micro, Crude vs Mini ...) on the same unit
    4 Gold / silver ratio trade (gold and silver only).  Analytical views, before costs - NOT advice. */
@@ -2941,11 +2941,11 @@ function dkOpp() {
   const fd = DK.par.inr, fam = (s.family || []).map(f => [f, L.fut[f[0]]]).filter(x => x[1]), mult = fam.length ? dkLotQty(fam[0][0][3], fam[0][0][4]) : null;
   /* 1 cash vs futures */
   if (cv.length && PR && (k === 'GOLD' || k === 'SILVER')) {
-    const ib = ((DK.notes && DK.notes.notes) || []).find(x => x.head === 'IBJA' && (x.ck === k) && isFinite(parseFloat(String(x.val).replace(/,/g, ''))));
+    const ib = null;      /* 5-Dec-2026 (user): IBJA dropped - spot = landed spot only */
     const sp0 = (L.quotes[PR.sym] || {}).lp, inr = (L.quotes['FX:USDINR'] || {}).lp, dP = dkDuty(k);
     let spot = null, src = '';
     if (ib) { const v = parseFloat(String(ib.val).replace(/,/g, '')); spot = k === 'GOLD' ? v * 0.995 / 0.999 : v; src = `IBJA 999 ₹${nf(v)} (${fmtDate(ib.d)}${ib.text ? ', ' + esc(ib.text) : ''})${k === 'GOLD' ? ' → 995 basis' : ''}`; }
-    else if (sp0 && inr) { spot = sp0 * inr * PR.conv * (PR.purity || 1) * (1 + dP / 100); src = `landed spot = world spot × USDINR + ${nf(dP, 1, 'en-US')}% duty (no IBJA rate typed today)`; }
+    else if (sp0 && inr) { spot = sp0 * inr * PR.conv * (PR.purity || 1) * (1 + dP / 100); src = `landed spot = world spot × USDINR + ${nf(dP, 1, 'en-US')}% import duty`; }
     if (spot) { const rows = cv.slice(0, 3).map(c => { const d = dl(c.expiry), bs = c.close - spot, pct = bs / spot * 100, yr = pct * 365 / d;
         return `<tr><td>${fmtDate(c.expiry)}</td><td class="n">${nf(c.close)}</td><td class="n ${cls(bs)}">${sgn(bs)}${nf(bs)}</td><td class="n">${pc(pct)}</td><td class="n">${d}</td><td class="n"><b class="${yr > fd + 1 ? 'up' : yr < 0 ? 'dn' : ''}">${yr.toFixed(1)}%</b></td></tr>`; }).join('');
       const n0 = cv[0], y0 = (n0.close / spot - 1) * 100 * 365 / dl(n0.expiry);
@@ -4016,7 +4016,7 @@ function boot() {
 }
 </script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(function () {});</script>
-<script>(function () { var V = 'd35fa1fae0', K = 'v';
+<script>(function () { var V = 'd37ec937ee', K = 'v';
   function check() { try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     var n = j && j[K]; if (!n || n === V) return; try { if (sessionStorage.getItem('kediaVer') === n) return; sessionStorage.setItem('kediaVer', n); } catch (e) {}
     (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (x) { return caches.delete(x); })); }) : Promise.resolve())
