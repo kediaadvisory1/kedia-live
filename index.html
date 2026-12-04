@@ -2184,11 +2184,11 @@ function authErr(e) {
   if (/LOGIN_REQUIRED|LOGGED_IN_ELSEWHERE/.test(m)) { if (!authBusy) { authBusy = true; saveToken(''); ME = null; showAuth('login', { cls: 'info', t: /ELSEWHERE/.test(m) ? ELSEWHERE : 'Please log in to continue.' }); } }
   else { const s = /NO_ACCESS:(\w+)/.exec(m); if (s && !authBusy) { authBusy = true; showStatus(s[1]); } }
 }
-async function authStart() {
+async function authStart(meP) {
   $('aLogo').src = window.KEDIA_LOGO || '';
   if (!TOKEN) { showAuth('login'); return false; }
-  let r; try { r = await authCall({ action: 'me', token: TOKEN }); } catch (e) { r = { ok: false }; }
-  if (!r.ok) { saveToken(''); showAuth('login', /LOGGED_IN_ELSEWHERE/.test(r.error || '') ? { cls: 'info', t: ELSEWHERE } : /LOGIN_REQUIRED/.test(r.error || '') ? { cls: 'info', t: 'Your login has ended. Please log in again.' } : null); return false; }
+  let r; try { r = await (meP || authCall({ action: 'me', token: TOKEN })); } catch (e) { r = { ok: false }; }
+  if (!r || !r.ok) { r = r || { ok: false }; saveToken(''); showAuth('login', /LOGGED_IN_ELSEWHERE/.test(r.error || '') ? { cls: 'info', t: ELSEWHERE } : /LOGIN_REQUIRED/.test(r.error || '') ? { cls: 'info', t: 'Your login has ended. Please log in again.' } : null); return false; }
   return gate(r.user);
 }
 function gate(u) {
@@ -2553,19 +2553,19 @@ async function dkLoad(k) {
   if (pmSaved && pmSaved.bars) Object.entries(pmSaved.bars).forEach(([sy, b]) => { if (b && b.length) DK.peers[sy] = normDaily(toBars(b)); });
   if (had) { DK.at = Date.now(); DK.cached = true; dkRender(); }
   /* 2. fresh answers - a failed call keeps the saved copy */
-  const keep = (x, r) => { const v = F[x](r); if (v != null && v !== false) DK[x] = v; else if (DK[x] == null || DK[x] === false || !saved[keys.indexOf(x)]) DK[x] = v; };
+  /* 5-Dec-2026: an answer for an older commodity (user moved on) is dropped */
+  const keep = (x, r) => { if (my !== DK.seq) return; const v = F[x](r); if (v != null && v !== false) DK[x] = v; else if (DK[x] == null || DK[x] === false || !saved[keys.indexOf(x)]) DK[x] = v; };
+  const keepE = x => r => { if (my !== DK.seq) return; if (!(r.error && DK[x] && !DK[x].error)) DK[x] = r; };
   const early = [j(P.news), j(`/api/calls?c=${k}`)];        /* 4-Dec-2026: start news + calls at once (News tab shows quicker) */
-  const pF = j(P.fut), pI = want.intl ? j(P.intl) : null;
-  const rL = await j(P.L); if (my !== DK.seq) return; if (rL) { DK.L = rL; DK.at = Date.now(); } dkRender();
-  const [rF, rI] = await Promise.all([pF, pI]); if (my !== DK.seq) return;
-  keep('fut', rF); if (!DK.fut) DK.fut = []; if (want.intl) { keep('intl', rI); if (!DK.intl) DK.intl = []; } DK.cached = false; dkRender();
+  const pL = j(P.L), pF = j(P.fut), pI = want.intl ? j(P.intl) : null;
+  /* 5-Dec-2026: every other part is asked NOW too (was: only after the price history arrived = 5+ s later) */
   early.forEach((p, i) => p.then(r => { if (my !== DK.seq) return; if (i) DK.calls = r; else keep('news', r); dkPart(my); }));
   const side = early.slice();
   if (s.eco) side.push(j(P.eco).then(r => keep('eco', r)));
   /* 4-Dec-2026: keep the server's message (e.g. "arrivals history is being filled") instead of null = "Loading…" for ever */
-  if (s.agmark) side.push(jE(P.arr).then(r => { if (!(r.error && DK.arr && !DK.arr.error)) DK.arr = r; }));
-  if (s.weather) side.push(jE(P.w).then(r => { if (!(r.error && DK.w && !DK.w.error)) DK.w = r; }));
-  if (s.trade) side.push(jE(P.trade).then(r => { if (!(r.error && DK.trade && !DK.trade.error)) DK.trade = r; }));
+  if (s.agmark) side.push(jE(P.arr).then(keepE('arr')));
+  if (s.weather) side.push(jE(P.w).then(keepE('w')));
+  if (s.trade) side.push(jE(P.trade).then(keepE('trade')));
   if (s.bm && !DK.arb) side.push(j('/api/basearb').then(r => DK.arb = r));
   if (!DK.set) side.push(j(`/api/settings?c=${k}`).then(r => { DK.set = r && r.duty ? r : { duty: {} }; }));     /* admin-set import duty */
   ['cot', 'notes', 'stk', 'dm', 'lease', 'dmAll'].forEach(x => { if (want[x]) side.push(j(P[x]).then(r => keep(x, r))); });   /* positioning, Desk notes, stocks, demat, lease */
@@ -2575,6 +2575,9 @@ async function dkLoad(k) {
     const r = await j(pmPath); if (my !== DK.seq) return;
     if (r && r.bars && typeof r.bars === 'object' && !Array.isArray(r.bars)) { Object.entries(r.bars).forEach(([sy, b]) => { if (b && b.length) DK.peers[sy] = normDaily(toBars(b)); }); return; }
     const q = syms.filter(sy => !DK.peers[sy]); await Promise.all([0, 1, 2, 3].map(async () => { while (q.length) { if (my !== DK.seq) return; await one(q.shift()); } })); })());
+  const rL = await pL; if (my !== DK.seq) return; if (rL) { DK.L = rL; DK.at = Date.now(); } dkRender();
+  const [rF, rI] = await Promise.all([pF, pI]); if (my !== DK.seq) return;
+  keep('fut', rF); if (!DK.fut) DK.fut = []; if (want.intl) { keep('intl', rI); if (!DK.intl) DK.intl = []; } DK.cached = false; dkRender();
   /* 4-Dec-2026 FIX (user: "News tab not working on any item"): the tab waited for ALL side data (28 slow price series on Google
      = minutes of "Loading…"). Now any piece that lands re-draws the open tab while it still shows "Loading…" (max once per 1.5 s,
      never while the user types in a box) */
@@ -3768,8 +3771,14 @@ $('duty').oninput = renderParity;
     try { await fetch(BASE + '/api/ping', { mode: 'no-cors', cache: 'no-store' }); location.replace(BASE + '/' + location.hash); return; }  /* any answer (even 404) = server up */
     catch (e) { $('srvBanner').style.display = 'block'; return; }
   }
-  try { S = await api('/api/config'); } catch (e) { $('srvBanner').style.display = 'block'; return; }
-  if (AUTH_ON && !(await authStart())) return;          /* login screen shown; boot() runs after a good login */
+  /* 5-Dec-2026 (speed): the login check and the commodity list are asked at the SAME time (were one after another, ~5 s);
+     a saved commodity list is used at once and refreshed in the background */
+  const meP = AUTH_ON && TOKEN ? authCall({ action: 'me', token: TOKEN }).catch(() => ({ ok: false })) : null;
+  const cfgP = api('/api/config').then(r => { if (r && typeof r === 'object' && Object.keys(r).length) dkCPut('/api/config', r); return r; });
+  const cS = await dkCGet('/api/config');
+  if (cS && Object.keys(cS).length) { S = cS; cfgP.catch(() => {}); }
+  else { try { S = await cfgP; } catch (e) { $('srvBanner').style.display = 'block'; return; } }
+  if (AUTH_ON && !(await authStart(meP))) return;          /* login screen shown; boot() runs after a good login */
   boot();
 })();
 let booted = false;
@@ -3786,7 +3795,7 @@ function boot() {
 }
 </script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(function () {});</script>
-<script>(function () { var V = '7cded41783', K = 'v';
+<script>(function () { var V = '43a6949478', K = 'v';
   function check() { try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     var n = j && j[K]; if (!n || n === V) return; try { if (sessionStorage.getItem('kediaVer') === n) return; sessionStorage.setItem('kediaVer', n); } catch (e) {}
     (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (x) { return caches.delete(x); })); }) : Promise.resolve())
