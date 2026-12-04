@@ -1453,6 +1453,11 @@ async function viewNotes() {
 /* ---------- 4-Dec-2026 (user): HOW IT WORKS - the method notes of the Desk view live HERE, not on the client page.
    Rule: every new feature / formula gets a short entry at the TOP of HOWTO (date, title, simple English). All staff can read it. */
 const HOWTO = [
+  { d: '2026-12-04', t: 'Commodity Live is fully responsive (computer, tablet, phone)', b: `
+<ul><li><b>Big screen:</b> the page now uses the full width (no empty side gaps). At 1700 px and 2200 px wide, text, tiles and charts get a little bigger.</li>
+<li><b>Tablet (up to 1024 px):</b> cards sit 2 across, tiles are a bit smaller.</li>
+<li><b>Phone (up to 760 px):</b> one card per row, smaller padding and charts, the group / commodity / tab rows scroll sideways with a finger, wide tables scroll inside their card, 3-across tiles become 2-across.</li>
+<li>Same idea as the Technical Desk. The CSS is the block "KEDIA RESPONSIVE LAYOUT", kept LAST in the page style.</li></ul>` },
   { d: '2026-12-04', t: 'Desk view is now the main page · 3 Months Access on sign-up · Copper with LME', b: `
     <p><b>Main page:</b> the website, app and PC page open the Desk view straight away (no left menu, ticker, jump list, PDF / image / WhatsApp buttons, no "More" menu). Address #gold, #jeera … opens that commodity; #news opens its News tab; #spot = NCDEX Spot (all), with a "Back to Desk view" link. Clients: commodities outside their plan show 🔒 and a lock card; no "What is live", no desk notes, no "Not live yet" cards. Default theme light (◐ switches).</p>
     <p><b>Old model (left menu):</b> NOT on the website any more. Kept on this PC only: "D:\\Daily Reports\\Commodity Live (old).bat" → http://127.0.0.1:8898/old - same page code and the same live data, only the Desk-main switch is off.</p>
@@ -1762,7 +1767,7 @@ function setup() {
 }
 setup();
 </script>
-<script>(function () { var V = '7653409622', K = 'va';
+<script>(function () { var V = 'd194ec19a9', K = 'va';
   function check() { try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     var n = j && j[K]; if (!n || n === V) return; try { if (sessionStorage.getItem('kediaVer') === n) return; sessionStorage.setItem('kediaVer', n); } catch (e) {}
     (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (x) { return caches.delete(x); })); }) : Promise.resolve())
