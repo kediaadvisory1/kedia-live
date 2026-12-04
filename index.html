@@ -282,7 +282,7 @@ body.client #tabs a.dknew { display: none !important; }
 #deskView { --dbg: #060b16; --dpn: #0b1426; --dbd: #1b2a46; --dtx: #d9e2f2; --dmu: #8ea2c4; --dgo: #C9A24A; --dcy: #5fd0ff; --dup: #4ade80; --ddn: #ff6b6b; --dgr: #14213b; --din: #08101f;
   background: var(--dbg); color: var(--dtx); border-radius: 12px; padding: 12px 14px 16px; margin-bottom: 16px; font-variant-numeric: tabular-nums; font-size: 12.5px; }
 #deskView.lt { --dbg: #f2f4f8; --dpn: #fff; --dbd: #d7deea; --dtx: #14213d; --dmu: #5b6b8a; --dgo: #9a7418; --dcy: #0b7fb5; --dup: #15803d; --ddn: #c62828; --dgr: #e4e9f2; --din: #eef2f8; }
-#deskView .up { color: var(--dup); } #deskView .dn { color: var(--ddn); } #deskView .na, #deskView .dkm { color: var(--dmu); }
+#deskView .up { color: var(--dup); } #deskView .dn { color: var(--ddn); } #deskView .na, #deskView .dkm { color: var(--dmu); } #deskView .dkgold { color: var(--dgo); }
 .dktop { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: space-between; border-bottom: 2px solid var(--dgo); padding-bottom: 8px; }
 .dktop h2 { margin: 0; font-size: 20px; color: var(--dtx); } .dktop h2 em { font-style: normal; color: var(--dgo); }
 .dktop .st { font-size: 11px; color: var(--dmu); } .dktop .st i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--dup); margin-right: 5px; }
@@ -2667,14 +2667,15 @@ function dkLease() {
     mid: ['<b class="up">Somewhat tight</b> – lease above normal; physical demand is firm.', 'up'], ok: ['<b>Normal</b> – enough metal to borrow; price follows the usual drivers (dollar, rates, flows).', 'na'],
     neg: ['<b>Plenty of metal</b> – lease below zero; no physical shortage (futures pay more than interest).', 'dn'] }[tight];
   const k = (lab, v, sub, c2) => `<div class="dkt"><span>${lab}</span><b class="${c2 || ''}">${v}</b><em class="dkm" style="font-weight:400">${sub}</em></div>`;
-  const per = (L.last && L.last.per || []).slice().sort((a, b) => a[1] - b[1]).slice(0, 8);
+  /* 4-Dec-2026 (user): "what action one must take" on the page; HOW it is worked out moved to the back panel (How it works) */
+  const act = { hi: 'Supports the price – prefer buying on dips; avoid fresh shorts while the lease stays high. A fast fall in the lease = squeeze ending – book profit on longs.',
+    mid: 'Leans supportive – dips are likely to find buyers. Confirm with the chart and parity before acting.',
+    ok: 'No signal from the lease – trade on the chart, dollar and US rates.',
+    neg: 'No physical support – a rally needs other drivers (dollar, rates, ETF / central-bank buying). The lease alone gives no buy signal.' }[tight];
+  const wk = w && w[1] != null ? v1 - w[1] : 0, trend = wk >= 1 ? ' <b class="up">Rising fast this week</b> – tightness is building, watch for a squeeze.' : wk <= -1 ? ' <b class="dn">Falling fast this week</b> – tightness is easing.' : '';
   return `<div class="dkg3 dkpargrid">${dkC('Lease rate now', 'live · Google · ' + fmtDate(z[0]) + (z[5] ? ' · ' + z[5] + ' readings today' : ''), `<div class="dktiles" style="grid-template-columns:repeat(3,1fr)">${k('1-month lease', f2(v1), '1 week: ' + (w && w[1] != null ? f2(v1 - w[1]).replace('%', ' pts') : '—'), v1 > 0 ? 'up' : 'dn')}${k('3-month lease', f2(v3), '1 month: ' + (mo && mo[2] != null && v3 != null ? f2(v3 - mo[2]).replace('%', ' pts') : '—'), v3 > 0 ? 'up' : 'dn')}${k('SOFR (US rate)', z[4] == null ? '—' : z[4].toFixed(2) + '%', 'New York Fed')}</div>
-      <p style="margin-top:10px">${read[0]}</p><table style="margin-top:6px"><tbody><tr><td>1-year range (1-month)</td><td class="n">${f2(lo)} to ${f2(hi)}</td></tr><tr><td>1-year average</td><td class="n">${f2(avg)}</td></tr></tbody></table>`)}
-    ${dkC('Lease rate · history', 'gold line = 1 month · blue = 3 months · dashed = 0', dkSeg('lrng', [['3M', '3M'], ['6M', '6M'], ['1Y', '1Y'], ['2Y', '2Y'], ['ALL', 'All']], DK.lrng || '1Y') + '<div class="dkch" data-lease="1" style="height:240px"></div>', 'wide2')}
-    ${dkC('How it is worked out', silver ? 'spot vs COMEX' : 'COMEX curve', `<p>Lease rate = <b>SOFR − forward rate</b>. ${silver ? 'Forward rate = (COMEX futures ÷ spot − 1) × 360 ÷ days, read at 30 and 90 days from spot and the COMEX contracts at the <b>same moment</b>.' : 'Forward rate = the slope of the COMEX gold curve (log price vs days), spot left out – steadier for gold.'}
-      Google takes a reading every 5 minutes in busy New York hours (9:00–13:00) and keeps the day's middle value.</p>
-      <p class="dkm">High lease = metal is hard to borrow (tight physical market). Below 0 = plenty of metal. Our COMEX-based level reads a little above the London (Bloomberg) figure – watch the direction and spikes.</p>
-      ${per.length ? `<table><thead><tr><th>Contract</th><th class="n">Days</th><th class="n">Price</th><th class="n">Lots today</th></tr></thead><tbody>${per.map(p => `<tr><td>${esc(String(p[0]).replace('COMEX:', ''))}</td><td class="n">${p[1]}</td><td class="n">${nf(p[2], 2, 'en-US')}</td><td class="n">${nf(p[3], 0)}</td></tr>`).join('')}</tbody></table>` : ''}`)}</div>`;
+      <p style="margin-top:10px">${read[0]}</p><p style="margin-top:6px"><b class="dkgold">What to do:</b> ${act}${trend}</p><p class="dkm" style="margin-top:4px">Use with the chart – the lease rate alone is not a call.</p><table style="margin-top:6px"><tbody><tr><td>1-year range (1-month)</td><td class="n">${f2(lo)} to ${f2(hi)}</td></tr><tr><td>1-year average</td><td class="n">${f2(avg)}</td></tr></tbody></table>`)}
+    ${dkC('Lease rate · history', 'gold line = 1 month · blue = 3 months · dashed = 0', dkSeg('lrng', [['3M', '3M'], ['6M', '6M'], ['1Y', '1Y'], ['2Y', '2Y'], ['ALL', 'All']], DK.lrng || '1Y') + '<div class="dkch" data-lease="1" style="height:240px"></div>', 'wide2')}</div>`;
 }
 /* 4-Dec-2026 (user): import duty is set by an ADMIN in the back panel (Settings → Import duty) and used by everyone; default = our list */
 function dkDuty(k) {
@@ -3091,7 +3092,7 @@ function boot() {
 }
 </script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(function () {});</script>
-<script>(function () { var V = '3bc512552b', K = 'v';
+<script>(function () { var V = '050713343e', K = 'v';
   function check() { try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     var n = j && j[K]; if (!n || n === V) return; try { if (sessionStorage.getItem('kediaVer') === n) return; sessionStorage.setItem('kediaVer', n); } catch (e) {}
     (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (x) { return caches.delete(x); })); }) : Promise.resolve())
