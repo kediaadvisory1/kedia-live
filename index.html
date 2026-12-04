@@ -2409,9 +2409,11 @@ async function dkLoad(k) {
   dkRender();
   const j = async p => { try { return await api(p); } catch (e) { return null; } };
   const ser = async src => { const r = await j(`/api/series?c=${k}&src=${src}&tf=D&n=5000`); return r && r.bars ? normDaily(toBars(r.bars)) : []; };
+  const early = [j(`/api/news?c=${k}`), j(`/api/calls?c=${k}`)];        /* 4-Dec-2026: start news + calls at once (News tab shows quicker) */
   DK.L = await j(`/api/live?c=${k}`); DK.at = Date.now(); if (my !== DK.seq) return; dkRender();
   DK.fut = await ser('fut'); if (s.intl && !s.spotOnly) DK.intl = await ser('intl'); if (my !== DK.seq) return; dkRender();
-  const side = [j(`/api/news?c=${k}`).then(r => DK.news = r), j(`/api/calls?c=${k}`).then(r => DK.calls = r)];
+  early.forEach((p, i) => p.then(r => { if (my !== DK.seq) return; if (i) DK.calls = r; else DK.news = r; dkPart(my); }));
+  const side = early.slice();
   if (s.eco) side.push(j(`/api/eco?c=${k}&all=1`).then(r => DK.eco = r));
   if (s.agmark) side.push(j(`/api/arrivals?c=${k}`).then(r => DK.arr = r));
   if (s.weather) side.push(j(`/api/weather?c=${k}`).then(r => DK.w = r));
@@ -3601,7 +3603,7 @@ function boot() {
 }
 </script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(function () {});</script>
-<script>(function () { var V = '6ee8e1c95c', K = 'v';
+<script>(function () { var V = '715a9b6ece', K = 'v';
   function check() { try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     var n = j && j[K]; if (!n || n === V) return; try { if (sessionStorage.getItem('kediaVer') === n) return; sessionStorage.setItem('kediaVer', n); } catch (e) {}
     (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (x) { return caches.delete(x); })); }) : Promise.resolve())
