@@ -337,7 +337,9 @@ const GROUPS = [['Bullion', ['GOLD', 'SILVER']], ['Energy', ['CRUDEOIL', 'NATURA
   ['Oilseeds & Oils', ['SOYABEAN', 'MUSTARD', 'GROUNDNUT', 'SESAME', 'CASTOR', 'CASTOROIL', 'CPO', 'SOYOIL', 'SUNOIL', 'SOYMEAL']],
   ['Cereals & Sugar', ['WHEAT', 'PADDY', 'MAIZE', 'BAJRA', 'BARLEY', 'SUGAR']], ['Cotton', ['KAPAS', 'COTTON', 'COCUD', 'COTWASOIL']],
   ['Guar', ['GUARSEED', 'GUARGUM', 'GUARKORMA']]];
-const FREE_PLAN = '7 Days Access';                 /* given automatically on sign-up (never call it "trial") */
+const FREE_PLAN = '3 Months Access';               /* given automatically on sign-up (never call it "trial"); 4-Dec-2026 (user): 3 months for now */
+const FREE_OLD = '7 Days Access';                  /* the sign-up plan before 4-Dec-2026 - counts the same */
+const isFree = p => p === FREE_PLAN || p === FREE_OLD;
 const PLANS = [FREE_PLAN, 'Basic', 'Advance', 'Custom'];
 const MODES = ['UPI', 'Bank transfer', 'Cash', 'Cheque', 'Card', 'Free', 'Other'];
 const P_COLS = ['Time', 'Email', 'Name', 'Plan', 'Period', 'Start', 'End', 'Amount', 'Mode', 'Note', 'By'];
@@ -417,7 +419,7 @@ const soon = u => u.eff === 'Active' && left(u) != null && left(u) >= 0 && left(
 const ini = s => (String(s || '?').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2) || '?').toUpperCase();
 const name = k => String((COMM[k] && (COMM[k].name || COMM[k].tab)) || k).replace(/&amp;/g, '&');
 const isAdmin = () => ME && ME.role === 'admin';
-const rmHasPlan = u => !!(u.Plan && u.Plan !== 'Main admin' && u.Plan !== FREE_PLAN) || PLANROWS.some(p => p.Plan !== FREE_PLAN && String(p.Email).toLowerCase() === String(u.Email).toLowerCase());   /* the automatic sign-up 7 Days Access does not count */
+const rmHasPlan = u => !!(u.Plan && u.Plan !== 'Main admin' && !isFree(u.Plan)) || PLANROWS.some(p => !isFree(p.Plan) && String(p.Email).toLowerCase() === String(u.Email).toLowerCase());   /* the automatic sign-up 7 Days Access does not count */
 const meMain = () => !!(ME && USERS.some(u => u.main && u.Email.toLowerCase() === String(ME.email).toLowerCase()));
 function groups() {
   const keys = Object.keys(COMM); const listed = new Set(GROUPS.flatMap(g => g[1]));
@@ -495,7 +497,7 @@ async function enter() {
   route();
 }
 function navHtml() {
-  const cl = USERS.filter(u => (u.Role || 'user') === 'user'), free = cl.filter(u => u.eff === 'Active' && u.Plan === FREE_PLAN).length, sn = USERS.filter(soon).length,
+  const cl = USERS.filter(u => (u.Role || 'user') === 'user'), free = cl.filter(u => u.eff === 'Active' && isFree(u.Plan)).length, sn = USERS.filter(soon).length,
     ex = cl.filter(u => stWord(u) === 'Inactive').length, pend = USERS.filter(u => u.eff === 'Pending').length;
   const a = (v, i, t, b, r) => `<a href="#${v}" class="${VIEW === v ? 'on' : ''}">${ic(i)}<span>${t}</span>${b ? `<span class="bdg${r ? ' red' : ''}">${b}</span>` : ''}</a>`;
   const qOpenN = (QS || []).filter(q => (q.Status === 'Open' || q.Status === 'In progress') && q.canAct).length;
@@ -503,7 +505,7 @@ function navHtml() {
   const up = '<div class="grp">Website data</div>' + a('upload', 'plus', 'Upload website data') + a('notes', 'edit', 'Desk notes') + a('howto', 'search', 'How it works');      /* 4-Dec-2026: admin + analyst (+ RM can view); How it works = all staff */
   if (ME && ME.role === 'analyst') { $('nav').innerHTML = '<div class="grp">Research desk</div>' + a('queries', 'wait', 'Client queries', qOpenN, 1) + up; return; }
   $('nav').innerHTML = '<div class="grp">Overview</div>' + a('dash', 'dash', 'Dashboard') + a('queries', 'wait', 'Client queries', qOpenN, 1) +
-    '<div class="grp">Clients</div>' + a('subs', 'users', 'Subscribers List', cl.length) + a('free', 'wait', FREE_PLAN, free) + a('expiring', 'soon', 'Expiring in 7 days', sn, 1) +
+    '<div class="grp">Clients</div>' + a('subs', 'users', 'Subscribers List', cl.length) + a('free', 'wait', 'Free sign-ups', free) + a('expiring', 'soon', 'Expiring in 7 days', sn, 1) +
     a('expired', 'ban', 'Inactive', ex, 1) +                          /* 23-Nov-2026 (user): no 'Waiting for approval' - old Pending records show under Inactive */
     (isAdmin() ? a('team', 'team', 'Team (Admin / RM)') + a('deleted', 'trash', 'Deleted') : '') +
     '<div class="grp">Reports</div>' + a('sales', 'dash', 'Sales & RM performance') + a('plans', 'rupee', 'Plan history & amount') + a('history', 'hist', 'Login history') + up +
@@ -544,13 +546,13 @@ function viewDash() {
   const bars = (o, fmt) => { const e = Object.entries(o).sort((a, b) => b[1] - a[1]), mx = Math.max(1, ...e.map(x => x[1]));
     return e.length ? '<div class="bars">' + e.map(([n, v]) => `<div class="bar"><span>${esc(n)}</span><div class="tr"><b style="width:${Math.max(4, v / mx * 100)}%"></b></div><span class="n">${fmt ? fmt(v) : v}</span></div>`).join('') + '</div>' : '<div class="empty">Nothing yet</div>'; };
   const byMode = {}; monRows.forEach(p => { if (Number(p.Amount) > 0) byMode[p.Mode || 'Other'] = (byMode[p.Mode || 'Other'] || 0) + Number(p.Amount); });
-  const fresh = cl.filter(u => u.Plan === FREE_PLAN && u.eff === 'Active').sort((a, b) => String(b.Created).localeCompare(String(a.Created))).slice(0, 8);
+  const fresh = cl.filter(u => isFree(u.Plan) && u.eff === 'Active').sort((a, b) => String(b.Created).localeCompare(String(a.Created))).slice(0, 8);
   const sn = USERS.filter(soon).sort((a, b) => left(a) - left(b)).slice(0, 8);
   const mini = (list, extra) => list.length ? `<div class="tw"><table class="t"><tbody>${list.map(u => `<tr><td>${who(u)}</td><td>${extra(u)}</td><td style="text-align:right">${rowBtns(u, true)}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">Nothing here 👍</div>';
   $('content').innerHTML = `<div class="kpis">
       ${k('Total clients', '#1E2761', cl.length, new7 + ' new in last 7 days', 'subs')}
-      ${k('Active (paid plans)', '#157F3B', act.filter(u => u.Plan !== FREE_PLAN).length, 'Basic / Advance / Custom', 'subs:Active')}
-      ${k(FREE_PLAN, '#E8A317', act.filter(u => u.Plan === FREE_PLAN).length, 'new sign-ups, all commodities', 'free')}
+      ${k('Active (paid plans)', '#157F3B', act.filter(u => !isFree(u.Plan)).length, 'Basic / Advance / Custom', 'subs:Active')}
+      ${k(FREE_PLAN, '#E8A317', act.filter(u => isFree(u.Plan)).length, 'new sign-ups, all commodities', 'free')}
       ${k('Expiring in 7 days', '#B54708', cl.filter(soon).length, 'call them to renew', 'expiring')}
       ${k('Inactive', '#B42318', cl.filter(u => stWord(u) === 'Inactive').length, 'access ended – give a new plan', 'expired')}
       ${k('Amount this month', '#1E2761', inr(monAmt), monRows.filter(p => Number(p.Amount) > 0).length + ' paid plan(s)', 'plans')}
@@ -623,7 +625,7 @@ function filtered(ignoreTab) {
     if (u.main && F.role !== 'staff') return false;                     /* main admin: only in Team (Admin / RM) */
     if (staff && F.role !== 'staff' && F.role !== u.Role && !((u.Role === 'rm' || u.Role === 'analyst') && rmHasPlan(u))) return false;   /* staff without a plan: Team only */
     if (F.role === 'staff' ? !staff : (F.role ? (u.Role || 'user') !== F.role : false)) return false;
-    if (!ignoreTab) { if (F.tab === 'Soon' ? !soon(u) : F.tab === 'Free' ? !(u.eff === 'Active' && u.Plan === FREE_PLAN) : F.tab === 'Inactive' ? stWord(u) !== 'Inactive' : (F.tab !== 'All' && u.eff !== F.tab)) return false; }
+    if (!ignoreTab) { if (F.tab === 'Soon' ? !soon(u) : F.tab === 'Free' ? !(u.eff === 'Active' && isFree(u.Plan)) : F.tab === 'Inactive' ? stWord(u) !== 'Inactive' : (F.tab !== 'All' && u.eff !== F.tab)) return false; }
     if (F.plan && (u.Plan || '') !== F.plan) return false;
     if (F.src && srcKind(u) !== F.src) return false;
     if (F.srm && (u['Sales RM'] || '') !== F.srm) return false;
@@ -633,7 +635,7 @@ function filtered(ignoreTab) {
   });
 }
 function viewSubs() {
-  const T = { subs: ['Subscribers List', 'Every Commodity Live client'], free: [FREE_PLAN, 'New sign-ups: all commodities for 7 days – give them a plan before it ends'],
+  const T = { subs: ['Subscribers List', 'Every Commodity Live client'], free: [FREE_PLAN, 'New sign-ups: all commodities for 3 months (older ones: 7 Days Access) – give them a plan before it ends'],
     expired: ['Inactive', 'Clients whose access has ended (or never started) – give a new plan'], pending: ['Waiting for approval', 'People who signed up in the app – approve and choose their access'],
     expiring: ['Expiring in 7 days', 'Active clients whose end date comes in the next 7 days'], team: ['Team (Admin / RM)', 'Who can open this back panel'] }[VIEW];
   title(T[0], T[1]);
@@ -654,7 +656,7 @@ function viewSubs() {
   drawTable();
 }
 function drawTable() {
-  const base = filtered(true), cnt = t => t === 'All' ? base.length : t === 'Soon' ? base.filter(soon).length : t === 'Free' ? base.filter(u => u.eff === 'Active' && u.Plan === FREE_PLAN).length : t === 'Inactive' ? base.filter(u => stWord(u) === 'Inactive').length : base.filter(u => u.eff === t).length;
+  const base = filtered(true), cnt = t => t === 'All' ? base.length : t === 'Soon' ? base.filter(soon).length : t === 'Free' ? base.filter(u => u.eff === 'Active' && isFree(u.Plan)).length : t === 'Inactive' ? base.filter(u => stWord(u) === 'Inactive').length : base.filter(u => u.eff === t).length;
   $('tabsF').innerHTML = [['All', 'All'], ['Active', 'Active'], ['Inactive', 'Inactive'], ['Blocked', 'Blocked'], ['Soon', 'Expiring ≤ 7 days'], ['Free', FREE_PLAN]]
     .map(([t, l]) => `<button data-t="${t}" class="${F.tab === t ? 'on' : ''}">${l}<span>${cnt(t)}</span></button>`).join('');
   $('tabsF').querySelectorAll('button').forEach(b => b.onclick = () => { F.tab = b.dataset.t; F.page = 0; drawTable(); });
@@ -694,9 +696,9 @@ function openDrawer(u, mode) {
   D = { isNew, mode: mode || '', orig: u, x: Object.assign({ Email: '', Name: '', Mobile: '', City: '', State: '', Role: mode === 'staff' ? 'rm' : 'user', Status: 'Active', Plan: mode === 'staff' ? '' : FREE_PLAN, Start: '', End: '', Access: 'ALL', 'Sales RM': '', 'Service RM': '', Remarks: '' }, u || {}) };
   const x = D.x;
   if (mode === 'approve') { x.Status = 'Active'; if (!x.Start || x.eff !== 'Active') x.Start = TODAY; if (!x.Plan) x.Plan = 'Basic'; }
-  if (mode === 'plan') { x.Status = 'Active'; x.Start = TODAY; x.End = ''; if (!x.Plan || x.Plan === FREE_PLAN) { x.Plan = 'Basic'; x.Access = ''; } }
+  if (mode === 'plan') { x.Status = 'Active'; x.Start = TODAY; x.End = ''; if (!x.Plan || isFree(x.Plan)) { x.Plan = 'Basic'; x.Access = ''; } }
   if (isNew && !x.Start) x.Start = TODAY;
-  if (isNew && mode !== 'staff' && !x.End) x.End = addD(TODAY, 6);       /* 7 Days Access by default, like a sign-up */
+  if (isNew && mode !== 'staff' && !x.End) x.End = period(TODAY, '3m', true);   /* 4-Dec-2026: 3 Months Access by default, like a sign-up */
   if (x.Status !== 'Active' && x.Status !== 'Blocked') x.Status = x.Status || 'Pending';
   const sel = (id, vals, cur, blank) => `<select id="${id}">${blank ? `<option value="">${blank}</option>` : ''}${[...new Set(vals.concat(cur ? [cur] : []))].map(v => `<option${v === cur ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select>`;
   $('layer').innerHTML = `<div class="shade" id="shade"></div><div class="drawer" role="dialog">
@@ -753,7 +755,7 @@ function openDrawer(u, mode) {
           ${isAdmin() && ['user', 'rm', 'analyst'].includes(x.Role || 'user') ? `<button type="button" class="btn line sm" id="phAdd" style="margin-left:8px">${ic('plus')} Add past entry</button>` : ''}</div>
         ${(() => { const p = plansOf(x.Email), ad = isAdmin(); return p.length ? `<div class="tw"><table class="t"><thead><tr><th class="ns">Given on</th><th class="ns">Plan</th><th class="ns">Period</th><th class="ns">From – to</th><th class="ns">Amount</th><th class="ns">Mode</th><th class="ns">By</th>${ad ? '<th class="ns"></th>' : ''}</tr></thead><tbody>` +
           p.map(r => `<tr><td class="left">${fmtT(r.Time)}</td><td><span class="tag g">${esc(r.Plan)}</span></td><td>${esc(r.Period)}</td><td class="left">${fmtD(r.Start)} – ${fmtD(r.End)}</td><td><b>${Number(r.Amount) ? inr(r.Amount) : '—'}</b></td><td>${esc(r.Mode || '—')}${r.Note ? '<br><span class="left">' + esc(r.Note) + '</span>' : ''}</td><td class="left">${esc(r.By)}</td>` +
-            (ad ? `<td><div class="acts"><button type="button" class="ib" title="Edit this line" data-pe="${r.row}">${ic('edit')}</button>${r.Plan === FREE_PLAN && r.By === 'Sign-up' ? `<span class="ib" title="The sign-up ${FREE_PLAN} line always stays" style="opacity:.45;cursor:default">${ic('lock')}</span>` : `<button type="button" class="ib r" title="Delete this line" data-pd="${r.row}">${ic('trash')}</button>`}</div></td>` : '') + '</tr>').join('') +
+            (ad ? `<td><div class="acts"><button type="button" class="ib" title="Edit this line" data-pe="${r.row}">${ic('edit')}</button>${isFree(r.Plan) && r.By === 'Sign-up' ? `<span class="ib" title="The sign-up ${FREE_PLAN} line always stays" style="opacity:.45;cursor:default">${ic('lock')}</span>` : `<button type="button" class="ib r" title="Delete this line" data-pd="${r.row}">${ic('trash')}</button>`}</div></td>` : '') + '</tr>').join('') +
           '</tbody></table></div>' : '<div class="left">No plan history yet.</div>'; })()}
         ${(() => { /* 22-Nov-2026 (user): the current plan must be visible in the history - warn when its line is missing */
           const cur = curPlanLine(x); if (!cur || plansOf(x.Email).some(p => sameLine(p, cur))) return '';
@@ -1043,8 +1045,8 @@ function planLineDelete(u, p) {
 /* ---------- + Add plan (one small box: plan, start, period, amount, segments) ---------- */
 function openAddPlan(u) {
   closeLayer();
-  const curEnd = /^\d{4}-\d\d-\d\d$/.test(u.End) ? u.End : '', canCont = u.eff === 'Active' && !!curEnd && curEnd >= TODAY && u.Plan !== FREE_PLAN;
-  D = { isNew: false, mode: 'addplan', orig: u, x: Object.assign({}, u, { Plan: PLANS.includes(u.Plan) && u.Plan !== FREE_PLAN ? u.Plan : 'Basic', Access: u.Plan === FREE_PLAN ? '' : (u.Access || '') }),
+  const curEnd = /^\d{4}-\d\d-\d\d$/.test(u.End) ? u.End : '', canCont = u.eff === 'Active' && !!curEnd && curEnd >= TODAY && !isFree(u.Plan);
+  D = { isNew: false, mode: 'addplan', orig: u, x: Object.assign({}, u, { Plan: PLANS.includes(u.Plan) && !isFree(u.Plan) ? u.Plan : 'Basic', Access: isFree(u.Plan) ? '' : (u.Access || '') }),
     from: 'today', per: '1m', perLabel: '1 month', end: '' };                 /* user: start = today by default (editable) */
   const pers = [['7d', '7 days'], ['1m', '1 month'], ['2m', '2 months'], ['3m', '3 months'], ['6m', '6 months'], ['12m', '1 year']];
   modal(`<h3>+ Add plan · ${esc(u.Name || u.Email)}</h3>
@@ -1069,7 +1071,7 @@ function openAddPlan(u) {
   const calc = () => { const start = startOf(), end = D.end || period(start, D.per, true), days = dnum(end) - dnum(start) + 1;
     D.start = start; D.endCalc = end;
     $('apSum').innerHTML = end < start ? '⚠️ End date is before the start date.' : `✅ <b>${esc(D.x.Plan)}</b> from <b>${fmtD(start)}</b> to <b>${fmtD(end)}</b> · ${days} day${days === 1 ? '' : 's'}` + (D.from === 'cont' ? ' · no days lost' : ''); };
-  segBind('apPlan', v => { D.x.Plan = v; if (v === 'Advance' && !String(D.x.Access).trim()) { D.x.Access = 'ALL'; drawAcc(); } if (v === FREE_PLAN) { D.per = '7d'; D.perLabel = '7 days'; D.end = ''; $('apEnd').value = ''; $('apPer').querySelectorAll('button').forEach(o => o.classList.toggle('on', o.dataset.p === '7d')); } calc(); });
+  segBind('apPlan', v => { D.x.Plan = v; if (v === 'Advance' && !String(D.x.Access).trim()) { D.x.Access = 'ALL'; drawAcc(); } if (v === FREE_PLAN) { D.per = '3m'; D.perLabel = '3 months'; D.end = ''; $('apEnd').value = ''; $('apPer').querySelectorAll('button').forEach(o => o.classList.toggle('on', o.dataset.p === '7d')); } calc(); });
   $('apFrom').querySelectorAll('button').forEach(b => b.onclick = () => { if (b.disabled) return; D.from = b.dataset.v; segSet('apFrom', D.from); $('apStart').value = startOf(); calc(); });
   $('apPer').querySelectorAll('button').forEach(b => b.onclick = () => { D.per = b.dataset.p; D.perLabel = b.textContent; D.end = ''; $('apEnd').value = ''; $('apPer').querySelectorAll('button').forEach(o => o.classList.toggle('on', o === b)); calc(); });
   $('apEnd').onchange = e => { D.end = e.target.value; if (D.end) { D.perLabel = ''; $('apPer').querySelectorAll('button').forEach(o => o.classList.remove('on')); } calc(); };
@@ -1160,7 +1162,7 @@ function viewPlans() {
   const draw = () => { const L = list(), paid = L.filter(p => Number(p.Amount) > 0), tot = paid.reduce((s, p) => s + Number(p.Amount), 0);
     const k = (l, v, s) => `<div class="kpi" style="cursor:default"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
     $('pk').innerHTML = k('Amount', inr(tot), $('pm').value ? mName($('pm').value) : 'all months') + k('Paid plans', paid.length, 'with an amount') + k('Plans given', L.length, 'incl. ' + FREE_PLAN) +
-      k('Average', paid.length ? inr(tot / paid.length) : '—', 'per paid plan') + k(FREE_PLAN, L.filter(p => p.Plan === FREE_PLAN).length, 'sign-ups') + k('Clients', new Set(L.map(p => p.Email)).size, 'in this list');
+      k('Average', paid.length ? inr(tot / paid.length) : '—', 'per paid plan') + k(FREE_PLAN, L.filter(p => isFree(p.Plan)).length, 'sign-ups') + k('Clients', new Set(L.map(p => p.Email)).size, 'in this list');
     $('pb').innerHTML = L.length ? L.map(p => `<tr><td class="left">${fmtT(p.Time)}</td><td><b style="color:var(--navy)">${esc(p.Name)}</b><br><span class="left">${esc(p.Email)}</span></td><td><span class="tag g">${esc(p.Plan)}</span></td>
       <td>${esc(p.Period)}</td><td class="left">${fmtD(p.Start)} – ${fmtD(p.End)}</td><td><b>${Number(p.Amount) ? inr(p.Amount) : '—'}</b></td><td>${esc(p.Mode || '—')}</td><td class="wrap left">${esc(p.Note)}</td><td class="left">${esc(p.By)}</td></tr>`).join('')
       : '<tr><td colspan="9"><div class="empty">No plans in this view.</div></td></tr>'; };
@@ -1215,13 +1217,13 @@ function viewSales() {
   drawSales();
 }
 const inP = d => { d = String(d || '').slice(0, 10); return d >= SP.from && d <= SP.to; };
-const isPaid = p => p.Plan !== FREE_PLAN && Number(p.Amount) > 0;
+const isPaid = p => !isFree(p.Plan) && Number(p.Amount) > 0;
 function salesRows() {
   const cl = USERS.filter(u => (u.Role || 'user') === 'user' || ((u.Role === 'rm' || u.Role === 'analyst') && rmHasPlan(u))), byEmail = {};
   cl.forEach(u => byEmail[u.Email.toLowerCase()] = u);
   const rmOf = u => (u && u[SP.by]) || 'No RM', rows = {};
   const row = n => rows[n] = rows[n] || { rm: n, clients: 0, active: 0, free: 0, expired: 0, soon: 0, newC: 0, paid: 0, newPaid: 0, renew: 0, amt: 0, amtAll: 0, lines: [] };
-  cl.forEach(u => { const r = row(rmOf(u)); r.clients++; if (u.eff === 'Active') r.active++; if (u.eff === 'Active' && u.Plan === FREE_PLAN) r.free++; if (stWord(u) === 'Inactive') r.expired++;
+  cl.forEach(u => { const r = row(rmOf(u)); r.clients++; if (u.eff === 'Active') r.active++; if (u.eff === 'Active' && isFree(u.Plan)) r.free++; if (stWord(u) === 'Inactive') r.expired++;
     if (soon(u)) r.soon++; if (inP(String(u.Created).slice(0, 10))) r.newC++; });
   const firstPaid = {};
   PLANROWS.slice().sort((a, b) => String(a.Time).localeCompare(String(b.Time))).forEach(p => { const e = String(p.Email).toLowerCase(); if (isPaid(p) && !firstPaid[e]) firstPaid[e] = p; });
@@ -1233,7 +1235,7 @@ function salesRows() {
   return Object.values(rows).sort((a, b) => b.amt - a.amt || b.clients - a.clients);
 }
 function drawSales() {
-  const R = salesRows(), tot = k => R.reduce((s, r) => s + r[k], 0), freeSign = PLANROWS.filter(p => p.Plan === FREE_PLAN && inP(p.Time)).length;
+  const R = salesRows(), tot = k => R.reduce((s, r) => s + r[k], 0), freeSign = PLANROWS.filter(p => isFree(p.Plan) && inP(p.Time)).length;
   const k = (l, v, s) => `<div class="kpi" style="cursor:default"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
   const days = dnum(SP.to) - dnum(SP.from) + 1;
   $('spK').innerHTML = k('Amount', inr(tot('amt')), fmtD(SP.from).replace(/<[^>]+>/g, '') + ' – ' + fmtD(SP.to).replace(/<[^>]+>/g, '') + ' · ' + days + ' days') + k('Paid plans', tot('paid'), 'with an amount') +
@@ -1451,11 +1453,16 @@ async function viewNotes() {
 /* ---------- 4-Dec-2026 (user): HOW IT WORKS - the method notes of the Desk view live HERE, not on the client page.
    Rule: every new feature / formula gets a short entry at the TOP of HOWTO (date, title, simple English). All staff can read it. */
 const HOWTO = [
+  { d: '2026-12-04', t: 'Desk view is now the main page · 3 Months Access on sign-up · Copper with LME', b: `
+    <p><b>Main page:</b> the website, app and PC page open the Desk view straight away (no left menu, ticker, jump list, PDF / image / WhatsApp buttons, no "More" menu). Address #gold, #jeera … opens that commodity; #news opens its News tab; #spot = NCDEX Spot (all), with a "Back to Desk view" link. Clients: commodities outside their plan show 🔒 and a lock card; no "What is live", no desk notes, no "Not live yet" cards. Default theme light (◐ switches).</p>
+    <p><b>Old model (left menu):</b> NOT on the website any more. Kept on this PC only: "D:\\Daily Reports\\Commodity Live (old).bat" → http://127.0.0.1:8898/old - same page code and the same live data, only the Desk-main switch is off.</p>
+    <p><b>Sign-up:</b> new sign-ups get "3 Months Access" to all commodities (e.g. 4-Dec → 3-Mar), for now. Old "7 Days Access" lines still count as the free sign-up plan everywhere (lists, counts, calls rule).</p>
+    <p><b>Copper:</b> COMEX kept; LME copper (LME-linked) added first in the market snapshot and in "moves with", plus the other LME metals, like the other base metals. Rates &amp; parity already had MCX vs LME and MCX vs COMEX.</p>` },
   { d: '2026-12-04', t: 'Agri Desk view – Crop & market brief, full arrivals / trade, NCDEX demat stock, full weather', b: `
     <p><b>Where:</b> every Agri commodity in Desk view. Overview → "Crop &amp; market brief"; tab "Arrivals, trade &amp; stock"; tab "Weather". Staff only. All on Google, no PC needed (demat stock comes from the PC Demat Stock job copy, as before).</p>
     <p><b>Crop &amp; market brief:</b> one card each for weather (7-day impact, 15 / 30 days, crop stage), mandi arrivals (read, 7 days vs last year and 5-year normal, modal price), exports / imports (trade read), NCDEX warehouse stock (1 week / 1 month change, stock ÷ OI) and season (average % move of this month, % of years up). Top line: each part is counted supportive (+1), pressure (−1) or neutral; more supportive than pressure = "leans supportive", the reverse = "leans bearish", else mixed.</p>
     <p><b>Mandi arrivals (Agmarknet):</b> same maths as the old page: 7 / 30-day totals vs the period before, last year and the 5-year average of the same dates; modal price = arrival-weighted; weekly table; states (30 days); daily chart with the 7-day average modal price. Newly linked 4-Dec: Bajra, Isabgol, Cotton (cotton arrivals), Guar Gum and Guar Korma (guar seed arrivals), Castor Oil (castor seed), Cotton Wash Oil (cotton seed), Soy Oil and Soymeal (soyabean), Sunflower Oil (sunflower seed), Yellow Peas (dry peas). CPO has none (imported).</p>
-    <p><b>Exports / imports (TradeStat copy):</b> read = last 3 months vs last year: exports +15% or more = +1, −15% or less = −1; imports the other way. Score 2+ bullish, 1 mildly bullish, −1 mildly bearish, −2 bearish. Opens on the bigger flow (12-month value); Exports / Imports switch. Yellow Peas added (HS 07131010). Not yet: Groundnut, Sesame, Isabgol, Bajra, Cotton Wash Oil, Guar Korma (need a one-time TradeStat download on the PC).</p>
+    <p><b>Exports / imports (TradeStat copy):</b> read = last 3 months vs last year: exports +15% or more = +1, −15% or less = −1; imports the other way. Score 2+ bullish, 1 mildly bullish, −1 mildly bearish, −2 bearish. Opens on the bigger flow (12-month value); Exports / Imports switch. Yellow Peas added (HS 07131010). Added 4-Dec: Groundnut (HS 1202), Sesame (120740), Isabgol (seed 12119013 + husk 12119032), Bajra (10082120 + 10082920, old 10082021 + 10082029), Cotton Wash Oil = cottonseed oil (151221 + 151229), Guar Korma = guar meal (11061010). History downloaded once by TradeStat\add_trade_codes.py (only the new codes, added to the newest Google copy); after that the TradeStat Google auto update adds each new month. Commodity Live copies the TradeStat data once a day after 9 AM, and at once for a newly linked commodity.</p>
     <p><b>NCDEX demat stock:</b> NCCL daily stock position (free + pledged + in process) and fresh booking (WSR), from the KEDIA Demat Stock Google copy; Google reads it every hour and keeps 3 years. Read: 1-month change −10% or more = "falling, supportive"; +10% or more = "building, pressure". Stock ÷ NCDEX open interest (both tonnes): 100%+ = deliveries can press longs near expiry; 30% or less = squeeze risk for shorts. For Castor, Dhaniya, Cottonseed Cake, Guar Gum, Guar Seed, Jeera, Kapas, Turmeric, Pepper, Guar Korma.</p>
     <p><b>Weather:</b> every district with its production weight, crop stage, rain vs normal (mm), low / high temperature and the impact with reasons, for 7 / 15 / 30 days (days 1–16 Open-Meteo, 17–30 ECMWF outlook). "Rain in the crop areas vs normal" = weighted rain ÷ weighted normal − 1, shown only when the normal is 5 mm or more. Added 4-Dec: Soy Oil and Soymeal (soybean areas), Sunflower Oil (sunflower areas). CPO and Yellow Peas: no Indian crop weather (imported).</p>
     <p><b>New arrivals links (4-Dec):</b> Soy Oil / Soymeal (soybean), Guar Gum / Guar Korma (guar seed), Bajra, Castor Oil (castor seed), Sunflower Oil (sunflower), Cotton Wash Oil (cotton seed), Cotton, Isabgol, Yellow Peas (peas dry). The PC had no history for Bajra, Isabgol, Yellow Peas and Sunflower, so Google fills it by itself: sheet "arrbf", 400 days back, newest first, a small part every 4 minutes inside the daily run. Until then the tab says "arrivals history is being filled by Google".</p>` },
@@ -1755,7 +1762,7 @@ function setup() {
 }
 setup();
 </script>
-<script>(function () { var V = '32d68d92c9', K = 'va';
+<script>(function () { var V = '7653409622', K = 'va';
   function check() { try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     var n = j && j[K]; if (!n || n === V) return; try { if (sessionStorage.getItem('kediaVer') === n) return; sessionStorage.setItem('kediaVer', n); } catch (e) {}
     (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (x) { return caches.delete(x); })); }) : Promise.resolve())
