@@ -1431,7 +1431,7 @@ async function viewNotes() {
   const today = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10), nm = k => k === 'ALL' ? 'All commodities' : ((j.comm.find(c => c[0] === k) || [k, k])[1]);
   const draw = () => {
     $('content').innerHTML = (canEdit ? `<div class="card"><div class="hd"><h2>Add a point</h2></div><div class="bd left"><div class="nrf" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end">
-        <label>Type<select id="dnType"><option value="">Desk note (Decision board)</option><option value="ALERT:BREAKING">Breaking news (Overview Alerts, with time)</option><option value="ALERT:ECO">Economic data alert (Overview Alerts)</option><option value="ALERT:TECH">Technical alert (Overview Alerts)</option><option value="IBJA">IBJA spot rate (Opportunities: cash vs futures)</option></select></label>
+        <label>Type<select id="dnType"><option value="">Desk note (Decision board)</option><option value="ALERT:BREAKING">Breaking news (Overview Alerts, with time)</option><option value="ALERT:ECO">Economic data alert (Overview Alerts)</option><option value="ALERT:TECH">Technical alert (Overview Alerts)</option></select></label>
         <label>Commodity<select id="dnCk"><option value="ALL">All commodities</option>${j.comm.map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join('')}</select></label>
         <label>Heading (optional)<input id="dnHead" maxlength="60" placeholder="PBoC buying (Oct)"></label>
         <label>Big figure (optional)<input id="dnVal" maxlength="40" placeholder="+25.8 t"></label>
@@ -1462,8 +1462,7 @@ const HOWTO = [
 <li><b>Technical extremes</b> (worked out on the page from daily bars): RSI 14 daily or weekly ≥ 70 / ≤ 30; high or low within 0.5% of the 52-week high / low; a day move ≥ 2.2 × the average of the last 14 days (and ≥ 1%); close outside the 20-day Bollinger band (2 standard deviations).</li>
 <li><b>Ratios:</b> Gold / silver and Gold / crude (barrels per ounce) from spot daily closes: now, 1 week ago, 1-year high, low and average, and the place in the range.</li>
 <li><b>Opportunities</b> (was Rates &amp; parity). Order: lease rate, parity desk, opportunities, rates.
-<br>1 Cash vs futures: spot = the latest Desk note with Type "IBJA spot rate" (gold 999 ₹/10 g, moved to 995 × 0.995 ÷ 0.999; silver 999 ₹/kg). With no IBJA note the page uses world spot × USDINR + import duty. % a year = (future ÷ spot − 1) × 365 ÷ days to expiry, compared with the India rate.
-<br>IBJA asks commercial users to take its rates through its paid official API, so the page does NOT read the IBJA website; the team types the rate.
+<br>1 Cash vs futures: spot = world spot × USDINR + import duty (landed spot). % a year = (future ÷ spot − 1) × 365 ÷ days to expiry, compared with the India rate. IBJA rates are not used.
 <br>2 Calendar yield: buy the near month, sell a later month; % a year = (later ÷ near − 1) × 365 ÷ days between expiries; per lot = spread × lot size.
 <br>3 Big vs mini: each small contract converted by weight to the big unit (Guinea ÷ 8 × 10, Petal × 10). It is compared with the big price moved to its own expiry with the big contract's carry. A signal needs a gap ≥ 0.35% and trades today.
 <br>4 Gold / silver ratio trade: ≥ 80% of the 1-year range = buy silver / sell gold; ≤ 20% = the reverse (equal rupee value).</li>
@@ -1792,7 +1791,7 @@ function setup() {
 }
 setup();
 </script>
-<script>(function () { var V = '0f0771251e', K = 'va';
+<script>(function () { var V = 'e52ae95c6d', K = 'va';
   function check() { try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     var n = j && j[K]; if (!n || n === V) return; try { if (sessionStorage.getItem('kediaVer') === n) return; sessionStorage.setItem('kediaVer', n); } catch (e) {}
     (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (x) { return caches.delete(x); })); }) : Promise.resolve())
