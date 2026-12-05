@@ -1456,6 +1456,11 @@ async function viewNotes() {
 /* ---------- 4-Dec-2026 (user): HOW IT WORKS - the method notes of the Desk view live HERE, not on the client page.
    Rule: every new feature / formula gets a short entry at the TOP of HOWTO (date, title, simple English). All staff can read it. */
 const HOWTO = [
+  { d: '2026-12-05', t: 'Faster loading · last day bar · picture of every box', b: `
+<ul><li><b>Faster loading:</b> a commodity page now asks Google 3 times (price + charts, news, the rest) instead of about 15 times at once. Google runs only about 30 requests together, so the old way made some charts wait 2 minutes and fail.</li>
+<li><b>Retry:</b> a request with no answer in 30 seconds is tried once more. The last saved copy stays on screen meanwhile.</li>
+<li><b>Last day bar:</b> thin NCDEX futures with no trade on a day had no candle. Now the missing day comes from the NCDEX bhavcopy closing (settlement) price, so yesterday's bar shows in the morning.</li>
+<li><b>Pictures:</b> every box has two small buttons in its title: ⧉ copies a picture (paste in WhatsApp / mail), ⬇ downloads it. Also on the price box and Market snapshot. The picture has the KEDIA logo, commodity, tab, box name and time on top, and the company + SEBI line below; buttons are left out.</li></ul>` },
   { d: '2026-12-05', t: 'Alerts box · Opportunities · Data analysis tab · agri groups · news summaries', b: `
 <ul><li><b>Overview:</b> Desk summary on the left half, <b>Alerts</b> on the right: team alerts, today's economic data with the expected impact (agri: 7-day weather), technical extremes and the 3 latest headlines.</li>
 <li><b>Team alerts:</b> back panel → Desk notes → Type = Breaking news / Economic data alert / Technical alert. They show with the time for 3 days and stay out of the Decision board.</li>
@@ -1791,7 +1796,7 @@ function setup() {
 }
 setup();
 </script>
-<script>(function () { var V = 'e52ae95c6d', K = 'va';
+<script>(function () { var V = '0042620de1', K = 'va';
   function check() { try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     var n = j && j[K]; if (!n || n === V) return; try { if (sessionStorage.getItem('kediaVer') === n) return; sessionStorage.setItem('kediaVer', n); } catch (e) {}
     (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (x) { return caches.delete(x); })); }) : Promise.resolve())
