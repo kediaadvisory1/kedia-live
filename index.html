@@ -2576,7 +2576,7 @@ async function deskOpen() {
 }
 async function dkLoad(k) {
   const my = ++DK.seq, s = S[k];
-  Object.assign(DK, { ck: k, L: null, fut: [], intl: [], peers: {}, news: null, eco: null, calls: null, arr: null, w: null, trade: null, ser: {}, cot: null, nwSel: null, notes: null, lease: null, stk: null, dm: null, trf: null, src: null, oilx: null, cached: false });
+  Object.assign(DK, { ck: k, L: null, fut: [], intl: [], peers: {}, news: null, eco: null, calls: null, arr: null, w: null, trade: null, ser: {}, cot: null, nwSel: null, notes: null, lease: null, stk: null, dm: null, trf: null, src: null, oilx: null, lcot: null, cached: false });
   if (!s.intl || s.spotOnly) DK.tsrc = 'fut';
   if (!dkTabs(k).some(t => t[0] === DK.tab)) DK.tab = 'ov';
   dkRender();
@@ -2594,13 +2594,13 @@ async function dkLoad(k) {
   const bars = r => r && r.bars ? normDaily(toBars(r.bars)) : null;
   const P = { L: `/api/live?c=${k}`, fut: `/api/series?c=${k}&src=fut&tf=D&n=5000`, intl: `/api/series?c=${k}&src=intl&tf=D&n=5000`, news: `/api/news?c=${k}`,
     eco: `/api/eco?c=${k}&all=1`, arr: `/api/arrivals?c=${k}`, w: `/api/weather?c=${k}`, trade: `/api/trade?c=${k}`, cot: `/api/cot?c=${k}`, notes: `/api/notes?c=${k}`,
-    stk: `/api/stocks?c=${k}`, dm: `/api/demat?c=${k}`, lease: `/api/lease?c=${k}`, dmAll: '/api/dematall', src: `/api/sources?c=${k}`, oilx: `/api/oilx?c=${k}` };
+    stk: `/api/stocks?c=${k}`, dm: `/api/demat?c=${k}`, lease: `/api/lease?c=${k}`, dmAll: '/api/dematall', src: `/api/sources?c=${k}`, oilx: `/api/oilx?c=${k}`, lcot: `/api/lmecot?c=${k}` };
   const F = { L: r => r, fut: r => bars(r), intl: r => bars(r), news: r => r, eco: r => r, arr: r => r, w: r => r, trade: r => r, cot: r => r && r.rows ? r : null, notes: r => r && r.notes ? r : { notes: [] },
     stk: r => r && r.kind ? r : false, dm: r => r && r.rows ? r : false, lease: r => r && r.rows ? r : null, dmAll: r => r && r.rows ? r : false,
-    src: r => r && r.links ? r : false, oilx: r => r && (r.usda || r.cot || r.enso) ? r : false };
+    src: r => r && r.links ? r : false, oilx: r => r && (r.usda || r.cot || r.enso) ? r : false, lcot: r => r && r.rows && r.rows.length ? r : false };
   /* 6-Dec-2026: src = team source links (staff, Google only), oilx = edible oil drivers (USDA oils, CFTC soy oil funds, El Nino) */
   const want = { L: 1, fut: 1, intl: s.intl && !s.spotOnly, news: 1, eco: s.eco, arr: s.agmark, w: s.weather, trade: s.trade, cot: COT_KEYS.includes(k), notes: 1, stk: DK_STK.includes(k), dm: DK_DEMAT.includes(k), lease: DK_LEASE_CK[k], dmAll: !dkIsME(k),
-    src: AUTH_ON && !dkClient(), oilx: AUTH_ON && DK_OIL.includes(k) };
+    src: AUTH_ON && !dkClient(), oilx: AUTH_ON && DK_OIL.includes(k), lcot: AUTH_ON && DK_LCOT.includes(k) };
   const syms = [...new Set((s.intl ? ['FX:USDINR', s.intl.fut] : []).concat(DK_PM[k] ? DK_PM_SYMS : []).concat(DK_OIL.includes(k) ? DK_OIL_SYMS : []).concat([...(s.ticker || []), ...(s.peers || [])].map(x => x[1])).concat(s.peerBase ? [s.peerBase] : []))].filter(Boolean).slice(0, DK_PM[k] || DK_OIL.includes(k) ? 28 : 18);
   const pmPath = `/api/barsm?syms=${encodeURIComponent(syms.join(','))}&res=1D&n=300`;
   /* 1. saved copy first */
@@ -2617,7 +2617,7 @@ async function dkLoad(k) {
   many([P.L, P.fut, want.intl ? P.intl : null, `/api/calls?c=${k}`, P.notes, DK.set ? null : `/api/settings?c=${k}`], true);
   many([P.news]);
   many([s.eco ? P.eco : null, s.agmark ? P.arr : null, s.weather ? P.w : null, s.trade ? P.trade : null, s.bm && !DK.arb ? '/api/basearb' : null, syms.length ? pmPath : null]
-    .concat(['cot', 'stk', 'dm', 'lease', 'dmAll', 'src', 'oilx'].map(x => want[x] ? P[x] : null)));
+    .concat(['cot', 'stk', 'dm', 'lease', 'dmAll', 'src', 'oilx', 'lcot'].map(x => want[x] ? P[x] : null)));
   const early = [j(P.news), j(`/api/calls?c=${k}`)];        /* 4-Dec-2026: start news + calls at once (News tab shows quicker) */
   const pL = j(P.L), pF = j(P.fut), pI = want.intl ? j(P.intl) : null;
   /* 5-Dec-2026: every other part is asked NOW too (was: only after the price history arrived = 5+ s later) */
@@ -2630,7 +2630,7 @@ async function dkLoad(k) {
   if (s.trade) side.push(jE(P.trade).then(keepE('trade')));
   if (s.bm && !DK.arb) side.push(j('/api/basearb').then(r => DK.arb = r));
   if (!DK.set) side.push(j(`/api/settings?c=${k}`).then(r => { DK.set = r && r.duty ? r : { duty: {} }; }));     /* admin-set import duty */
-  ['cot', 'notes', 'stk', 'dm', 'lease', 'dmAll', 'src', 'oilx'].forEach(x => { if (want[x]) side.push(j(P[x]).then(r => keep(x, r))); });   /* positioning, Desk notes, stocks, demat, lease */
+  ['cot', 'notes', 'stk', 'dm', 'lease', 'dmAll', 'src', 'oilx', 'lcot'].forEach(x => { if (want[x]) side.push(j(P[x]).then(r => keep(x, r))); });   /* positioning, Desk notes, stocks, demat, lease */
   /* related prices: ONE call (/api/barsm); if that fails, the old way (4 at a time, one retry) */
   const one = async sym => { for (let t = 0; t < 2; t++) { const r = await j(`/api/bars?sym=${encodeURIComponent(sym)}&res=1D&n=300`); if (r && r.bars && r.bars.length) { DK.peers[sym] = normDaily(toBars(r.bars)); return; } } };
   if (syms.length) side.push((async () => {
@@ -2746,9 +2746,36 @@ function dkOiTab() {
   const me = dkIsME(DK.ck), cv = DK.L.curve || [];
   const vol = cv.length ? dkC(esc(S[DK.ck].exch) + ' volume vs open interest', 'live · today', `<table><thead><tr><th>Expiry</th><th class="n">Volume</th><th class="n">OI</th><th class="n">Vol ÷ OI</th></tr></thead><tbody>${cv.map(c => `<tr><td>${fmtDate(c.expiry)}</td><td class="n">${nf(c.vol, 0)}</td><td class="n">${nf(c.oi, 0)}</td><td class="n">${c.oi ? ((c.vol || 0) / c.oi).toFixed(2) : '—'}</td></tr>`).join('')}</tbody></table>
     <div class="dkm" style="margin-top:6px">Volume ÷ OI above 1 = mostly day trading; low = positions being held.</div>`) : '';
-  const sh = DK_PM[DK.ck] ? `<div class="dksh"><span>Shanghai</span></div><div class="dkg3">${dkC('Shanghai (SHFE)', 'reference', '<div class="dkm">Shanghai price premium and SHFE stocks are in <a href="#" data-gotab="sk" style="color:var(--dgo)">Stocks &amp; flows</a> (East vs West, physical stocks). SHFE does not publish fund positions like the CFTC.</div>')}</div>` : '';
-  return `<div class="dksh"><span>India · ${esc(S[DK.ck].exch)} open interest</span></div><div class="dkg3">${dkOiProfile()}${vol}</div>
-    ${me ? `<div class="dksh"><span>International · CFTC funds (US futures)</span></div>${dkCot()}` : ''}${sh}`;
+  const k = DK.ck, cftc = COT_KEYS.includes(k), lme = DK_LCOT.includes(k);
+  /* 7-Dec-2026 (user): LME funds like the CFTC card, for the 5 base metals - Google reads the LME weekly COTR files itself */
+  let lm = '';
+  if (lme) {
+    const L2 = DK.lcot, sv = DK.cot;
+    const body = !AUTH_ON ? `<div class="dkg3">${dkTodo('LME funds (Commitments of Traders)', 'Shows on the website.', 'Google reads the LME weekly file itself.')}</div>`
+      : L2 === null ? `<div class="dkg3">${dkC('LME funds', '', dkWait)}</div>`
+      : !L2 ? `<div class="dkg3">${dkTodo('LME funds (Commitments of Traders)', 'The LME weekly file is not read yet.', 'Google fills it within a few hours.')}</div>`
+      : (DK.cot = { rows: L2.rows, lme: true }, (() => { const h = dkCot(); DK.cot = sv; return h; })());
+    lm = `<div class="dksh"><span>International · LME funds (London Metal Exchange)</span></div>${body}`;
+  }
+  const sh = DK_STK.includes(k) && !['CRUDEOIL', 'NATURALGAS'].includes(k) ? `<div class="dksh"><span>Shanghai · SHFE warehouse stocks</span></div><div class="dkg3">${dkShfeCard()}</div>` : '';
+  return `<div class="dksh"><span>India · ${esc(S[k].exch)} open interest</span></div><div class="dkg3">${dkOiProfile()}${vol}</div>
+    ${me && cftc ? `<div class="dksh"><span>International · CFTC funds (US futures)</span></div>${dkCot()}` : ''}${lm}${sh}`;
+}
+/* 7-Dec-2026 (user): Shanghai (SHFE) warehouse stocks for copper, aluminium, zinc, lead, nickel, gold, silver -
+   Google reads the SHFE daily warrant report + weekly stock report itself (no PC job). Current metal is highlighted. */
+const DK_SH_NM = { COPPER: 'Copper', ALUMINIUM: 'Aluminium', ZINC: 'Zinc', LEAD: 'Lead', NICKEL: 'Nickel', GOLD: 'Gold', SILVER: 'Silver' };
+function dkShfeCard(wide) {
+  const A = DK.stk && DK.stk.shAll, t = 'Shanghai (SHFE) stocks · all 7 metals';
+  if (!AUTH_ON) return dkTodo(t, 'Shows on the website.', 'Google reads the Shanghai exchange reports itself.');
+  if (DK.stk === null) return dkC(t, '', dkWait);
+  if (!A || !A.rows || !A.rows.length) return dkTodo(t, 'Shanghai stock reports are not read yet.', 'Google fills them within a few hours.');
+  const f = (v, u) => v == null ? '—' : nf(v, 0, 'en-US') + (u ? ' ' + u : ''), ch = v => v == null ? '—' : `<span class="${cls(-v)}">${sgn(v)}${nf(v, 0, 'en-US')}</span>`;
+  const me = A.rows.find(r => r.ck === DK.ck);
+  const read = me && me.w1 != null ? `<p style="font-size:14px;margin:0 0 8px">${DK_SH_NM[me.ck]} warrants in Shanghai <b class="${cls(-me.w1)}">${me.w1 > 0 ? 'rose' : me.w1 < 0 ? 'fell' : 'did not change'}${me.w1 ? ' ' + f(Math.abs(me.w1), me.unit) : ''}</b> in a week${me.hi != null && me.hi > me.lo ? ` · now at <b>${((me.v - me.lo) / (me.hi - me.lo) * 100).toFixed(0)}%</b> of the 1-year range` : ''}. Falling stocks = tight supply (supportive); rising = more supply.</p>` : '';
+  const rows = A.rows.map(r => `<tr${r.ck === DK.ck ? ' style="background:rgba(232,163,23,.14);font-weight:700"' : ''}><td>${DK_SH_NM[r.ck] || r.ck}</td><td class="n">${f(r.v)}</td><td class="n">${ch(r.d1)}</td><td class="n">${ch(r.w1)}</td><td class="n">${ch(r.m1)}</td><td class="n">${f(r.lo)} – ${f(r.hi)}</td><td class="n">${f(r.wt)}</td><td class="n">${ch(r.wch)}</td><td>${dkSpark(r.spark, 90, 24)}</td></tr>`).join('');
+  const last = A.rows.reduce((m, r) => r.d && r.d > m ? r.d : m, '');
+  return dkC(t, 'live · ' + (last ? fmtDate(last) : '—'), `${read}<div style="overflow-x:auto"><table><thead><tr><th>Metal</th><th class="n">Warrants</th><th class="n">1 day</th><th class="n">1 week</th><th class="n">1 month</th><th class="n">1-year low – high</th><th class="n">Weekly total</th><th class="n">Week chg</th><th>Trend</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="dkm" style="margin-top:6px">Warrants = metal on exchange warrant, daily. Weekly total = all metal in SHFE warehouses (Friday). Base metals in tonnes, gold and silver in kg. Green change = stocks falling. Source: Shanghai Futures Exchange.</div>`, wide === false ? '' : 'wide2');
 }
 function dkHero() {
   const k = DK.ck, s = S[k], g = dkG(), b = dkDaily();
@@ -3213,6 +3240,7 @@ function dkStkPm(R) {
   return `<div class="dksh"><span>India · imports, premium, ETF</span></div><div class="dkg3 dkpargrid">${c4}${inPrem}${etfIn}</div>${c5 ? `<div class="dkg3 dkpargrid">${c5}</div>` : ''}
     <div class="dksh"><span>International · COMEX, Shanghai, London</span></div><div class="dkg3 dkpargrid">${c1}${c2}</div>
     <div class="dkg3 dkpargrid">${c3}${etfUs}</div>
+    <div class="dksh"><span>Shanghai · SHFE stocks, all 7 metals</span></div><div class="dkg3">${dkShfeCard()}</div>
     <div class="dksh"><span>International · East vs West</span></div><div class="dkg3 dkpargrid">${c6}</div>
     <div class="dkm" style="margin-top:6px">${esc(R.source || '')}${R.err ? ' · note: ' + esc(R.err) : ''}</div>`;
 }
@@ -3316,9 +3344,10 @@ function dkStkMetal(R) {
     c6 = dkC('Shanghai premium · history', 'gold = premium % · dashed = 1-year average', segR + '<div class="dkch" data-stk="ar" style="height:220px"></div>', 'wide2');
   }
   return `<div class="dksh"><span>Warehouse stocks · ${esc(R.name)}</span></div><div class="dkg3 dkpargrid">${c1}${c2}</div>` +
+    `<div class="dksh"><span>Shanghai · SHFE stocks, all 7 metals</span></div><div class="dkg3">${dkShfeCard()}</div>` +
     (c3 ? `<div class="dksh"><span>LME cash − 3-month spread</span></div><div class="dkg3 dkpargrid">${c3}${c4}</div>` : '') +
     (c5 ? `<div class="dksh"><span>LME vs Shanghai</span></div><div class="dkg3 dkpargrid">${c5}${c6}</div>` : '') +
-    `<div class="dkm" style="margin-top:6px">LME stock data ${lz ? 'to ' + fmtDate(lz[0]) : '—'} (LME publishes 2 days late) · Shanghai weekly ${sz ? 'to ' + fmtDate(sz[0]) : '—'}${cz ? ' · COMEX to ' + fmtDate(cz[0]) : ''} · via our LME Stocks page.</div>`;
+    `<div class="dkm" style="margin-top:6px">LME stock data ${lz ? 'to ' + fmtDate(lz[0]) : '—'} (LME publishes 2 days late) · Shanghai weekly ${sz ? 'to ' + fmtDate(sz[0]) : '—'}${R.shfeOwn ? ' (read by Google from SHFE)' : ''}${cz ? ' · COMEX to ' + fmtDate(cz[0]) : ''} · LME / COMEX via our LME Stocks page.</div>`;
 }
 function dkStkArb(R) {                      /* [date, SHFE ÷ LME 3M, premium % after 13% VAT] */
   const fx = R.fx || [], lm = {}; (R.px || []).forEach(r => { if (r[2]) lm[r[0]] = r[2]; });
@@ -3795,10 +3824,11 @@ function dkNotesCard(title) {
 /* 4-Dec-2026 (user): positioning like the user's sample - CFTC Commitments of Traders, weekly, from the CFTC's free public data (Google) */
 function dkCot() {
   const C2 = DK.cot;
-  if (!C2) return `<div class="dkg3">${COT_KEYS.includes(DK.ck) ? dkC('Funds positioning (CFTC)', '', dkWait) : dkTodo('Funds positioning', 'No CFTC report for this market (LME metals are not in the US report).', 'LME Commitments of Traders: already in our COT Report (Google) → can be linked next.')}</div>`;
+  if (!C2) return `<div class="dkg3">${COT_KEYS.includes(DK.ck) ? dkC('Funds positioning (CFTC)', '', dkWait) : dkTodo('Funds positioning', 'No weekly funds report for this market.', 'The CFTC (US) and LME (London) reports cover gold, silver, crude, gas and the base metals only.')}</div>`;
   const R = C2.rows.filter(r => r.mmL != null), L = R[R.length - 1], P = R[R.length - 2]; if (!L) return '';
   const net = r => r.mmL - r.mmS, nets = R.slice(-52).map(net), nN = net(L), nP = P ? net(P) : null, hi = Math.max(...nets), lo = Math.min(...nets), pos = hi > lo ? (nN - lo) / (hi - lo) * 100 : 50;
   const pctOi = L.oi ? nN / L.oi * 100 : null, chg = nP != null ? nN - nP : null, f = v => nf(v, 0, 'en-US');
+  const lm = !!C2.lme, unit = lm ? 'lots' : 'contracts';      /* 7-Dec-2026: same card for the LME Commitments of Traders (investment funds) */
   const flip = nP != null && nP * nN < 0, side = nN >= 0 ? 'net LONG' : 'net SHORT';
   /* 4-Dec-2026 (user): what funds did this week, in plain words (longs / shorts added or cut) */
   const lc = L.mmLc, sc = L.mmSc, wk = (v, up, dn) => v == null ? '—' : v > 0 ? `<b class="${up[1]}">${up[0]}</b> +${f(v)}` : v < 0 ? `<b class="${dn[1]}">${dn[0]}</b> −${f(-v)}` : 'no change';
@@ -3807,20 +3837,21 @@ function dkCot() {
     <p style="margin:4px 0;font-size:14px"><b class="${flow[1]}">${flow[0]}</b></p><table><tbody><tr><td>Long positions</td><td class="n">${wk(lc, ['Fresh buying', 'up'], ['Long unwinding', 'dn'])}</td></tr><tr><td>Short positions</td><td class="n">${wk(sc, ['Fresh selling', 'dn'], ['Short covering', 'up'])}</td></tr>
     <tr><td>Net change</td><td class="n ${cls(chg)}"><b>${chg == null ? '—' : sgn(chg) + f(chg)}</b></td></tr></tbody></table></div>` : '';
   const mkt = String(L.market || '').split(' - ')[0].toLowerCase().replace(/\b\w/g, m => m.toUpperCase()), rel = L.d ? new Date(Date.parse(L.d + 'T00:00:00Z') + 3 * 864e5).toISOString().slice(0, 10) : '';
-  const read = `${flip ? `<b>Funds flipped to ${side}</b>` : `Funds are <b>${side}</b> ${f(Math.abs(nN))} contracts`} (${pctOi == null ? '—' : pc(pctOi, 1)} of OI)${chg != null ? `, <b class="${cls(chg)}">${chg >= 0 ? 'added' : 'cut'} ${f(Math.abs(chg))}</b> this week` : ''}.`;
+  const read = `${flip ? `<b>Funds flipped to ${side}</b>` : `Funds are <b>${side}</b> ${f(Math.abs(nN))} ${unit}`} (${pctOi == null ? '—' : pc(pctOi, 1)} of OI)${chg != null ? `, <b class="${cls(chg)}">${chg >= 0 ? 'added' : 'cut'} ${f(Math.abs(chg))}</b> this week` : ''}.`;
   /* baseline in the middle only when the year had both net long and net short weeks */
   const W = 520, H = 120, bw = W / nets.length, mx = Math.max(Math.abs(hi), Math.abs(lo), 1), both = hi > 0 && lo < 0, y0 = both ? H / 2 : lo >= 0 ? H - 2 : 2, span = both ? H / 2 - 4 : H - 6;
   const svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:120px"><line x1="0" x2="${W}" y1="${y0}" y2="${y0}" stroke="var(--dbd)"/>${nets.map((v, i) => { const h = Math.abs(v) / mx * span; return `<rect x="${(i * bw + 1).toFixed(1)}" y="${(v >= 0 ? y0 - h : y0).toFixed(1)}" width="${Math.max(1, bw - 2).toFixed(1)}" height="${h.toFixed(1)}" fill="${v >= 0 ? '#22c55e' : '#ef4444'}" opacity="${i === nets.length - 1 ? 1 : .6}"/>`; }).join('')}</svg>`;
   const row = (n, l, s2, lc, sc) => `<tr><td>${n}</td><td class="n">${f(l)}</td><td class="n">${f(s2)}</td><td class="n ${cls(l - s2)}"><b>${sgn(l - s2)}${f(l - s2)}</b></td><td class="n">${lc == null ? '—' : sgn(lc) + f(lc)} / ${sc == null ? '—' : sgn(sc) + f(sc)}</td></tr>`;
-  return `<div class="dkg3 dkpargrid">${dkC('Funds (managed money)', 'live · CFTC COT of ' + fmtDate(L.d), `<p style="font-size:14px">${read}</p>
+  return `<div class="dkg3 dkpargrid">${dkC(lm ? 'LME investment funds' : 'Funds (managed money)', (lm ? 'live · LME COTR of ' : 'live · CFTC COT of ') + fmtDate(L.d), `<p style="font-size:14px">${read}</p>
       <div class="dkgauge" style="margin-top:10px"><i style="left:${pos.toFixed(1)}%"></i></div><div class="dkgl"><span>1-year low ${f(lo)}</span><span>place ${pos.toFixed(0)}%</span><span>1-year high ${f(hi)}</span></div>${week}`)}
-    ${dkC('Funds net position · 52 weeks', 'green = net long · red = net short', svg + `<div class="dkm">Latest bar = ${fmtDate(L.d)} · ${f(nN)} contracts</div>`)}
-    ${dkC('Who holds what', 'contracts · weekly change long / short', `<table><thead><tr><th>Group</th><th class="n">Long</th><th class="n">Short</th><th class="n">Net</th><th class="n">Week chg</th></tr></thead><tbody>
-      ${row('Managed money (funds)', L.mmL, L.mmS, L.mmLc, L.mmSc)}${L.swL != null ? row('Swap dealers (banks)', L.swL, L.swS) : ''}${L.nrL != null ? row('Small traders', L.nrL, L.nrS) : ''}
+    ${dkC('Funds net position · 52 weeks', 'green = net long · red = net short', svg + `<div class="dkm">Latest bar = ${fmtDate(L.d)} · ${f(nN)} ${unit}</div>`)}
+    ${dkC('Who holds what', unit + ' · weekly change long / short', `<table><thead><tr><th>Group</th><th class="n">Long</th><th class="n">Short</th><th class="n">Net</th><th class="n">Week chg</th></tr></thead><tbody>
+      ${lm ? row('Investment funds', L.mmL, L.mmS, L.mmLc, L.mmSc) + row('Investment firms &amp; banks', L.swL, L.swS) + (L.ofL != null ? row('Other financial', L.ofL, L.ofS) : '') + row('Producers &amp; users (commercial)', L.nrL, L.nrS, L.nrLc, L.nrSc) : row('Managed money (funds)', L.mmL, L.mmS, L.mmLc, L.mmSc) + (L.swL != null ? row('Swap dealers (banks)', L.swL, L.swS) : '') + (L.nrL != null ? row('Small traders', L.nrL, L.nrS) : '')}
       <tr><td>Open interest</td><td class="n" colspan="3">${f(L.oi)}</td><td class="n">${L.oic == null ? '—' : sgn(L.oic) + f(L.oic)}</td></tr></tbody></table>
-      <div class="dkm" style="margin-top:6px">CFTC COT · futures only · ${esc(mkt)} · weekly: data of Tue ${fmtDate(L.d)}, out Fri ${rel ? fmtDate(rel) : '—'}.</div>`)}</div>`;
+      <div class="dkm" style="margin-top:6px">${lm ? `LME Commitments of Traders · ${esc(mkt)} · weekly: data of Fri ${fmtDate(L.d)}, out ${L.pub ? fmtDate(L.pub) : '—'}.` : `CFTC COT · futures only · ${esc(mkt)} · weekly: data of Tue ${fmtDate(L.d)}, out Fri ${rel ? fmtDate(rel) : '—'}.`}</div>`)}</div>`;
 }
 const COT_KEYS = ['GOLD', 'SILVER', 'COPPER', 'CRUDEOIL', 'NATURALGAS'];
+const DK_LCOT = ['COPPER', 'ALUMINIUM', 'ZINC', 'LEAD', 'NICKEL'];      /* 7-Dec-2026: LME Commitments of Traders, read by Google from lme.com */
 function dkEco() {
   const E = DK.eco; if (!S[DK.ck].eco) return `<div class="dkg3">${dkTodo('Economic data', 'No economic calendar is linked to this commodity.', 'Can be added like Gold / Crude.')}</div>`;
   if (!E) return dkWait;
@@ -4252,7 +4283,7 @@ function boot() {
 }
 </script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(function () {});</script>
-<script>(function () { var V = 'b49371e5a8', K = 'v';
+<script>(function () { var V = '57dcc993f8', K = 'v';
   function check() { try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     var n = j && j[K]; if (!n || n === V) return; try { if (sessionStorage.getItem('kediaVer') === n) return; sessionStorage.setItem('kediaVer', n); } catch (e) {}
     (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (x) { return caches.delete(x); })); }) : Promise.resolve())
