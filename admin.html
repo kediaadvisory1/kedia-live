@@ -1513,6 +1513,12 @@ async function viewSources() {
 /* ---------- 4-Dec-2026 (user): HOW IT WORKS - the method notes of the Desk view live HERE, not on the client page.
    Rule: every new feature / formula gets a short entry at the TOP of HOWTO (date, title, simple English). All staff can read it. */
 const HOWTO = [
+  { d: '2026-12-07', t: 'LME funds (base metals) · Shanghai (SHFE) stocks for 7 metals', b: `
+<ul><li><b>Where:</b> Desk view → Data analysis → Open interest (positioning), and Stocks &amp; spreads.</li>
+<li><b>LME funds</b> for Copper, Aluminium, Zinc, Lead, Nickel: same card as the CFTC one. Google reads the LME weekly Commitments of Traders file itself (lme.com, free). LME puts it out on Tuesday with data of the Friday before (a day later around holidays). Positions are in lots. Groups: investment funds, investment firms &amp; banks, other financial, producers &amp; users (commercial). Net = long − short; place in the 1-year range = (net − 1-year low) ÷ (high − low).</li>
+<li><b>Shanghai stocks</b> for Copper, Aluminium, Zinc, Lead, Nickel, Gold, Silver in one table: Google reads the Shanghai Futures Exchange daily warrant report (every trading day) and weekly stock report (Friday) itself. Warrants = metal on exchange warrant; weekly total = all metal in SHFE warehouses. Base metals in tonnes, gold and silver in kg. 1 day / 1 week / 1 month change and 1-year low – high. Falling stocks = tight supply (supportive), rising = more supply.</li>
+<li><b>No PC needed:</b> both run on Google only. Google keeps its own history (1 year of LME weeks, Shanghai days); it fills the past year in the first hours, then checks for new files every 1–2 hours.</li>
+<li>Copper keeps the CFTC (US) card too, so Copper shows both US and London funds.</li></ul>` },
   { d: '2026-12-06', t: 'Source links per commodity · Edible oil drivers (CPO, soy, sunflower, cottonseed oil)', b: `
 <ul><li><b>Source links:</b> back panel → Website data → Source links. Admin and analyst add a link for one commodity or for all: type (website, RSS feed, X, Telegram, newspaper, report / PDF, YouTube), link, name, what the data tells, updated till. RM can only view. The top box counts the links of each commodity.</li>
 <li><b>No doubles:</b> the same link is refused for the same commodity, even when typed differently (http / https, www, twitter.com = x.com, @handle = x.com/handle, end slash, ?… part).</li>
@@ -1866,7 +1872,7 @@ function setup() {
 }
 setup();
 </script>
-<script>(function () { var V = 'a0ce6a132c', K = 'va';
+<script>(function () { var V = '623e362275', K = 'va';
   function check() { try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     var n = j && j[K]; if (!n || n === V) return; try { if (sessionStorage.getItem('kediaVer') === n) return; sessionStorage.setItem('kediaVer', n); } catch (e) {}
     (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (x) { return caches.delete(x); })); }) : Promise.resolve())
