@@ -502,7 +502,7 @@ function navHtml() {
   const a = (v, i, t, b, r) => `<a href="#${v}" class="${VIEW === v ? 'on' : ''}">${ic(i)}<span>${t}</span>${b ? `<span class="bdg${r ? ' red' : ''}">${b}</span>` : ''}</a>`;
   const qOpenN = (QS || []).filter(q => (q.Status === 'Open' || q.Status === 'In progress') && q.canAct).length;
   /* 23-Nov-2026 (user): admin, RM and analyst can upload the website Excel files (subscribers + trading calls) until the website API is ready */
-  const up = '<div class="grp">Website data</div>' + a('upload', 'plus', 'Upload website data') + a('notes', 'edit', 'Desk notes') + a('howto', 'search', 'How it works');      /* 4-Dec-2026: admin + analyst (+ RM can view); How it works = all staff */
+  const up = '<div class="grp">Website data</div>' + a('upload', 'plus', 'Upload website data') + a('notes', 'edit', 'Desk notes') + a('sources', 'search', 'Source links') + a('howto', 'search', 'How it works');      /* 4-Dec-2026: admin + analyst (+ RM can view); How it works = all staff */
   if (ME && ME.role === 'analyst') { $('nav').innerHTML = '<div class="grp">Research desk</div>' + a('queries', 'wait', 'Client queries', qOpenN, 1) + up; return; }
   $('nav').innerHTML = '<div class="grp">Overview</div>' + a('dash', 'dash', 'Dashboard') + a('queries', 'wait', 'Client queries', qOpenN, 1) +
     '<div class="grp">Clients</div>' + a('subs', 'users', 'Subscribers List', cl.length) + a('free', 'wait', 'Free sign-ups', free) + a('expiring', 'soon', 'Expiring in 7 days', sn, 1) +
@@ -512,8 +512,8 @@ function navHtml() {
     (isAdmin() ? '<div class="grp">Settings</div>' + a('newsset', 'search', 'News settings') + a('dutyset', 'rupee', 'Import duty') : '');      /* 24-Nov-2026 / 4-Dec-2026 (user): admins only */
 }
 function route() {
-  const h = (location.hash || '#dash').slice(1); VIEW = ['dash', 'subs', 'free', 'expiring', 'expired', 'team', 'deleted', 'plans', 'history', 'sales', 'queries', 'upload', 'newsset', 'dutyset', 'notes', 'howto'].includes(h) ? h : (h === 'pending' ? 'expired' : 'dash');
-  if (ME && ME.role === 'analyst' && VIEW !== 'upload' && VIEW !== 'notes' && VIEW !== 'howto') VIEW = 'queries';
+  const h = (location.hash || '#dash').slice(1); VIEW = ['dash', 'subs', 'free', 'expiring', 'expired', 'team', 'deleted', 'plans', 'history', 'sales', 'queries', 'upload', 'newsset', 'dutyset', 'notes', 'sources', 'howto'].includes(h) ? h : (h === 'pending' ? 'expired' : 'dash');
+  if (ME && ME.role === 'analyst' && !['upload', 'notes', 'sources', 'howto'].includes(VIEW)) VIEW = 'queries';
   if ((VIEW === 'team' || VIEW === 'deleted' || VIEW === 'newsset' || VIEW === 'dutyset') && !isAdmin()) VIEW = 'subs';
   $('side').classList.remove('open'); navHtml(); window.scrollTo(0, 0);
   if (VIEW === 'dash') return viewDash();
@@ -526,6 +526,7 @@ function route() {
   if (VIEW === 'newsset') return viewNewsSet();
   if (VIEW === 'dutyset') return viewDutySet();
   if (VIEW === 'notes') return viewNotes();
+  if (VIEW === 'sources') return viewSources();
   if (VIEW === 'howto') return viewHowto();
   F.tab = { subs: ['Pending', 'Soon', 'Free'].includes(F.tab) ? 'All' : F.tab, free: 'Free', pending: 'Pending', expiring: 'Soon', expired: 'Inactive', team: 'All' }[VIEW];
   F.role = VIEW === 'team' ? 'staff' : (F.role === 'staff' ? '' : F.role); F.page = 0;
@@ -1453,9 +1454,78 @@ async function viewNotes() {
   };
   draw();
 }
+/* ---------- 6-Dec-2026 (user): SOURCE LINKS per commodity - website / RSS / X / Telegram / newspaper links the desk uses.
+   Admin + analyst add / edit / delete, RM views. One link stays only once per commodity (same link typed differently is found too).
+   RSS feeds + websites also feed that commodity's News. Shown to staff in Desk view -> Data analysis -> Sources. */
+async function viewSources() {
+  title('Source links', 'Important websites, RSS feeds, X / Telegram handles and newspapers for each commodity – shown to the team in the Desk view');
+  const canEdit = ME && (ME.role === 'admin' || ME.role === 'analyst');
+  $('content').innerHTML = '<div class="card"><div class="empty"><span class="spin"></span> Loading…</div></div>';
+  let j; try { j = await call('admin_sources', { op: 'list' }); } catch (e) { $('content').innerHTML = `<div class="card"><div class="empty left r">${esc(e.message)}</div></div>`; return; }
+  const nm = k => k === 'ALL' ? 'All commodities' : ((j.comm.find(c => c[0] === k) || [k, k])[1]);
+  const S = { ck: '', q: '', edit: null };
+  const key = (t, v) => { v = String(v || '').trim(); if (t === 'X (Twitter)' && /^@?\w{1,30}$/.test(v)) v = 'x.com/' + v.replace(/^@/, ''); if (t === 'Telegram' && /^@?\w{3,40}$/.test(v)) v = 't.me/' + v.replace(/^@/, '');
+    return v.toLowerCase().replace(/^[a-z]+:\/\//, '').replace(/^(www|m|mobile)\./, '').replace(/twitter\.com\//, 'x.com/').replace(/[?#].*$/, '').replace(/\/+$/, ''); };
+  const tip = { 'Website': 'www.mpob.gov.my', 'RSS feed': 'https://site.com/feed.xml', 'X (Twitter)': '@handle or x.com/handle', 'Telegram': '@channel or t.me/channel', 'Newspaper': 'www.thehindubusinessline.com/markets/commodities', 'Report / PDF': 'link of the report page', 'YouTube': 'youtube.com/@channel', 'Other': 'link' };
+  const draw = () => {
+    const L = j.links, cnt = {}; L.forEach(x => cnt[x.ck] = (cnt[x.ck] || 0) + 1);
+    const withL = j.comm.filter(c => cnt[c[0]]).length, uniq = new Set(L.map(x => key(x.type, x.link))).size;
+    const rows = L.filter(x => (!S.ck || x.ck === S.ck || (S.ck !== 'ALL' && x.ck === 'ALL')) && (!S.q || (x.name + ' ' + x.link + ' ' + x.what + ' ' + x.type).toLowerCase().includes(S.q)))
+      .sort((a, b) => (a.ck === 'ALL') - (b.ck === 'ALL') || nm(a.ck).localeCompare(nm(b.ck)) || a.type.localeCompare(b.type) || a.name.localeCompare(b.name));
+    const ed = S.edit ? L.find(x => x.id === S.edit) : null, v = f => esc(ed ? ed[f] || '' : '');
+    const chip = (k, n) => `<button class="btn sm${S.ck === k ? ' gold' : ''}" data-sck="${k}" style="margin:0 6px 6px 0">${esc(k ? nm(k) : 'All links')} <b>${n}</b></button>`;
+    $('content').innerHTML = `<div class="card"><div class="hd"><h2>Links per commodity</h2><span class="note">${L.length} links · ${uniq} different · ${withL} of ${j.comm.length} commodities have a link</span></div>
+      <div class="bd left">${chip('', L.length)}${cnt.ALL ? chip('ALL', cnt.ALL) : ''}${j.comm.filter(c => cnt[c[0]]).map(c => chip(c[0], cnt[c[0]])).join('')}
+      ${withL < j.comm.length ? `<div class="note" style="margin-top:4px">No link yet: ${j.comm.filter(c => !cnt[c[0]]).map(c => esc(c[1])).join(', ')}</div>` : ''}</div></div>` +
+      (canEdit ? `<div class="card" id="slForm"><div class="hd"><h2>${ed ? 'Edit link ' + esc(ed.id) : 'Add a source link'}</h2></div><div class="bd left"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;align-items:end">
+        <label>Commodity<select id="slCk"><option value="ALL">All commodities</option>${j.comm.map(([k, n]) => `<option value="${k}"${(ed ? ed.ck : S.ck) === k ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
+        <label>Type<select id="slType">${j.types.map(t => `<option${ed && ed.type === t ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
+        <label style="grid-column:span 2">Link<input id="slLink" maxlength="400" value="${v('link')}" placeholder="${tip[ed ? ed.type : 'Website']}"></label>
+        <label>Website / source name<input id="slName" maxlength="80" value="${v('name')}" placeholder="MPOB (empty = from the link)"></label>
+        <label>Updated till<input id="slTill" type="date" value="${v('till')}"></label>
+        <label style="grid-column:1/-1">What the data tells<input id="slWhat" maxlength="300" value="${v('what')}" placeholder="Malaysia palm oil stocks, output and exports – monthly, about the 10th"></label></div>
+        <div class="note" style="margin-top:6px">RSS feed: Google reads it at once (count of stories + newest date), and its stories go into this commodity's News. Website / newspaper: Google News of that site goes into News. X / Telegram / YouTube / PDF: link only.</div>
+        <button class="btn gold" id="slSave" style="margin-top:10px">${ic(ed ? 'ok' : 'plus')} ${ed ? 'Save changes' : 'Add link'}</button>${ed ? ' <button class="btn" id="slCancel" style="margin-top:10px">Cancel</button>' : ''}</div></div>` : '') +
+      `<div class="card"><div class="hd"><h2>${S.ck ? esc(nm(S.ck)) : 'All source links'}</h2><span class="note">${rows.length} shown${S.ck && S.ck !== 'ALL' ? ' (with the links for all commodities)' : ''}</span>
+        <input id="slQ" placeholder="Search…" value="${esc(S.q)}" style="margin-left:auto;max-width:200px"></div>
+      ${rows.length ? `<div class="tw"><table class="t"><thead><tr><th>Sr</th><th>Commodity</th><th>Type</th><th>Name &amp; link</th><th>What the data tells</th><th>Updated till</th><th>By</th><th></th></tr></thead><tbody>${rows.map((x, i) => `<tr>
+        <td>${i + 1}</td><td>${esc(nm(x.ck))}</td><td><span class="tag">${esc(x.type)}</span>${x.stories ? ` <span class="note">${esc(x.stories)} stories</span>` : ''}</td>
+        <td style="white-space:normal;max-width:300px"><b>${esc(x.name)}</b><br><a href="${esc(x.link)}" target="_blank" rel="noopener" class="note">${esc(x.link.replace(/^https?:\/\//, ''))}</a></td>
+        <td style="white-space:normal;max-width:340px">${esc(x.what)}</td><td>${x.till ? fmtD(x.till) : '<span class="note">–</span>'}</td><td><span class="note">${esc(x.by)}</span></td>
+        <td style="white-space:nowrap">${canEdit ? `<button class="btn sm" data-sle="${esc(x.id)}" title="Edit">${ic('edit')}</button> <button class="btn red sm" data-sld="${esc(x.id)}" title="Delete">${ic('trash')}</button>` : ''}</td></tr>`).join('')}</tbody></table></div>`
+        : '<div class="empty">No source links yet' + (canEdit ? ' – add the first one above' : '') + '</div>'}</div>`;
+    document.querySelectorAll('[data-sck]').forEach(b => b.onclick = () => { S.ck = b.dataset.sck; draw(); });
+    $('slQ').oninput = e => { S.q = e.target.value.toLowerCase(); const p = e.target.selectionStart; draw(); const q = $('slQ'); q.focus(); q.setSelectionRange(p, p); };
+    if (!canEdit) return;
+    $('slType').onchange = () => { $('slLink').placeholder = tip[$('slType').value] || ''; };
+    if ($('slCancel')) $('slCancel').onclick = () => { S.edit = null; draw(); };
+    $('slSave').onclick = async () => { const b = $('slSave'), o = { op: ed ? 'edit' : 'add', id: ed ? ed.id : '', ck: $('slCk').value, type: $('slType').value, link: $('slLink').value.trim(), name: $('slName').value.trim(), till: $('slTill').value, what: $('slWhat').value.trim() };
+      if (!o.link) return toast('Type the link first', true);
+      const dup = L.find(x => x.id !== o.id && x.ck === o.ck && key(x.type, x.link) === key(o.type, o.link)); if (dup) return toast(`Already there for ${nm(o.ck)}: ${dup.name}`, true);
+      busy(b, true, o.type === 'RSS feed' ? 'Reading the feed…' : 'Saving…');
+      try { j = await call('admin_sources', o); S.edit = null; S.ck = o.ck; toast(ed ? 'Link saved' : 'Link added – the team sees it in the Desk view'); draw(); } catch (e) { busy(b, false); toast(e.message, true); } };
+    document.querySelectorAll('[data-sle]').forEach(b => b.onclick = () => { S.edit = b.dataset.sle; draw(); $('slForm').scrollIntoView({ behavior: 'smooth' }); });
+    document.querySelectorAll('[data-sld]').forEach(b => b.onclick = async () => { const x = L.find(y => y.id === b.dataset.sld); if (!confirm(`Delete "${x ? x.name : ''}"?`)) return; busy(b, true, '');
+      try { j = await call('admin_sources', { op: 'delete', id: b.dataset.sld }); draw(); toast('Link deleted'); } catch (e) { busy(b, false); toast(e.message, true); } });
+  };
+  draw();
+}
 /* ---------- 4-Dec-2026 (user): HOW IT WORKS - the method notes of the Desk view live HERE, not on the client page.
    Rule: every new feature / formula gets a short entry at the TOP of HOWTO (date, title, simple English). All staff can read it. */
 const HOWTO = [
+  { d: '2026-12-06', t: 'Source links per commodity · Edible oil drivers (CPO, soy, sunflower, cottonseed oil)', b: `
+<ul><li><b>Source links:</b> back panel → Website data → Source links. Admin and analyst add a link for one commodity or for all: type (website, RSS feed, X, Telegram, newspaper, report / PDF, YouTube), link, name, what the data tells, updated till. RM can only view. The top box counts the links of each commodity.</li>
+<li><b>No doubles:</b> the same link is refused for the same commodity, even when typed differently (http / https, www, twitter.com = x.com, @handle = x.com/handle, end slash, ?… part).</li>
+<li><b>Into the news:</b> an RSS feed is read at once (story count + newest date = "updated till") and its stories go into that commodity's News. A website / newspaper adds Google News of that site. X / Telegram / YouTube / PDF are links only (no free reading). The same word filter is used; "kedia" is always blocked.</li>
+<li><b>Desk view → Data analysis → Sources</b> (staff only): the team links + every automatic source of that page (exchange, bhavcopy, Agmarknet, weather, TradeStat, NCCL, CFTC, USDA, NOAA, news, desk notes).</li>
+<li><b>Edible oil drivers</b> (first sub-tab of Data analysis for CPO, Soy Oil, Sunflower Oil, Cotton Wash Oil):
+<br>1 Price board in $ per tonne: Bursa CPO ÷ USDMYR; CBOT soy oil ¢/lb × 22.05; soymeal $/short t × 1.102; Indian spot ₹/10 kg × 100 ÷ USDINR. 1 week / 1 month / 3 months %. "Which oil is cheaper" ranks them.
+<br>2 Spreads (CBOT soy − Bursa CPO; Soy Indore − CPO Kandla; Sunflower − Soy): now, 1-year average and range, place in range. Place 75%+ or 25%− gives a read.
+<br>3 Landed cost = world $/t × USDINR × (1 + duty) ÷ 100, against the Indian spot. Duty from Settings → Import duty (CPO / soy / sunflower default 16.5% = 10% basic + 5% AIDC + 10% cess on them). Freight not added.
+<br>4 Currency factor USDMYR, USDIDR, USDINR (1-month move over 0.7% gives a read). 5 Oil share of the soybean crush = soy oil 11 lb ÷ (11 lb oil + 44 lb meal) per bushel. 6 60-day link (correlation of daily % changes).
+<br>7 USDA world balance (palm: world / Indonesia / Malaysia output, world exports, India imports and use, ending stocks, stocks ÷ use; world output of soy, sunflower, rapeseed oil) from our USDA Balance Sheet Google copy; Google looks for a new copy twice a day.
+<br>8 CFTC funds in CBOT soybean oil (CFTC has no palm report). 9 NOAA El Niño index (ONI): +0.5 or more = El Niño, −0.5 or less = La Niña, + NOAA's own status line.
+<br>10 Typed by the desk (MPOB, cargo surveyors, MPOC, GAPKI, Indonesia levy / reference price, biofuel mandates, SEA imports, refiners, Black Sea sunflower, World Bank, duty): these are paid or have no free feed, so they are NOT copied. Add a Desk note for CPO (or all) with the heading starting with the word on the card (e.g. "MPOB Nov", "SEA Oct imports", "Biofuel B50"); the card shows the latest one with its source. Clients see only filled cards.</li></ul>` },
   { d: '2026-12-05', t: 'Faster loading · last day bar · picture of every box', b: `
 <ul><li><b>Faster loading:</b> a commodity page now asks Google 3 times (price + charts, news, the rest) instead of about 15 times at once. Google runs only about 30 requests together, so the old way made some charts wait 2 minutes and fail.</li>
 <li><b>Retry:</b> a request with no answer in 30 seconds is tried once more. The last saved copy stays on screen meanwhile.</li>
@@ -1796,7 +1866,7 @@ function setup() {
 }
 setup();
 </script>
-<script>(function () { var V = '0042620de1', K = 'va';
+<script>(function () { var V = 'a0ce6a132c', K = 'va';
   function check() { try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     var n = j && j[K]; if (!n || n === V) return; try { if (sessionStorage.getItem('kediaVer') === n) return; sessionStorage.setItem('kediaVer', n); } catch (e) {}
     (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (x) { return caches.delete(x); })); }) : Promise.resolve())
