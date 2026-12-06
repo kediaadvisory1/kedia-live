@@ -3836,7 +3836,7 @@ function dkCot() {
   const week = flow ? `<div style="margin-top:10px;border-top:1px solid var(--dbd);padding-top:8px"><div class="dkm" style="text-transform:uppercase;letter-spacing:.08em;font-size:9.5px">This week</div>
     <p style="margin:4px 0;font-size:14px"><b class="${flow[1]}">${flow[0]}</b></p><table><tbody><tr><td>Long positions</td><td class="n">${wk(lc, ['Fresh buying', 'up'], ['Long unwinding', 'dn'])}</td></tr><tr><td>Short positions</td><td class="n">${wk(sc, ['Fresh selling', 'dn'], ['Short covering', 'up'])}</td></tr>
     <tr><td>Net change</td><td class="n ${cls(chg)}"><b>${chg == null ? '—' : sgn(chg) + f(chg)}</b></td></tr></tbody></table></div>` : '';
-  const mkt = String(L.market || '').split(' - ')[0].toLowerCase().replace(/\b\w/g, m => m.toUpperCase()), rel = L.d ? new Date(Date.parse(L.d + 'T00:00:00Z') + 3 * 864e5).toISOString().slice(0, 10) : '';
+  const mkt = lm ? String(L.market || '') : String(L.market || '').split(' - ')[0].toLowerCase().replace(/\b\w/g, m => m.toUpperCase()), rel = L.d ? new Date(Date.parse(L.d + 'T00:00:00Z') + 3 * 864e5).toISOString().slice(0, 10) : '';
   const read = `${flip ? `<b>Funds flipped to ${side}</b>` : `Funds are <b>${side}</b> ${f(Math.abs(nN))} ${unit}`} (${pctOi == null ? '—' : pc(pctOi, 1)} of OI)${chg != null ? `, <b class="${cls(chg)}">${chg >= 0 ? 'added' : 'cut'} ${f(Math.abs(chg))}</b> this week` : ''}.`;
   /* baseline in the middle only when the year had both net long and net short weeks */
   const W = 520, H = 120, bw = W / nets.length, mx = Math.max(Math.abs(hi), Math.abs(lo), 1), both = hi > 0 && lo < 0, y0 = both ? H / 2 : lo >= 0 ? H - 2 : 2, span = both ? H / 2 - 4 : H - 6;
@@ -4283,7 +4283,7 @@ function boot() {
 }
 </script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(function () {});</script>
-<script>(function () { var V = '57dcc993f8', K = 'v';
+<script>(function () { var V = 'e0f4eb1abe', K = 'v';
   function check() { try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     var n = j && j[K]; if (!n || n === V) return; try { if (sessionStorage.getItem('kediaVer') === n) return; sessionStorage.setItem('kediaVer', n); } catch (e) {}
     (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (x) { return caches.delete(x); })); }) : Promise.resolve())
