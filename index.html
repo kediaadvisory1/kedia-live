@@ -3347,7 +3347,7 @@ function dkStkMetal(R) {
     `<div class="dksh"><span>Shanghai · SHFE stocks, all 7 metals</span></div><div class="dkg3">${dkShfeCard()}</div>` +
     (c3 ? `<div class="dksh"><span>LME cash − 3-month spread</span></div><div class="dkg3 dkpargrid">${c3}${c4}</div>` : '') +
     (c5 ? `<div class="dksh"><span>LME vs Shanghai</span></div><div class="dkg3 dkpargrid">${c5}${c6}</div>` : '') +
-    `<div class="dkm" style="margin-top:6px">LME stock data ${lz ? 'to ' + fmtDate(lz[0]) : '—'} (LME publishes 2 days late) · Shanghai weekly ${sz ? 'to ' + fmtDate(sz[0]) : '—'}${R.shfeOwn ? ' (read by Google from SHFE)' : ''}${cz ? ' · COMEX to ' + fmtDate(cz[0]) : ''} · LME / COMEX via our LME Stocks page.</div>`;
+    `<div class="dkm" style="margin-top:6px">LME stock data ${lz ? 'to ' + fmtDate(lz[0]) : '—'} (${R.own ? 'Westmetall shows the LME stock one day late' : 'LME publishes 2 days late'}) · Shanghai weekly ${sz ? 'to ' + fmtDate(sz[0]) : '—'}${R.shfeOwn ? ' (read by Google from SHFE)' : ''}${cz ? ' · COMEX to ' + fmtDate(cz[0]) : ''}${R.own ? ' · LME stock + prices read by Google (Westmetall); COMEX + cancelled warrants from our LME Stocks page' : ' · via our LME Stocks page'}.</div>`;
 }
 function dkStkArb(R) {                      /* [date, SHFE ÷ LME 3M, premium % after 13% VAT] */
   const fx = R.fx || [], lm = {}; (R.px || []).forEach(r => { if (r[2]) lm[r[0]] = r[2]; });
@@ -3768,7 +3768,7 @@ function dkOil() {
     return dkC('World balance · USDA', `USDA ${esc(U.release || '')} · '000 t`, `<table><thead><tr><th>Palm oil</th>${yrs.map(y => `<th class="n">${yl(y)}</th>`).join('')}<th class="n">Last yr</th></tr></thead><tbody>
       ${line('World output', W2, '028')}${line('Indonesia output', ID, '028')}${line('Malaysia output', MY2, '028')}${line('World exports', W2, '088')}${line('India imports', IN, '057')}${line('India use', IN, '125')}
       ${line('World ending stocks', W2, '176')}${line('World stocks ÷ use', W2, null, true)}${others}</tbody></table>
-      <div class="dkm" style="margin-top:6px">USDA marketing years (palm Oct–Sep). ${ps != null ? `Stocks ÷ use ${yl(palm.last)}: last month ${ps}%. ` : ''}Lower stocks ÷ use = tighter (supportive). From our USDA Balance Sheet job (WASDE, monthly).</div>`); })();
+      <div class="dkm" style="margin-top:6px">USDA marketing years (palm Oct–Sep). ${ps != null ? `Stocks ÷ use ${yl(palm.last)}: last month ${ps}%. ` : ''}Lower stocks ÷ use = tighter (supportive). USDA PSD Online (after each WASDE, monthly), read by Google.</div>`); })();
   /* 10 team-typed blocks */
   const notes = (DK.notes && DK.notes.notes) || [], cl = dkClient();
   const team = DK_OIL_TEAM.map(([id, n, when, url, re]) => { const x = notes.find(y => re.test(y.head || '')); if (!x && cl) return '';
@@ -4288,7 +4288,7 @@ function boot() {
 }
 </script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(function () {});</script>
-<script>(function () { var V = 'c7c870acf6', K = 'v';
+<script>(function () { var V = '434634f78f', K = 'v';
   function check() { try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     var n = j && j[K]; if (!n || n === V) return; try { if (sessionStorage.getItem('kediaVer') === n) return; sessionStorage.setItem('kediaVer', n); } catch (e) {}
     (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (x) { return caches.delete(x); })); }) : Promise.resolve())
