@@ -4008,20 +4008,25 @@ async function dkCardCanvas(card) {
   const n = dkShotName(card), now = new Date(), cb = getComputedStyle(card).backgroundColor;
   const bg = cb && !/^(transparent|rgba\(0, 0, 0, 0\))$/.test(cb) ? cb : (getComputedStyle($('deskView')).backgroundColor || '').replace(/^(transparent|rgba\(0, 0, 0, 0\))$/, '') || getComputedStyle(document.body).backgroundColor || '#ffffff';
   const when = now.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) + ', ' + now.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true });
+  /* 8-Dec-2026 (user: header squeezed, box narrow with empty space): picture at least 640 px wide - a box without a chart is laid out
+     again at that width, at its own height (no grid stretch); header = logo + date on top, full-width title below */
+  const wide = card.querySelector('canvas') ? card.offsetWidth : Math.max(card.offsetWidth, 640); card.setAttribute('data-kshot', '1');
   const body = await html2canvas(card, { scale: 2, backgroundColor: bg, logging: false, useCORS: true,
     /* export rule: no buttons / chart zoom bar / mouse hint in the picture */
     ignoreElements: el => el.classList && (el.classList.contains('dkx') || el.classList.contains('dkctl') || el.classList.contains('dkseg') || el.classList.contains('dkzm')),
-    onclone: doc => { doc.querySelectorAll('.dkc span.dkm').forEach(s => { if (/mouse wheel/.test(s.textContent)) s.remove(); });
+    onclone: doc => { const ck = doc.querySelector('[data-kshot]'); if (ck) Object.assign(ck.style, { width: wide + 'px', maxWidth: 'none', height: 'auto', minHeight: '0', alignSelf: 'start', gridColumn: 'auto' });
+      doc.querySelectorAll('.dkc span.dkm').forEach(s => { if (/mouse wheel/.test(s.textContent)) s.remove(); });
       const st = doc.createElement('style'); st.textContent = '.dkc .bd{max-height:none!important;overflow:visible!important} .dkc{border-radius:0!important}'; doc.head.appendChild(st);
       /* the picture library cannot read color-mix() / color(srgb ...) -> write those colours as plain rgba() in the copy */
       const fix = v => v.replace(/color\(srgb ([\d.e-]+) ([\d.e-]+) ([\d.e-]+)(?: \/ ([\d.e-]+))?\)/g, (m, r, g, b, a) => `rgba(${Math.round(r * 255)},${Math.round(g * 255)},${Math.round(b * 255)},${a == null ? 1 : a})`);
       const w = doc.defaultView; doc.querySelectorAll('.dkc, .dkc *').forEach(el => { const cs = w.getComputedStyle(el);
         ['color', 'background-color', 'border-top-color', 'border-right-color', 'border-bottom-color', 'border-left-color', 'outline-color', 'background-image', 'box-shadow', 'text-decoration-color', 'fill', 'stroke'].forEach(pr => {
           const v = cs.getPropertyValue(pr); if (v && /color\(|color-mix|oklch|oklab/.test(v)) el.style.setProperty(pr, /oklch|oklab|color-mix/.test(fix(v)) ? (pr === 'background-image' || pr === 'box-shadow' ? 'none' : 'transparent') : fix(v), 'important'); }); }); } });
+  card.removeAttribute('data-kshot');
   const W = Math.max(Math.round(body.width / 2), 520);
-  const head = await shotNode(`<div style="background:#ffffff;border-bottom:4px solid #E8A317;padding:12px 18px;display:flex;align-items:center;gap:16px">
-    <img src="${window.KEDIA_LOGO}" style="height:38px"><div style="flex:1"><div style="font-size:19px;font-weight:700;color:#1E2761">${esc(n.com)} – ${esc(n.box)}</div><div style="font-size:12px;color:#B26206">${esc(n.tab)}</div></div>
-    <div style="font-size:13px;color:#4B5563;white-space:nowrap">${when}</div></div>`, W);
+  const head = await shotNode(`<div style="background:#ffffff;border-bottom:4px solid #E8A317;padding:12px 18px">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><img src="${window.KEDIA_LOGO}" style="height:34px"><div style="font-size:12.5px;color:#4B5563;white-space:nowrap">${when}</div></div>
+    <div style="margin-top:8px;font-size:18px;font-weight:700;color:#1E2761;line-height:1.3">${esc(n.com)} – ${esc(n.box)}</div><div style="font-size:12px;color:#B26206">${esc(n.tab)}</div></div>`, W);
   const foot = await shotNode(`<div style="border-top:2px solid #E5E7EB;padding:8px 18px 10px;font-size:12px;color:#4B5563;line-height:1.5">
     <b style="color:#1E2761">${KEDIA_CO}</b> · ${KEDIA_SEBI}<br>For information only, not a buy or sell recommendation.</div>`, W);
   const out = document.createElement('canvas'); out.width = Math.max(body.width, head.width); out.height = head.height + body.height + foot.height;
@@ -4283,7 +4288,7 @@ function boot() {
 }
 </script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(function () {});</script>
-<script>(function () { var V = 'e0f4eb1abe', K = 'v';
+<script>(function () { var V = 'c7c870acf6', K = 'v';
   function check() { try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     var n = j && j[K]; if (!n || n === V) return; try { if (sessionStorage.getItem('kediaVer') === n) return; sessionStorage.setItem('kediaVer', n); } catch (e) {}
     (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (x) { return caches.delete(x); })); }) : Promise.resolve())
