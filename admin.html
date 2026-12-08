@@ -1513,6 +1513,13 @@ async function viewSources() {
 /* ---------- 4-Dec-2026 (user): HOW IT WORKS - the method notes of the Desk view live HERE, not on the client page.
    Rule: every new feature / formula gets a short entry at the TOP of HOWTO (date, title, simple English). All staff can read it. */
 const HOWTO = [
+  { d: '2026-12-08', t: 'Stocks, prices and USDA now read by Google (no PC) · picture header fixed', b: `
+<ul><li><b>Base metals, Stocks &amp; spreads:</b> LME cash and 3-month prices and the LME total stock come from westmetall.com (free tables), read by Google every 2 hours, 3 years kept. Westmetall shows the LME stock at the start of a day, so it is moved back one trading day (= close of the day before).</li>
+<li><b>Shanghai price</b> (busiest contract, settlement) from the SHFE daily file, and <b>USD/CNY</b> from the ECB reference rates (api.frankfurter.dev) - both read by Google. Shanghai premium = SHFE ÷ 1.13 (VAT) ÷ USD/CNY ÷ LME 3M − 1.</li>
+<li><b>Still from the PC copy (LME Stocks page):</b> COMEX stocks and LME cancelled warrants / city split - cmegroup.com and lme.com refuse automatic reading, so Google cannot read them. When the PC is off these two stay at their last day; everything else keeps updating.</li>
+<li><b>USDA world oils</b> (Edible oil drivers): Google reads USDA PSD Online itself twice a day (oilseeds file). India, World (sum of all countries) and the top 2 producers; stocks ÷ use = ending stocks ÷ (domestic use + exports); "last month" = the figure before the newest USDA month.</li>
+<li><b>NCDEX demat stock:</b> the Demat Stock Google copy is now filled by Google itself every hour (NCCL + NCDEX), so this part needs no PC either.</li>
+<li><b>Box pictures (⧉ / ⬇):</b> header is now logo + date on top and the full box name below; a box without a chart is drawn at least 640 px wide with no empty space.</li></ul>` },
   { d: '2026-12-07', t: 'LME funds (base metals) · Shanghai (SHFE) stocks for 7 metals', b: `
 <ul><li><b>Where:</b> Desk view → Data analysis → Open interest (positioning), and Stocks &amp; spreads.</li>
 <li><b>LME funds</b> for Copper, Aluminium, Zinc, Lead, Nickel: same card as the CFTC one. Google reads the LME weekly Commitments of Traders file itself (lme.com, free). LME puts it out on Tuesday with data of the Friday before (a day later around holidays). Positions are in lots. Groups: investment funds, investment firms &amp; banks, other financial, producers &amp; users (commercial). Net = long − short; place in the 1-year range = (net − 1-year low) ÷ (high − low).</li>
@@ -1872,7 +1879,7 @@ function setup() {
 }
 setup();
 </script>
-<script>(function () { var V = '623e362275', K = 'va';
+<script>(function () { var V = '050361866e', K = 'va';
   function check() { try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     var n = j && j[K]; if (!n || n === V) return; try { if (sessionStorage.getItem('kediaVer') === n) return; sessionStorage.setItem('kediaVer', n); } catch (e) {}
     (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (x) { return caches.delete(x); })); }) : Promise.resolve())
