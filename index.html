@@ -512,6 +512,20 @@ body.dkfsOn { overflow: hidden; }
 .kvst span { display: block; font-size: 9.5px; color: var(--dmu); text-transform: uppercase; } .kvst b { font-size: 15px; }
 .kvvd { border: 1px solid var(--dbd); border-left: 4px solid var(--dmu); border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; background: var(--din); line-height: 1.5; }
 .kvvd.up { border-left-color: var(--dup); } .kvvd.dn { border-left-color: var(--ddn); } .kvvd b.big { display: block; font-size: 15px; }
+/* 10-Dec-2026 (user): CLIENT QUERIES tab - staff only (admin, Sales / Service RM, analyst), same work as the back panel */
+.cqk { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+.cqk div { background: var(--din); border: 1px solid var(--dbd); border-radius: 9px; padding: 8px 10px; } .cqk span { display: block; font-size: 9.5px; color: var(--dmu); text-transform: uppercase; letter-spacing: .04em; }
+.cqk b { display: block; font-size: 19px; margin: 2px 0; } .cqk small { color: var(--dmu); font-size: 10.5px; }
+@media (max-width: 900px) { .cqk { grid-template-columns: repeat(3, minmax(0, 1fr)); } } @media (max-width: 520px) { .cqk { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.cqbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; } .cqbar .sp { flex: 1; } .cqbar label { display: flex; gap: 5px; align-items: center; font-size: 12px; cursor: pointer; }
+.cqin { background: var(--din); border: 1px solid var(--dbd); color: inherit; border-radius: 7px; padding: 6px 10px; font: inherit; font-size: 12px; min-width: 220px; }
+.dkbtn.cqnew { background: var(--dgo); color: #10131c; } #cqBox .dkc .bd { max-height: none; }
+#cqBox tr[data-q] { cursor: pointer; } #cqBox tr[data-q]:hover td { background: var(--din); } #cqBox td.cqx { white-space: normal; min-width: 200px; max-width: 360px; }
+.dktag.cqo { color: var(--ddn); } .dktag.cqw { color: #E8A317; } .dktag.cqd { color: var(--dup); } .cqlate { color: var(--ddn); font-weight: 700; }
+.cqtl { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; font-size: 13px; } .cqtl span { display: block; font-size: 11px; color: #6B7280; } @media (max-width: 560px) { .cqtl { grid-template-columns: 1fr; } }
+.cqseg { display: inline-flex; border: 1px solid #CDD2DE; border-radius: 8px; overflow: hidden; margin-bottom: 8px; } .cqseg button { border: 0; background: #fff; padding: 7px 14px; font: inherit; font-size: 12.5px; font-weight: 700; color: #4B5563; cursor: pointer; } .cqseg button.on { background: #1E2761; color: #fff; }
+.cqcl { max-height: 220px; overflow: auto; border: 1px solid #CDD2DE; border-radius: 9px; margin-top: 4px; } .cqcl div { padding: 7px 10px; cursor: pointer; border-bottom: 1px solid #F0F1F5; font-size: 13px; }
+.cqcl div:hover { background: #FBF0D2; } .cqcl span { display: block; font-size: 11.5px; color: #6B7280; } .cqta { width: 100%; padding: 10px 12px; border: 1px solid #CDD2DE; border-radius: 9px; font: inherit; }
 .kvev { display: grid; grid-template-columns: 54px minmax(0, 1fr); gap: 6px; padding: 7px 0; border-bottom: 1px solid var(--dgr); } .kvev:last-child { border-bottom: 0; }
 .kvev .t { font-weight: 800; } .kvev.past { opacity: .62; }
 #deskView .kvg td.nw, #deskView .kvg th.nw { white-space: nowrap; }
@@ -2552,8 +2566,9 @@ const DK_PM_SYMS = ['TVC:GOLD', 'TVC:SILVER', 'FX:USDINR', 'FX_IDC:USDCNY', 'AME
    sub-tabs (fewer tabs); agri: Seasonality + Weather + Drivers & outlook = Data analysis; "What is live" = admin login only */
 const dkTabs = k => dkIsME(k)
   ? [['ov', 'Overview'], ['ch', 'Chart & curve'], ['rt', 'Opportunities']].concat(DK_STK.includes(k) ? [['sk', /CRUDE|GAS/.test(k) ? 'Inventories' : DK_PM[k] ? 'Stocks & flows' : 'Stocks & spreads']] : [])
-    .concat([['an', 'Data analysis'], ['nw', 'News'], ['kc', 'KEDIA View'], ['ab', 'What is live']])
-  : [['ov', 'Overview'], ['ch', 'Chart & curve'], ['rt', 'Spot & basis'], ['da', 'Arrivals & trade'], ['dm', 'Demat stock'], ['an', 'Data analysis'], ['nw', 'News'], ['kc', 'KEDIA View'], ['ab', 'What is live']];
+    .concat([['an', 'Data analysis'], ['nw', 'News'], ['kc', 'KEDIA View']], dkStaff() ? [['cq', cqTabName()]] : [], [['ab', 'What is live']])
+  : [['ov', 'Overview'], ['ch', 'Chart & curve'], ['rt', 'Spot & basis'], ['da', 'Arrivals & trade'], ['dm', 'Demat stock'], ['an', 'Data analysis'], ['nw', 'News'], ['kc', 'KEDIA View']]
+    .concat(dkStaff() ? [['cq', cqTabName()]] : [], [['ab', 'What is live']]);     /* 10-Dec-2026 (user): Client queries = staff only */
 /* 6-Dec-2026 (user): CPO / edible oils get "Edible oil drivers" first; staff get "Sources" last (team source links + automatic sources) */
 const HTTPS = 'https:' + '/' + '/';           /* no double slash in the page script (Google cuts it there) */
 const DK_OIL = ['CPO', 'SOYOIL', 'SUNOIL', 'COTWASOIL'];
@@ -2746,7 +2761,131 @@ function dkBody() {
   if (t === 'da') return me ? dkDa() : dkArr();
   if (t === 'nw') return dkNews();
   if (t === 'kc') return dkCalls();
+  if (t === 'cq') return dkStaff() ? '<div id="cqBox">' + dkWait + '</div>' : dkOv();
   return dkAdmin() ? dkAbout() : dkOv();
+}
+/* 10-Dec-2026 (user): CLIENT QUERIES tab - the back panel's "Client queries" on the main page, for staff only: admin, Sales RM, Service RM,
+   technical analyst. Clients never get the tab, and Google refuses every qa_ call from a client login anyway (Auth.gs: back-panel roles only).
+   Same rules as the back panel: analyst = view questions; RM = own clients' service issues; admin = all, can assign. */
+const dkStaff = () => !AUTH_ON || !!(ME && ['admin', 'rm', 'analyst'].includes(ME.role));
+const CQ = { d: null, t: 0, busy: false, type: 'view', st: 'open', mine: false, q: '', cl: null };
+let cqApi = o => authCall(Object.assign({ token: TOKEN }, o));        /* let: a test page can swap it */
+const cqOpen = q => q.Status === 'Open' || q.Status === 'In progress';
+const cqAge = q => { const t = Date.parse(String(q.Updated || q.Created).replace(' ', 'T') + '+05:30'); return isNaN(t) ? 0 : (Date.now() - t) / 3600000; };
+const cqRole = () => (CQ.d && CQ.d.me && CQ.d.me.role) || (ME && ME.role) || 'admin';
+const cqMine = q => { const n = (CQ.d && CQ.d.me && CQ.d.me.name) || (ME && ME.name), r = cqRole(); return (!!n && q.Assigned === n) || (r === 'analyst' && q.Assigned === 'Research desk') || (r === 'admin' && q.Assigned === 'Admins'); };
+const cqT = s => { const m = /^(\d{4})-(\d\d)-(\d\d)[ T](\d\d:\d\d)/.exec(String(s || '')); return m ? `${+m[3]} ${MON[+m[2] - 1]} · ${m[4]}` : esc(s || '—'); };
+const cqWait = h => h < 1 ? Math.round(h * 60) + ' min' : h < 48 ? h.toFixed(0) + ' h' : Math.round(h / 24) + ' days';
+const cqPill = s => `<span class="dktag ${s === 'Resolved' || s === 'Closed' ? 'cqd' : s === 'Waiting for client' ? 'cqw' : 'cqo'}" style="margin:0">${esc(s)}</span>`;
+const cqTabName = () => 'Client queries' + (CQ.d && CQ.d.queries ? ` (${CQ.d.queries.filter(cqOpen).length})` : '');
+async function cqCall(o) {
+  let r; try { r = await cqApi(o); } catch (e) { throw new Error('Could not reach KEDIA – check the internet and try again.'); }
+  if (!r || !r.ok) { const m = (r && r.error) || 'Something went wrong.'; if (/LOGIN_REQUIRED|LOGGED_IN_ELSEWHERE/.test(m)) authErr(new Error(m)); throw new Error(m); }
+  return r;
+}
+function cqTabCount() { const a = document.querySelector('#deskView .dknav a[data-dt="cq"]'); if (a) a.textContent = cqTabName(); }
+async function cqReload() { const r = await cqCall({ action: 'qa_list' }); CQ.d = r; CQ.t = Date.now(); cqDraw(); cqTabCount(); }
+function cqStart(force) {
+  if (CQ.d && !force && Date.now() - CQ.t < 60000) { cqDraw(); return; }
+  if (CQ.busy) return; CQ.busy = true;
+  cqCall({ action: 'qa_list' }).then(r => { CQ.d = r; }).catch(e => { CQ.d = { err: e.message }; })
+    .finally(() => { CQ.busy = false; CQ.t = Date.now(); cqDraw(); cqTabCount(); });
+}
+function cqDraw() {
+  const box = $('cqBox'), d = CQ.d; if (!box || !d) return;
+  if (d.err) { box.innerHTML = dkC('Client queries', '', `<div class="dkm">${/no login on the PC/.test(d.err) ? 'Client queries open on the Google page and in the app after login. This PC copy has no login.' : esc(d.err)}</div>
+    <div style="margin-top:8px"><button class="dkbtn" data-cq="ref">↻ Try again</button></div>`); box.querySelector('[data-cq="ref"]').onclick = () => cqStart(true); return; }
+  const isAn = cqRole() === 'analyst'; if (isAn) CQ.type = 'view';
+  const all = d.queries || [], vis = all.filter(q => q.Type === CQ.type), n = f => vis.filter(f).length, q0 = CQ.q.trim().toLowerCase(), isV = CQ.type === 'view';
+  const stF = { open: cqOpen, wait: q => q.Status === 'Waiting for client', done: q => q.Status === 'Resolved' || q.Status === 'Closed', all: () => true }[CQ.st];
+  const list = vis.filter(q => stF(q) && (!CQ.mine || cqMine(q)) && (!q0 || [q.ID, q.Name, q.Email, q.Subject, q.Commodity, q.Category].join(' ').toLowerCase().includes(q0)));
+  const fa = vis.filter(q => q['First answer']).map(q => (Date.parse(q['First answer'].replace(' ', 'T')) - Date.parse(q.Created.replace(' ', 'T'))) / 3600000).filter(x => x >= 0);
+  const avg = fa.length ? fa.reduce((a, b) => a + b, 0) / fa.length : null, late = q => cqOpen(q) && cqAge(q) > (q.Type === 'view' ? 0.5 : 24);
+  const kind = isV ? 'view questions' : 'service issues';
+  const kp = [['Open', n(cqOpen), kind + ' to answer'], ['Late', n(late), 'over ' + (isV ? '30 minutes' : '24 hours')], ['Waiting for client', n(q => q.Status === 'Waiting for client'), 'we replied'],
+    ['Resolved', n(q => q.Status === 'Resolved' || q.Status === 'Closed'), 'all time'], ['Average first answer', avg == null ? '—' : avg < 1 ? Math.round(avg * 60) + ' min' : avg.toFixed(1) + ' h', 'time to first reply'], ['Total', vis.length, kind]];
+  const oc = t => all.filter(q => q.Type === t && cqOpen(q)).length;
+  const rows = list.length ? list.map(q => { const h = cqAge(q);
+    return `<tr data-q="${esc(q.ID)}"><td><b class="dkgold">${esc(q.ID)}</b></td><td><b>${esc(q.Name)}</b><br><span class="dkm">${esc(q.Email)}</span></td>
+      <td>${q.Type === 'view' ? `<b>${esc(q.Commodity)}</b><br><span class="dkm">${esc(q.Horizon)}</span>` : esc(q.Category)}</td><td class="cqx">${esc(q.Subject)}</td>
+      <td>${cqPill(q.Status)}${q.Shared === 'yes' ? '<br><span class="dkm">shared with all</span>' : ''}</td><td>${esc(q.Assigned)}</td>
+      <td>${cqOpen(q) ? `<span class="${late(q) ? 'cqlate' : 'dkm'}">${cqWait(h)}</span>` : '—'}</td><td class="dkm">${cqT(q.Updated)}</td></tr>`; }).join('')
+    : '<tr><td colspan="8"><div class="dkm" style="padding:10px 0">No queries here.</div></td></tr>';
+  box.innerHTML = `<div class="cqk">${kp.map(([l, v, s]) => `<div><span>${l}</span><b${l === 'Late' && v ? ' class="cqlate"' : ''}>${v}</b><small>${s}</small></div>`).join('')}</div>` +
+    dkC(isAn ? 'View questions' : 'Client queries', 'staff only · ' + (isAn ? 'research desk' : cqRole() === 'admin' ? 'admin' : 'your clients'),
+      `<div class="cqbar">${isAn ? '' : `<div class="dksub" style="margin:0"><button data-cqt="view" class="${isV ? 'on' : ''}">📈 View questions (${oc('view')})</button><button data-cqt="service" class="${isV ? '' : 'on'}">🛠 Service issues (${oc('service')})</button></div>`}
+        <span class="sp"></span><button class="dkbtn" data-cq="ref">↻ Refresh</button><button class="dkbtn cqnew" data-cq="new">+ New query</button></div>
+      <div class="cqbar"><div class="dksub" style="margin:0">${[['open', 'Open'], ['wait', 'Waiting for client'], ['done', 'Resolved'], ['all', 'All']].map(([v, l]) => `<button data-cqs="${v}" class="${CQ.st === v ? 'on' : ''}">${l}</button>`).join('')}</div>
+        <label><input type="checkbox" id="cqMine"${CQ.mine ? ' checked' : ''}> Only mine</label><span class="sp"></span><input id="cqQ" class="cqin" type="search" placeholder="Search client, question, ID" value="${esc(CQ.q)}"></div>
+      <table><thead><tr><th>ID</th><th>Client</th><th>${isV ? 'Commodity · time frame' : 'About'}</th><th>Question</th><th>Status</th><th>With</th><th>Waiting</th><th>Last update</th></tr></thead><tbody>${rows}</tbody></table>`);
+  box.querySelectorAll('[data-cqt]').forEach(b => b.onclick = () => { CQ.type = b.dataset.cqt; cqDraw(); });
+  box.querySelectorAll('[data-cqs]').forEach(b => b.onclick = () => { CQ.st = b.dataset.cqs; cqDraw(); });
+  box.querySelector('[data-cq="ref"]').onclick = () => cqStart(true);
+  box.querySelector('[data-cq="new"]').onclick = cqNew;
+  $('cqMine').onchange = e => { CQ.mine = e.target.checked; cqDraw(); };
+  $('cqQ').oninput = e => { CQ.q = e.target.value; const p = e.target.selectionStart; cqDraw(); const i = $('cqQ'); i.focus(); i.setSelectionRange(p, p); };
+  box.querySelectorAll('tr[data-q]').forEach(tr => tr.onclick = () => cqShow(tr.dataset.q));
+}
+function cqShow(id) {
+  const q = ((CQ.d && CQ.d.queries) || []).find(x => x.ID === id); if (!q) return;
+  const c = q.client || {}, act = q.canAct, isV = q.Type === 'view', role = cqRole(), isAdm = role === 'admin', isAn = role === 'analyst';
+  const msg = m => `<div style="padding:8px 10px;border-radius:9px;${m.kind === 'note' ? 'background:#F1F2F6;border:1px dashed #CDD2DE' : m.role === 'user' ? 'background:#F4F6FA' : 'background:#FBF0D2'}">
+      <div style="font-size:11px;color:#6B7280">${m.kind === 'note' ? '🔒 Team note · ' : ''}${esc(m.by || m.email)} · ${cqT(m.t)}</div><div style="font-size:13px;white-space:pre-wrap">${esc(m.text)}</div></div>`;
+  myBox(qHead((isV ? '📈 ' : '🛠 ') + esc(q.ID) + ' · ' + esc(q.Name), (isV ? 'View · ' + esc(q.Commodity) + ' · ' + esc(q.Horizon) : 'Service · ' + esc(q.Category)) + ' · ' + esc(q.Status) + ' · with ' + esc(q.Assigned)) +
+    `<div class="mybd"><div class="mysec"><div class="st">Client</div><div class="cqtl">
+        <div><span>Email</span>${esc(q.Email)}</div><div><span>Mobile</span>${esc(c.mobile || '—')}</div>${isAn ? '' : `<div><span>Plan</span>${esc(c.plan || '—')}</div>`}<div><span>City</span>${esc(c.city || '—')}</div>
+        <div><span>Sales / Service RM</span>${esc(c.srm || '—')} / ${esc(c.vrm || '—')}</div><div><span>Asked on</span>${cqT(q.Created)}</div></div></div>
+      <div class="mysec"><div class="st">Conversation</div><div style="display:grid;gap:6px">${(q.msgs || []).map(msg).join('')}</div></div>` +
+    (act ? `<div class="mysec"><div class="st">Reply</div><div class="cqseg" id="cqKind"><button type="button" data-k="msg" class="on">Answer</button><button type="button" data-k="note">Team note</button></div>
+        <textarea id="cqTx" class="cqta" rows="5" placeholder="${isV ? 'Your view: trend, levels, what to watch…' : 'Write to the client…'}"></textarea>
+        <div class="cqtl" style="margin-top:10px"><div class="afield"><label>Status</label><select id="cqStS"><option value="">${isV ? 'Auto (Resolved after a reply)' : 'Auto (Waiting for client after a reply)'}</option>${['Open', 'In progress', 'Waiting for client', 'Resolved', 'Closed'].map(s => `<option>${s}</option>`).join('')}</select></div>
+          ${isAdm ? `<div class="afield"><label>Assign to</label><select id="cqAs"><option value="">— keep: ${esc(q.Assigned)} —</option><option>Research desk</option><option>Admins</option>${(CQ.d.team || []).map(t => `<option value="${esc(t.n)}">${esc(t.n)} (${t.r === 'rm' ? 'RM' : t.r === 'analyst' ? 'Analyst' : 'Admin'})</option>`).join('')}</select></div>` : ''}</div>
+        ${isV && (isAdm || isAn) ? `<label style="display:flex;gap:8px;align-items:center;font-size:13px;cursor:pointer;margin-top:8px"><input type="checkbox" id="cqSh"${q.Shared === 'yes' ? ' checked' : ''}> Mark as a good answer</label>` : ''}
+        <button class="abtn" id="cqGo" style="margin-top:12px">Send / save</button></div>`
+      : `<div class="mysec" style="font-size:13px;color:#4B5563">${isV ? 'View questions are answered by the research desk. You can read them for your clients.' : 'Only the RM of this client or an admin can answer.'}</div>`) + '</div>');
+  if (!act) return;
+  let kind = 'msg';
+  $('cqKind').querySelectorAll('button').forEach(b => b.onclick = () => { kind = b.dataset.k; $('cqKind').querySelectorAll('button').forEach(o => o.classList.toggle('on', o === b)); });
+  $('cqGo').onclick = async () => {
+    const b = $('cqGo'), text = $('cqTx').value.trim(), st = $('cqStS').value, asg = $('cqAs') ? $('cqAs').value : '', sh = $('cqSh') ? $('cqSh').checked : null;
+    if (!text && !st && !asg && (sh === null || sh === (q.Shared === 'yes'))) { toast('Write a reply or change something first.'); return; }
+    b.disabled = true; b.textContent = 'Saving…';
+    try { await cqCall({ action: 'qa_act', id: q.ID, text, kind, status: st || undefined, assign: asg || undefined, shared: sh === null ? undefined : sh });
+      toast(text && kind === 'msg' ? 'Answer saved' : 'Saved'); await cqReload(); cqShow(q.ID); }
+    catch (e) { toast(e.message); b.disabled = false; b.textContent = 'Send / save'; } };
+}
+async function cqNew() {
+  const isAn = cqRole() === 'analyst', ks = Object.keys(CFG), def = DK.ck && CFG[DK.ck] ? DK.ck : ks[0];
+  myBox(qHead('➕ New query for a client', 'For a question that came by phone, WhatsApp or in person') + `<div class="mybd"><div class="mysec" style="display:grid;gap:12px">
+      <div class="afield"><label>Client – type name, mobile or email, then click the client</label><input id="cqC" placeholder="e.g. Ajay or 9320…" autocomplete="off"><div class="cqcl" id="cqL" style="display:none"></div>
+        <div id="cqPick" style="font-size:12.5px;color:#6B7280;margin-top:5px">${CQ.cl ? 'No client chosen yet.' : 'Loading clients…'}</div></div>
+      <div class="afield"><label>Type</label><select id="cqTy"><option value="service"${isAn ? '' : ' selected'}>🛠 Service issue</option><option value="view"${isAn ? ' selected' : ''}>📈 View question</option></select></div>
+      <div class="afield" id="cqCatF"><label>About</label><select id="cqCat">${Q_CATS.map(c => `<option>${c}</option>`).join('')}</select></div>
+      <div class="afield" id="cqComF"><label>Commodity</label><select id="cqCom">${ks.map(k => `<option value="${k}"${k === def ? ' selected' : ''}>${esc(CFG[k].tab)}</option>`).join('')}</select></div>
+      <div class="afield" id="cqHzF"><label>Time frame</label><select id="cqHz">${Q_HZ.map(h => `<option>${h}</option>`).join('')}</select></div>
+      <div class="afield"><label>Question / problem</label><textarea id="cqX" class="cqta" rows="4"></textarea></div>
+      <button class="abtn" id="cqAdd">Add query</button></div></div>`);
+  const ty = () => { const v = $('cqTy').value === 'view'; $('cqCatF').style.display = v ? 'none' : ''; $('cqComF').style.display = $('cqHzF').style.display = v ? '' : 'none'; };
+  $('cqTy').onchange = ty; ty();
+  if (!CQ.cl) { try { const r = await cqCall({ action: 'qa_clients' }); CQ.cl = r.clients || []; } catch (e) { CQ.cl = null; if ($('cqPick')) $('cqPick').textContent = e.message; return; } if ($('cqPick')) $('cqPick').textContent = 'No client chosen yet.'; }
+  if (!$('cqC')) return;
+  let picked = null; const cl = CQ.cl, norm = v => String(v || '').toLowerCase().trim(), dg = v => String(v || '').replace(/\D/g, '');
+  const setPick = u => { picked = u; $('cqPick').innerHTML = u ? `✅ <b>${esc(u.Name)}</b> · ${esc(u.Mobile || '—')} · ${esc(u.Email)}` : 'No client chosen yet.'; };
+  const one = v => { const q = norm(v), d = dg(v); if (!q) return null; const h = cl.filter(u => norm(u.Email) === q || (d.length >= 10 && dg(u.Mobile).slice(-10) === d.slice(-10)) || norm(u.Name) === q); return h.length === 1 ? h[0] : null; };
+  const drawL = () => { const q = norm($('cqC').value), d = dg($('cqC').value), L = cl.filter(u => !q || norm(u.Name).includes(q) || norm(u.Email).includes(q) || (d.length >= 3 && dg(u.Mobile).includes(d))).slice(0, 50);
+    $('cqL').innerHTML = L.length ? L.map(u => `<div data-e="${esc(u.Email)}"><b>${esc(u.Name)}</b><span>${esc(u.Mobile || '')} · ${esc(u.Email)}</span></div>`).join('') : '<div style="cursor:default">No client found – check the spelling</div>';
+    $('cqL').style.display = ''; };
+  $('cqC').onfocus = drawL; $('cqC').oninput = () => { drawL(); setPick(one($('cqC').value)); };
+  $('cqC').onblur = () => setTimeout(() => { if ($('cqL')) $('cqL').style.display = 'none'; }, 150);
+  $('cqL').onmousedown = e => { const el = e.target.closest('[data-e]'); if (!el) return; e.preventDefault(); const u = cl.find(x => x.Email === el.dataset.e); $('cqC').value = u.Name; setPick(u); $('cqL').style.display = 'none'; };
+  $('cqAdd').onclick = async () => {
+    const b = $('cqAdd'), t = $('cqX').value.trim(), v = $('cqTy').value === 'view';
+    if (!picked) { toast('Type the client name or mobile and click the client in the list.'); return; }
+    if (t.length < 5) { toast('Write the question.'); return; }
+    b.disabled = true; b.textContent = 'Adding…';
+    try { const j = await cqCall({ action: 'qa_new', email: picked.Email.toLowerCase(), type: $('cqTy').value, text: t, subject: t.slice(0, 140), category: v ? '' : $('cqCat').value, commodity: v ? CFG[$('cqCom').value].tab : '', horizon: v ? $('cqHz').value : '' });
+      toast('Query ' + j.id + ' added – with ' + j.assigned); $('myWrap').classList.add('hide'); CQ.type = $('cqTy').value; CQ.st = 'open'; await cqReload(); }
+    catch (e) { toast(e.message); b.disabled = false; b.textContent = 'Add query'; } };
 }
 /* 5-Dec-2026 (user): DATA ANALYSIS tab - sub-tabs instead of many top tabs */
 function dkAnalysis() {
@@ -4190,6 +4329,7 @@ let dkAlMo = null;
 function dkAfter() {                       /* draw the charts placed in this view + wire the small controls */
   const el = $('deskView');
   dkJump(); dkAlignNums(); dkCardBtns();
+  if ($('cqBox')) cqStart();                 /* 10-Dec-2026: Client queries tab (staff only) */
   if (!dkAlMo && window.MutationObserver) { let tm = 0; dkAlMo = new MutationObserver(() => { clearTimeout(tm); tm = setTimeout(() => { dkAlignNums(); dkCardBtns(); }, 60); }); dkAlMo.observe(el, { childList: true, subtree: true });
     el.addEventListener('click', e => { const b = e.target.closest('.dkx button'); if (!b) return; e.preventDefault(); e.stopPropagation(); dkCardShot(b); }, true); }
   el.querySelectorAll('[data-rng]').forEach(b => { if (b.tagName === 'BUTTON') b.onclick = () => { DK.rng = b.dataset.rng; dkRender(); }; });
@@ -4429,7 +4569,7 @@ function boot() {
 }
 </script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(function () {});</script>
-<script>(function () { var V = '49f1772174', K = 'v';
+<script>(function () { var V = '41e42b7792', K = 'v';
   function check() { try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     var n = j && j[K]; if (!n || n === V) return; try { if (sessionStorage.getItem('kediaVer') === n) return; sessionStorage.setItem('kediaVer', n); } catch (e) {}
     (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (x) { return caches.delete(x); })); }) : Promise.resolve())
