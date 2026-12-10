@@ -2855,10 +2855,11 @@ function cqShow(id) {
 }
 async function cqNew() {
   const isAn = cqRole() === 'analyst', ks = Object.keys(CFG), def = DK.ck && CFG[DK.ck] ? DK.ck : ks[0];
+  const dv = isAn || CQ.type !== 'service';        /* 10-Dec-2026 (user): Type = the tab open outside (View questions first by default) */
   myBox(qHead('➕ New query for a client', 'For a question that came by phone, WhatsApp or in person') + `<div class="mybd"><div class="mysec" style="display:grid;gap:12px">
       <div class="afield"><label>Client – type name, mobile or email, then click the client</label><input id="cqC" placeholder="e.g. Ajay or 9320…" autocomplete="off"><div class="cqcl" id="cqL" style="display:none"></div>
         <div id="cqPick" style="font-size:12.5px;color:#6B7280;margin-top:5px">${CQ.cl ? 'No client chosen yet.' : 'Loading clients…'}</div></div>
-      <div class="afield"><label>Type</label><select id="cqTy"><option value="service"${isAn ? '' : ' selected'}>🛠 Service issue</option><option value="view"${isAn ? ' selected' : ''}>📈 View question</option></select></div>
+      <div class="afield"><label>Type</label><select id="cqTy"><option value="view"${dv ? ' selected' : ''}>📈 View question</option><option value="service"${dv ? '' : ' selected'}>🛠 Service issue</option></select></div>
       <div class="afield" id="cqCatF"><label>About</label><select id="cqCat">${Q_CATS.map(c => `<option>${c}</option>`).join('')}</select></div>
       <div class="afield" id="cqComF"><label>Commodity</label><select id="cqCom">${ks.map(k => `<option value="${k}"${k === def ? ' selected' : ''}>${esc(CFG[k].tab)}</option>`).join('')}</select></div>
       <div class="afield" id="cqHzF"><label>Time frame</label><select id="cqHz">${Q_HZ.map(h => `<option>${h}</option>`).join('')}</select></div>
@@ -2880,8 +2881,8 @@ async function cqNew() {
     $('cqL').style.display = L.length ? '' : 'none'; };              /* nothing found = the red line under the box says why */
   setPick(null);
   $('cqC').onfocus = drawL; $('cqC').oninput = () => { drawL(); setPick(one($('cqC').value)); };
-  $('cqC').onblur = () => setTimeout(() => { if ($('cqL')) $('cqL').style.display = 'none'; }, 150);
   $('cqL').onmousedown = e => { const el = e.target.closest('[data-e]'); if (!el) return; e.preventDefault(); const u = cl.find(x => x.Email === el.dataset.e); $('cqC').value = u.Name; setPick(u); $('cqL').style.display = 'none'; };
+  $('cqC').onblur = () => setTimeout(() => { if ($('cqL')) $('cqL').style.display = 'none'; }, 150);
   $('cqAdd').onclick = async () => {
     const b = $('cqAdd'), t = $('cqX').value.trim(), v = $('cqTy').value === 'view';
     if (!picked) { const h = hits($('cqC').value); if ($('cqC').value.trim() && h.length === 1) { $('cqC').value = h[0].Name; setPick(h[0]); } }     /* only one client fits what was typed = take it */
@@ -4531,7 +4532,7 @@ function boot() {
 }
 </script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(function () {});</script>
-<script>(function () { var V = '68569f06dc', K = 'v';
+<script>(function () { var V = 'b9e536c3f2', K = 'v';
   function check() { try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     var n = j && j[K]; if (!n || n === V) return; try { if (sessionStorage.getItem('kediaVer') === n) return; sessionStorage.setItem('kediaVer', n); } catch (e) {}
     (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (x) { return caches.delete(x); })); }) : Promise.resolve())
