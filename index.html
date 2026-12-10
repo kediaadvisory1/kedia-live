@@ -3983,9 +3983,8 @@ function kvLeft() {
   const seg = `<div class="dksub" style="margin-bottom:8px">${segs.map(k => `<button data-kvs="${k}" class="${k === DK.kvs ? 'on' : ''}">${kvSegName(k, me)[0]} <span style="font-weight:400;opacity:.8">· ${all.filter(x => kvSeg(x) === k).length}</span></button>`).join('')}</div>`;
   const rows = L.slice(0, 15).map(x => { const st = String(x.st || '').toLowerCase(), lab = st === 'target' ? 'Target' : st === 'stoploss' ? 'Stop loss' : 'Closed', m = mv(x), t = cls(m);
     return `<tr><td style="white-space:normal"><b class="${String(x.act).toUpperCase() === 'SELL' ? 'dn' : 'up'}">${esc(x.act || '')}</b> ${esc(x.sc || '')}<br><span class="dkm">${kvDay(x.cd || x.d)}</span></td><td class="n">${kvPx(x.entry)}</td><td class="n">${kvPx(x.cp)}</td><td class="n"><span class="dktag ${t}" style="margin:0">${lab}</span></td></tr>`; }).join('');
-  const closedCard = dkC('Closed calls · ' + nm, kvSegName(DK.kvs, me)[1], seg + (L.length ? `<div class="kvst"><div><span>Calls</span><b>${L.length}</b></div><div><span>Hit rate</span><b>${Math.round(win / L.length * 100)}%</b></div><div><span>Avg move</span><b class="${cls(avg)}">${pc(avg)}</b></div></div>
-    <table><thead><tr><th>Call · closed</th><th class="n">Entry</th><th class="n">Exit</th><th class="n">Result</th></tr></thead><tbody>${rows}</tbody></table>
-    <div class="dkm" style="margin-top:6px">${L.length > 15 ? 'Latest 15 shown. ' : ''}Figures cover the ${L.length} closed ${kvSegName(DK.kvs, me)[0].toLowerCase()} calls in the last upload${old ? ' (since ' + fmtDate(old) + ')' : ''}. Move = price change from entry to exit in the call's direction. Hit rate = calls closed in profit.</div>`
+  const closedCard = dkC('Closed calls · ' + nm, kvSegName(DK.kvs, me)[1], seg + (L.length ? `<table><thead><tr><th>Call · closed</th><th class="n">Entry</th><th class="n">Exit</th><th class="n">Result</th></tr></thead><tbody>${rows}</tbody></table>     <!-- 10-Dec (user): no Calls / Hit rate / Avg move boxes, no figures note -->
+    ${L.length > 15 ? '<div class="dkm" style="margin-top:6px">Latest 15 shown.</div>' : ''}`
     : `<div class="dkm">No closed ${kvSegName(DK.kvs, me)[0].toLowerCase()} call for this commodity in the last upload.</div>`)
     + `<div class="dkm" style="margin-top:6px;font-size:10.5px">${me ? 'Metals & energy: Intraday = INTRAMETEN · Mid-term = METEN (carry) · Long term = LTCOMMODITY' : 'Agri: Intraday = AGROTECH · Mid-term = HARVEST (carry) · Long term = LTCOMMODITY'}</div>`);
   return [openCard, closedCard];
@@ -4430,7 +4429,7 @@ function boot() {
 }
 </script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(function () {});</script>
-<script>(function () { var V = 'caa068ab56', K = 'v';
+<script>(function () { var V = '49f1772174', K = 'v';
   function check() { try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     var n = j && j[K]; if (!n || n === V) return; try { if (sessionStorage.getItem('kediaVer') === n) return; sessionStorage.setItem('kediaVer', n); } catch (e) {}
     (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (x) { return caches.delete(x); })); }) : Promise.resolve())
