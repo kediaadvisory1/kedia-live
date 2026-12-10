@@ -2566,9 +2566,9 @@ const DK_PM_SYMS = ['TVC:GOLD', 'TVC:SILVER', 'FX:USDINR', 'FX_IDC:USDCNY', 'AME
    sub-tabs (fewer tabs); agri: Seasonality + Weather + Drivers & outlook = Data analysis; "What is live" = admin login only */
 const dkTabs = k => dkIsME(k)
   ? [['ov', 'Overview'], ['ch', 'Chart & curve'], ['rt', 'Opportunities']].concat(DK_STK.includes(k) ? [['sk', /CRUDE|GAS/.test(k) ? 'Inventories' : DK_PM[k] ? 'Stocks & flows' : 'Stocks & spreads']] : [])
-    .concat([['an', 'Data analysis'], ['nw', 'News'], ['kc', 'KEDIA View']], dkStaff() ? [['cq', cqTabName()]] : [], [['ab', 'What is live']])
+    .concat([['an', 'Data analysis'], ['nw', 'News'], ['kc', 'KEDIA View']], dkStaff() ? [['cq', cqTabName()]] : [])
   : [['ov', 'Overview'], ['ch', 'Chart & curve'], ['rt', 'Spot & basis'], ['da', 'Arrivals & trade'], ['dm', 'Demat stock'], ['an', 'Data analysis'], ['nw', 'News'], ['kc', 'KEDIA View']]
-    .concat(dkStaff() ? [['cq', cqTabName()]] : [], [['ab', 'What is live']]);     /* 10-Dec-2026 (user): Client queries = staff only */
+    .concat(dkStaff() ? [['cq', cqTabName()]] : []);     /* 10-Dec-2026 (user): Client queries = staff only */
 /* 6-Dec-2026 (user): CPO / edible oils get "Edible oil drivers" first; staff get "Sources" last (team source links + automatic sources) */
 const HTTPS = 'https:' + '/' + '/';           /* no double slash in the page script (Google cuts it there) */
 const DK_OIL = ['CPO', 'SOYOIL', 'SUNOIL', 'COTWASOIL'];
@@ -2711,13 +2711,13 @@ function dkRender() {
   el.classList.toggle('lt', DK.th === 'light');
   /* 4-Dec-2026 (main page): commodities outside the user's plan stay in the list with a 🔒 (click = lock card), like the old menu */
   const ks = Object.keys(S).filter(k => CFG[k] && (DK.grp === 'ME' ? dkIsME(k) : !dkIsME(k)) && (DESK_MAIN || !locked(k)));
-  const cli = !dkAdmin(), LK = DK.lockK, g = dkG(), tabs = dkTabs(DK.ck).filter(t => !(cli && t[0] === 'ab'));     /* 5-Dec-2026 (user): "What is live" = admin login only */
+  const cli = !dkAdmin(), LK = DK.lockK, g = dkG(), tabs = dkTabs(DK.ck);     /* 10-Dec-2026 (user): "What is live" moved to the back panel (admins) - not on the main page */
   /* 5-Dec-2026 (user): agri = groups (Spices, Oilseeds, Pulses, Guar ...) -> the group's commodities -> tabs */
   const agG = DK.grp === 'AG' ? dkAgGroupOf(LK || DK.ck) : null, agGs = agG ? DK_AGG.map(([n, l]) => [n, ks.filter(k => l.includes(k) || (n === 'Cotton, sugar & others' && !DK_AGG.some(x => x[1].includes(k))))]).filter(x => x[1].length) : [];
   const ks2 = agG ? ((agGs.find(x => x[0] === agG) || agGs[0] || [0, []])[1]) : ks;
   if (!tabs.some(t => t[0] === DK.tab)) DK.tab = 'ov';
   el.innerHTML = `<div class="dktop"><div><h2>${esc(CFG[LK || DK.ck].tab)} <em>· Desk view</em></h2><div class="st" id="dkStat">${LK ? 'not in your plan' : dkStat()}</div></div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap">${DESK_MAIN ? '<button class="dkbtn" data-dk="spot">NCDEX Spot (all)</button>' : ''}<button class="dkbtn" data-dk="theme">◐ ${DK.th === 'dark' ? 'Light' : 'Dark'}</button>${cli ? '' : `<button class="dkbtn${DK.tab === 'ab' ? ' on' : ''}" data-dk="ab">What is live?</button>`}</div></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">${DESK_MAIN ? '<button class="dkbtn" data-dk="spot">NCDEX Spot (all)</button>' : ''}<button class="dkbtn" data-dk="theme">◐ ${DK.th === 'dark' ? 'Light' : 'Dark'}</button></div></div>
     <div class="dkgrp"><button class="dkbtn${DK.grp === 'ME' ? ' on' : ''}" data-grp="ME">Metals &amp; energy</button><button class="dkbtn${DK.grp === 'AG' ? ' on' : ''}" data-grp="AG">Agri</button></div>
     ${agG ? `<div class="dkgchips">${agGs.map(([n, l]) => `<button data-agg="${esc(n)}" class="${n === agG ? 'on' : ''}">${esc(n)}<em>${l.length}</em></button>`).join('')}</div>` : ''}
     <div class="dkchips">${ks2.map(k => locked(k) ? `<button class="dkchip lk${k === LK ? ' on' : ''}" data-lk="${k}" title="Not in your plan"><i>${esc(dkSym(k))}</i>${esc(CFG[k].tab)} 🔒</button>`
@@ -2726,7 +2726,6 @@ function dkRender() {
     <div id="dkBody">${LK ? dkLockCard(LK) : DK.L ? dkBody() : dkWait}</div>
     <div class="dkm" style="margin-top:12px;font-size:10px">KEDIA ADVISORY · Kedia Stocks and Commodities Research Pvt Ltd · SEBI Research Analyst INH000006156. Analytical views only, not a buy / sell recommendation. Derived figures are marked.</div>`;
   el.querySelector('[data-dk="theme"]').onclick = () => { DK.th = DK.th === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('kediaDeskTheme', DK.th); } catch (e) {} dkRender(); };
-  const ab = el.querySelector('[data-dk="ab"]'); if (ab) ab.onclick = () => { DK.tab = 'ab'; dkRender(); };
   const sp = el.querySelector('[data-dk="spot"]'); if (sp) sp.onclick = () => { location.hash = '#spot'; };
   const addr = k => { if (DESK_MAIN) try { history.replaceState(null, '', '#' + k.toLowerCase()); } catch (e) {} };     /* link / reload opens the same commodity */
   el.querySelectorAll('[data-grp]').forEach(b => b.onclick = () => { DK.grp = b.dataset.grp; const inG = k => CFG[k] && (DK.grp === 'ME' ? dkIsME(k) : !dkIsME(k));
@@ -2762,7 +2761,7 @@ function dkBody() {
   if (t === 'nw') return dkNews();
   if (t === 'kc') return dkCalls();
   if (t === 'cq') return dkStaff() ? '<div id="cqBox">' + dkWait + '</div>' : dkOv();
-  return dkAdmin() ? dkAbout() : dkOv();
+  return dkOv();
 }
 /* 10-Dec-2026 (user): CLIENT QUERIES tab - the back panel's "Client queries" on the main page, for staff only: admin, Sales RM, Service RM,
    technical analyst. Clients never get the tab, and Google refuses every qa_ call from a client login anyway (Auth.gs: back-panel roles only).
@@ -2870,17 +2869,23 @@ async function cqNew() {
   if (!CQ.cl) { try { const r = await cqCall({ action: 'qa_clients' }); CQ.cl = r.clients || []; } catch (e) { CQ.cl = null; if ($('cqPick')) $('cqPick').textContent = e.message; return; } if ($('cqPick')) $('cqPick').textContent = 'No client chosen yet.'; }
   if (!$('cqC')) return;
   let picked = null; const cl = CQ.cl, norm = v => String(v || '').toLowerCase().trim(), dg = v => String(v || '').replace(/\D/g, '');
-  const setPick = u => { picked = u; $('cqPick').innerHTML = u ? `✅ <b>${esc(u.Name)}</b> · ${esc(u.Mobile || '—')} · ${esc(u.Email)}` : 'No client chosen yet.'; };
+  /* 10-Dec-2026 (user: "query not coming"): say how many clients are in the list and why a number is not found (team logins are not clients; an RM sees own clients only) */
+  const rmOnly = cqRole() === 'rm', none = `No client with this name / mobile. Team logins (admin, RM, analyst) are not clients${rmOnly ? ', and you see only your own clients' : ''}. Add the person as a client in the back panel (Subscribers List) first.`;
+  const hits = v => { const q = norm(v), d = dg(v); return cl.filter(u => !q || norm(u.Name).includes(q) || norm(u.Email).includes(q) || (d.length >= 3 && dg(u.Mobile).includes(d.length >= 10 ? d.slice(-10) : d))); };
+  const setPick = u => { picked = u; const v = $('cqC').value.trim();
+    $('cqPick').innerHTML = u ? `✅ <b>${esc(u.Name)}</b> · ${esc(u.Mobile || '—')} · ${esc(u.Email)}` : v && !hits(v).length ? `<span style="color:#B42318">${none}</span>` : `No client chosen yet · ${cl.length} client${cl.length === 1 ? '' : 's'} in your list.`; };
   const one = v => { const q = norm(v), d = dg(v); if (!q) return null; const h = cl.filter(u => norm(u.Email) === q || (d.length >= 10 && dg(u.Mobile).slice(-10) === d.slice(-10)) || norm(u.Name) === q); return h.length === 1 ? h[0] : null; };
-  const drawL = () => { const q = norm($('cqC').value), d = dg($('cqC').value), L = cl.filter(u => !q || norm(u.Name).includes(q) || norm(u.Email).includes(q) || (d.length >= 3 && dg(u.Mobile).includes(d))).slice(0, 50);
-    $('cqL').innerHTML = L.length ? L.map(u => `<div data-e="${esc(u.Email)}"><b>${esc(u.Name)}</b><span>${esc(u.Mobile || '')} · ${esc(u.Email)}</span></div>`).join('') : '<div style="cursor:default">No client found – check the spelling</div>';
-    $('cqL').style.display = ''; };
+  const drawL = () => { const L = hits($('cqC').value).slice(0, 50);
+    $('cqL').innerHTML = L.map(u => `<div data-e="${esc(u.Email)}"><b>${esc(u.Name)}</b><span>${esc(u.Mobile || '')} · ${esc(u.Email)}</span></div>`).join('');
+    $('cqL').style.display = L.length ? '' : 'none'; };              /* nothing found = the red line under the box says why */
+  setPick(null);
   $('cqC').onfocus = drawL; $('cqC').oninput = () => { drawL(); setPick(one($('cqC').value)); };
   $('cqC').onblur = () => setTimeout(() => { if ($('cqL')) $('cqL').style.display = 'none'; }, 150);
   $('cqL').onmousedown = e => { const el = e.target.closest('[data-e]'); if (!el) return; e.preventDefault(); const u = cl.find(x => x.Email === el.dataset.e); $('cqC').value = u.Name; setPick(u); $('cqL').style.display = 'none'; };
   $('cqAdd').onclick = async () => {
     const b = $('cqAdd'), t = $('cqX').value.trim(), v = $('cqTy').value === 'view';
-    if (!picked) { toast('Type the client name or mobile and click the client in the list.'); return; }
+    if (!picked) { const h = hits($('cqC').value); if ($('cqC').value.trim() && h.length === 1) { $('cqC').value = h[0].Name; setPick(h[0]); } }     /* only one client fits what was typed = take it */
+    if (!picked) { const h = hits($('cqC').value); toast(!$('cqC').value.trim() ? 'Type the client name or mobile first.' : h.length ? 'More than one client fits – click the right client in the list.' : 'No client with this name / mobile – see the red line under the box.'); if (h.length) drawL(); return; }
     if (t.length < 5) { toast('Write the question.'); return; }
     b.disabled = true; b.textContent = 'Adding…';
     try { const j = await cqCall({ action: 'qa_new', email: picked.Email.toLowerCase(), type: $('cqTy').value, text: t, subject: t.slice(0, 140), category: v ? '' : $('cqCat').value, commodity: v ? CFG[$('cqCom').value].tab : '', horizon: v ? $('cqHz').value : '' });
@@ -4197,50 +4202,7 @@ function kvRight() {
   const pvCard = dkC("Today's levels · pivot", 'live · same for every time frame', `<div id="kvPiv">${dkWait}</div>`);
   return [pvCard, evCard];
 }
-function dkAbout() {
-  const L = (a, b, c) => `<tr><td>${a}</td><td class="${b === 'Live now' ? 'dkok' : b === 'Team input' ? 'dkman' : 'dkwip'}">${b}</td><td>${c}</td></tr>`;
-  return `<div class="dkg3">${dkC('What is live in this Desk view', 'same Google data as the app', `<table class="dkmap"><thead><tr><th>Part of your sample</th><th>Status</th><th>Where it comes from / what is needed</th></tr></thead><tbody>
-    ${L('Prices, snapshot tiles, hero', 'Live now', 'Google web app (TradingView quotes + MCX / NCDEX), every 30 s')}
-    ${L('Charts (MCX + international)', 'Live now', 'Our daily bars in Google + today\'s live session')}
-    ${L('Technical rating, levels, momentum', 'Live now', 'OUR technicals (same as Commodity Live) + TradingView daily rating')}
-    ${L('Performance, 1W / 1M / YTD table', 'Live now', 'Daily bars of every market')}
-    ${L('Futures curve, OI profile, volume, family, spreads', 'Live now', 'Live MCX / NCDEX contract quotes')}
-    ${L('Parity & arbitrage desk (MCX vs landed, MCX vs COMEX, COMEX vs spot / LME, near vs next)', 'Live now', 'Derived from live prices + 60-day history; reads are analytical')}
-    ${L('Time frames 1m…Monthly (chart), 1H…Monthly (technicals, levels, momentum)', 'Live now', 'Google / PC intraday series (MCX intraday = TradingView login bars)')}
-    ${L('Desk summary', 'Live now', 'Auto read of trend, RSI, pivots, parity, OI, calls')}
-    ${L('Base metals arbitrage', 'Live now', 'LME-linked + Shanghai + MCX (Google)')}
-    ${L('Read-across (60-day link)', 'Live now', 'Daily bars of the other markets')}
-    ${L('Economic data', 'Live now', 'TradingView calendar in Google')}
-    ${L('News + filters', 'Live now', 'Google News + back panel News settings')}
-    ${L('KEDIA calls', 'Live now', 'Back panel → Upload website data')}
-    ${L('Agri: arrivals, trade, crop weather, spot & basis', 'Live now', 'Agmarknet, TradeStat, Open-Meteo, NCDEX spot (Google)')}
-    ${L('OI per contract + read (fresh buying / selling, short covering, long unwinding)', 'Live now', 'Google saves the closing OI of every contract each day (from 4-Dec)')}
-    ${L('OI history 7 / 15 / 30 days', 'Next step', 'Builds up from the daily OI Google now saves')}
-    ${L('Funds positioning (CFTC COT)', 'Live now', 'CFTC public data in Google, weekly')}
-    ${L('Stocks tab: LME / SHFE / COMEX stocks, LME cash-3M spread, LME vs Shanghai (base metals)', 'Live now', 'Google reads our LME Stocks Google copy every hour (PC page pushes after each run)')}
-    ${L('Stocks tab: US crude, Cushing, gasoline, diesel, natural gas storage', 'Live now', 'EIA weekly data, read by Google every 2 hours (no PC)')}
-    ${L('Gold / silver: COMEX registered + eligible stocks', 'Live now', 'CME data via our LME Stocks Google copy (PC page pushes it), read by Google every hour')}
-    ${L('Gold / silver: SHFE Shanghai stocks + Shanghai price', 'Live now', 'www.shfe.com.cn daily report, read by Google every hour (no PC)')}
-    ${L('Gold / silver: LBMA London vault holdings', 'Live now (monthly)', 'LBMA Excel file, checked by Google once a day (no PC)')}
-    ${L('Gold / silver: India imports by month + top countries', 'Live now (monthly)', 'Commerce Ministry (TradeStat Google copy, updates itself)')}
-    ${L('Gold / silver: COMEX delivery stress, East vs West premium, miners vs metal', 'Live now', 'TradingView prices + open interest, SHFE prices, worked out on the page')}
-    ${L('Gold / silver: MCX vault stock', 'Not possible', 'MCXCCL blocks every automatic reader ("Access Denied"); only a real Chrome on the PC can open it')}
-    ${L('Seasonality (all commodities)', 'Live now', 'Worked out from the same daily / monthly prices as the old page')}
-    ${L('Agri: Crop &amp; market brief on the Overview (weather, arrivals, trade, NCDEX stock, season)', 'Live now', 'Worked out on the page from the same Google data')}
-    ${L('Agri: full mandi arrivals (7 / 30 days vs last year and 5-year normal, weekly table, states, daily chart)', 'Live now', 'Agmarknet, read by Google every day (no PC); every agri tab except CPO (imported, no mandi)')}
-    ${L('Agri: full exports / imports (read, tiles, 12 months, countries, 3-year chart)', 'Live now', 'Commerce Ministry (TradeStat Google copy, updates itself)')}
-    ${L('Agri: NCDEX demat (warehouse) stock, fresh booking, stock vs OI, by location', 'Live now', 'NCCL daily reports via our Demat Stock Google copy (PC job 9:25 / 19:30 pushes it), read by Google every hour')}
-    ${L('Agri: full crop weather (every district, rain vs normal, temperatures, 7 / 15 / 30 days)', 'Live now', 'Open-Meteo forecast + ECMWF outlook, Google (no PC)')}
-    ${L('Agri: exports / imports for Groundnut, Sesame, Isabgol, Bajra, Cotton Wash Oil, Guar Korma, Yellow Peas', 'Live now', 'HS codes downloaded once from the PC (4-Dec); Google adds every new month by itself')}
-    ${L('Agri: crop weather for CPO / imported oils', 'Not possible', 'Palm oil is grown in Malaysia / Indonesia, not in Indian districts')}
-    ${L('IEA monthly oil stocks', 'Team input', 'No free IEA data feed → type the monthly figure in Desk notes')}
-    ${L('MCX margins', 'Next step', 'Send the desk margin file to Google daily')}
-    ${L('Decision board, highlights', 'Live now', 'Back panel → Desk notes (admins / analysts type points with date + source)')}
-    ${L('FedWatch, ETF tonnes, CME margins, PBoC', 'Team input', 'No free live feed → typed in Desk notes (or paid feed)')}
-    ${L('News impact tag (supportive / pressure), pins, own tags', 'Team input', 'Tagged by the team on the page, saved in Google')}
-    ${L('Reports tab (PDF pages)', 'Next step', 'Our existing Download PDF / report pages can be linked here')}
-    </tbody></table>`, 'wide')}</div>`;
-}
+/* 10-Dec-2026 (user): dkAbout ("What is live") moved to the back panel - admin.html #live */
 /* 5-Dec-2026 (user): one more line under the tabs listing the sections / cards of the open tab - click = jump straight to it */
 function dkJump() {
   const body = $('dkBody'); if (!body) return; const old = $('dkJump'); if (old) old.remove();
@@ -4569,7 +4531,7 @@ function boot() {
 }
 </script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(function () {});</script>
-<script>(function () { var V = '41e42b7792', K = 'v';
+<script>(function () { var V = '68569f06dc', K = 'v';
   function check() { try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     var n = j && j[K]; if (!n || n === V) return; try { if (sessionStorage.getItem('kediaVer') === n) return; sessionStorage.setItem('kediaVer', n); } catch (e) {}
     (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (x) { return caches.delete(x); })); }) : Promise.resolve())
