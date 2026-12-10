@@ -1513,6 +1513,13 @@ async function viewSources() {
 /* ---------- 4-Dec-2026 (user): HOW IT WORKS - the method notes of the Desk view live HERE, not on the client page.
    Rule: every new feature / formula gets a short entry at the TOP of HOWTO (date, title, simple English). All staff can read it. */
 const HOWTO = [
+  { d: '2026-12-10', t: 'KEDIA View tab (was KEDIA calls) - calls · technical view · today', b: `
+<ul><li><b>Left - KEDIA calls:</b> open calls all together (type label, entry, stop loss, target). "Now" = price move from the entry to the live price of the same futures contract (matched by expiry month on the MCX / NCDEX curve); options and other contracts show "—". Closed calls in 3 parts: <b>Intraday</b> = INTRAMETEN / AGROTECH, <b>Mid-term</b> (carry) = METEN / HARVEST, <b>Long term</b> = LTCOMMODITY; "Options &amp; other" shows only when such calls exist (OPTIONCOM ...).</li>
+<li><b>Closed call figures:</b> Move = price change from entry to exit in the call's direction (the upload's P/L column is % on margin and has odd rows, e.g. GOLD$). Hit rate = calls closed with a plus move. Average move = simple average. Only the calls in the last back panel upload are counted.</li>
+<li><b>Middle - technical view:</b> 30 min (two 15-minute bars joined), 1 hour, 2 hour, 4 hour, Daily. Trend = price above both the 20 and 50 bar averages = Up, below both = Down, else Sideways. RSI 14. View = our 9-signal verdict (same as Technical rating). S1 / S2 / R1 / R2 = classic pivots of the last finished bar (same as Key levels).</li>
+<li><b>The one-line read:</b> 3 or more time frames Buy (and more than Sell) = Positive bias; 3 or more Sell = Negative bias; else Mixed. Levels quoted = the nearest 1-hour pivot levels below / above the price (Daily when there is no intraday). Marked "auto read from the charts - not a KEDIA call".</li>
+<li><b>Chart with levels:</b> candles of the chosen time frame with R2 / R1 / Pivot / S1 / S2 drawn as dashed lines.</li>
+<li><b>Right - today:</b> team alerts (Desk notes, last 2 days), today's economic data (out = faded, with the actual and impact; not yet out = impact if at the forecast; no data today = the next 3), agri crop weather (7 days) and mandi arrivals, and the near-month expiry when it is within 7 days. News: newest 8 (last 2 days when there are 4 or more); Positive / Negative = headline words (rise, gain / fall, slip ...), a quick guide only.</li></ul>` },
   { d: '2026-12-08', t: 'Stocks, prices and USDA now read by Google (no PC) · picture header fixed', b: `
 <ul><li><b>Base metals, Stocks &amp; spreads:</b> LME cash and 3-month prices and the LME total stock come from westmetall.com (free tables), read by Google every 2 hours, 3 years kept. Westmetall shows the LME stock at the start of a day, so it is moved back one trading day (= close of the day before).</li>
 <li><b>Shanghai price</b> (busiest contract, settlement) from the SHFE daily file, and <b>USD/CNY</b> from the ECB reference rates (api.frankfurter.dev) - both read by Google. Shanghai premium = SHFE ÷ 1.13 (VAT) ÷ USD/CNY ÷ LME 3M − 1.</li>
@@ -1879,7 +1886,7 @@ function setup() {
 }
 setup();
 </script>
-<script>(function () { var V = '050361866e', K = 'va';
+<script>(function () { var V = '42bb72dae2', K = 'va';
   function check() { try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     var n = j && j[K]; if (!n || n === V) return; try { if (sessionStorage.getItem('kediaVer') === n) return; sessionStorage.setItem('kediaVer', n); } catch (e) {}
     (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (x) { return caches.delete(x); })); }) : Promise.resolve())
