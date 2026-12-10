@@ -512,7 +512,6 @@ body.dkfsOn { overflow: hidden; }
 .kvvd.up { border-left-color: var(--dup); } .kvvd.dn { border-left-color: var(--ddn); } .kvvd b.big { display: block; font-size: 15px; }
 .kvev { display: grid; grid-template-columns: 54px minmax(0, 1fr); gap: 6px; padding: 7px 0; border-bottom: 1px solid var(--dgr); } .kvev:last-child { border-bottom: 0; }
 .kvev .t { font-weight: 800; } .kvev.past { opacity: .62; }
-#deskView tr[data-kvtf] { cursor: pointer; } #deskView tr.kvsel td { background: var(--din); font-weight: 800; }
 #deskView .kvg td.nw, #deskView .kvg th.nw { white-space: nowrap; }
 @media (max-width: 620px) { .dkrat2 { grid-template-columns: 1fr; } .dkrat2 > div + div { border-left: 0; padding-left: 0; border-top: 1px solid var(--dgr); padding-top: 10px; } .dkheat table { font-size: 9.5px; } }
 @media (max-width: 560px) { .dktiles[style*="repeat(3"] { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
@@ -2477,7 +2476,7 @@ const DK_ME = ['GOLD', 'SILVER', 'CRUDEOIL', 'NATURALGAS', 'COPPER', 'ZINC', 'AL
 const DK_SYM = { GOLD: 'Au', SILVER: 'Ag', COPPER: 'Cu', ZINC: 'Zn', LEAD: 'Pb', NICKEL: 'Ni', ALUMINIUM: 'Al', CRUDEOIL: 'CL', NATURALGAS: 'NG' };
 const DK = { ck: null, tab: 'ov', grp: 'ME', L: null, fut: [], intl: [], peers: {}, news: null, eco: null, calls: null, arr: null, w: null, trade: null, arb: null,
   rng: '6M', ty: 'c', nwCat: 'all', nwQ: '', charts: [], timer: 0, seq: 0, at: 0, th: 'dark',
-  ser: {}, ctf: 'D', ttf: 'D', ltf: 'D', mtf: 'D', tsrc: 'fut', rseq: 0, kvs: 'i', kvtf: '60', par: { duty: null, us: 4.5, inr: 7, band: 1.5 } };
+  ser: {}, ctf: 'D', ttf: 'D', ltf: 'D', mtf: 'D', tsrc: 'fut', rseq: 0, kvs: 'i', par: { duty: null, us: 4.5, inr: 7, band: 1.5 } };
 try { DK.th = localStorage.getItem('kediaDeskTheme') || (DESK_MAIN ? 'light' : 'dark'); } catch (e) {}     /* main page: light like the old page; ◐ switches */
 try { Object.assign(DK.par, JSON.parse(localStorage.getItem('kediaDeskPar') || '{}')); } catch (e) {}
 /* 4-Dec-2026 (user): time frames like the old page - chart 1m..Monthly, technicals / levels / momentum 1H..Monthly (MCX ₹ or international $) */
@@ -3943,8 +3942,8 @@ function dkNewsPane() { const p = $('dkNwPane'); if (p) p.innerHTML = dkNewsPane
    (1) KEDIA calls - open calls all together; closed calls in 3 parts: Intraday (INTRAMETEN / AGROTECH), Mid-term carry (METEN / HARVEST),
        Long term (LTCOMMODITY) (+ "Options & other" only when such calls exist), each with calls / hit rate / average result;
    (2) technical view on 30 min / 1 hour / 2 hour / 4 hour / Daily - trend, RSI 14, our verdict, pivot levels of the last finished bar,
-       a one-line read and a chart with the levels drawn on it (30 min = two 15-minute bars joined);
-   (3) today - team alerts, economic data (metals / energy) or weather + arrivals (agri), near expiry, and the news with a price tone */
+       and a one-line read (30 min = two 15-minute bars joined) - see the 2nd-look note below;
+   (3) today - team alerts, economic data (metals / energy) or weather + arrivals (agri), near expiry; (2nd look) one common pivot box on top, no news box */
 const KV_TF = [['30', '30 min'], ['60', '1 hour'], ['120', '2 hour'], ['240', '4 hour'], ['D', 'Daily']];
 const kvSeg = c => { const t = String(c.type || '').toUpperCase().trim(); return /^(INTRA|AGROTECH)/.test(t) ? 'i' : /^(METEN|HARVEST)/.test(t) ? 'm' : /^LT/.test(t) ? 'l' : 'o'; };
 const kvSegName = (k, me) => ({ i: ['Intraday', me ? 'INTRAMETEN' : 'AGROTECH'], m: ['Mid-term', me ? 'METEN · carry' : 'HARVEST · carry'], l: ['Long term', 'LTCOMMODITY'], o: ['Options & other', 'OPTIONCOM and others'] })[k];
@@ -3993,47 +3992,53 @@ function kvBase(b, tf) {                    /* last FINISHED bar (same rule as K
   else if (tf === 'D' && DK.tsrc === 'fut') { const today = dstr(g.update_time + IST), prev = b.filter(x => dstr(x.time) < today); base = prev[prev.length - 1] || base; }
   return base;
 }
+/* 10-Dec-2026 (user, 2nd look): no chart, no pivots per time frame (Google builds 1H / 2H / 4H on clock hours, so early in the day every
+   "last finished bar" was the same 9:00-9:30 bar = the same levels in every row). Now: ONE common pivot box (classic, from the last full
+   day) in the Today column, and more technicals per time frame - trend, RSI, MACD, Bollinger place, Choppiness, verdict */
 function kvMid() {
-  if (!KV_TF.some(x => x[0] === DK.kvtf)) DK.kvtf = '60';
-  const n = KV_TF.find(x => x[0] === DK.kvtf)[1], rng = { '30': '5D', '60': '5D', '120': '1M', '240': '1M', D: '6M' }[DK.kvtf];
-  return dkC('What the charts say · ' + esc(CFG[DK.ck].tab), 'live · our technicals', dkSrcSeg() + `<div id="kvVerdict">${dkWait}</div><div id="kvTfTbl"></div>`)
-    + dkC('Chart with levels · ' + n, 'live · candles + pivot levels', dkSeg('kvtf', KV_TF, DK.kvtf) + `<div class="dkch" data-chart="${DK.tsrc}" data-tf="${DK.kvtf}" data-rng="${rng}" data-lv="1"></div><div id="kvLv" style="margin-top:8px"></div>`);
+  return dkC('What the charts say · ' + esc(CFG[DK.ck].tab), 'live · our technicals', dkSrcSeg() + `<div id="kvVerdict">${dkWait}</div><div id="kvTfTbl"></div>`);
 }
 async function kvFill() {
   const my = DK.rseq, out = [], g = dkG(), I = S[DK.ck].intl, q = I && DK.L.quotes[I.sym];
-  for (const [tf, n] of KV_TF) { const b = await dkSer(DK.tsrc, tf); if (my !== DK.rseq) return;
+  const D = await dkSer(DK.tsrc, 'D'); if (my !== DK.rseq) return;
+  const live = DK.tsrc === 'fut' ? (g && g.close ? g.close : (D.length ? D[D.length - 1].c : null)) : (q && q.lp ? q.lp : (D.length ? D[D.length - 1].c : null));
+  for (const [tf, n] of KV_TF) { const b = tf === 'D' ? D : await dkSer(DK.tsrc, tf); if (my !== DK.rseq) return;
     if (!b || b.length < 30) { out.push({ tf, n, none: 1 }); continue; }
-    const c = b.map(x => x.c), last = c.length - 1, price = DK.tsrc === 'fut' ? (g && g.close ? g.close : c[last]) : (q && q.lp ? q.lp : c[last]);
-    const s20 = sma(c, 20)[last], s50 = sma(c, 50)[last], r = rsi(c)[last], v = verdictOf(techRows(b)), base = kvBase(b, tf), P = base ? pivots(base.h, base.l, base.c) : null;
+    const c = b.map(x => x.c), last = c.length - 1, price = c[last];
+    const s20 = sma(c, 20)[last], s50 = sma(c, 50)[last], r = rsi(c)[last], v = verdictOf(techRows(b)), M = macd(c), B = bb(c), ch = chop(b)[last];
     const tr = s20 == null || s50 == null ? ['—', 'na'] : price > s20 && price > s50 ? ['Up', 'up'] : price < s20 && price < s50 ? ['Down', 'dn'] : ['Sideways', 'na'];
-    out.push({ tf, n, tr, r, v, P, price }); }
+    const md = M.m[last] == null || M.sig[last] == null ? ['—', 'na'] : M.m[last] > M.sig[last] ? ['Bullish', 'up'] : ['Bearish', 'dn'];
+    const pb = B.up[last] == null || B.up[last] === B.lo[last] ? null : (price - B.lo[last]) / (B.up[last] - B.lo[last]);
+    const bp = pb == null ? ['—', 'na'] : pb > 1 ? ['Above top', 'dn'] : pb > 0.8 ? ['Near top', 'na'] : pb < 0 ? ['Below bottom', 'up'] : pb < 0.2 ? ['Near bottom', 'na'] : ['Middle', 'na'];
+    const cp = ch == null ? ['—', 'na'] : ch < 38.2 ? ['Trending', 'up'] : ch > 61.8 ? ['Choppy', 'dn'] : ['Normal', 'na'];
+    out.push({ tf, n, tr, r, v, md, bp, cp, ch }); }
   if (!$('kvTfTbl')) return;
+  /* one common pivot: classic levels from the last FULL day (high, low, close) - same levels for every time frame */
+  const base = D.length > 2 ? kvBase(D, 'D') : null, P = base ? pivots(base.h, base.l, base.c) : null;
   const ok = out.filter(x => !x.none), up = ok.filter(x => x.v[1] === 'up').length, dn = ok.filter(x => x.v[1] === 'dn').length;
-  const lvTf = ok.find(x => x.tf === '60') || ok.find(x => x.tf === 'D') || ok[0];
   let vd = '';
-  if (lvTf && lvTf.P) { const P = lvTf.P, pr = lvTf.price, lv = [['S3', P.S3], ['S2', P.S2], ['S1', P.S1], ['Pivot', P.P], ['R1', P.R1], ['R2', P.R2], ['R3', P.R3]];
-    const below = lv.filter(x => x[1] < pr).reverse(), above = lv.filter(x => x[1] > pr), wh = lvTf.n.toLowerCase(), f = v => dkFmt(v);
-    const s1 = below[0], s2 = below[1], r1 = above[0], r2 = above[1];
-    const pos = up >= 3 && up > dn, neg = dn >= 3 && dn > up;
+  if (ok.length) { const pos = up >= 3 && up > dn, neg = dn >= 3 && dn > up, f = v => dkFmt(v);
+    const lv = P ? [['S3', P.S3], ['S2', P.S2], ['S1', P.S1], ['Pivot', P.P], ['R1', P.R1], ['R2', P.R2], ['R3', P.R3]] : [];
+    const below = live == null ? [] : lv.filter(x => x[1] < live).reverse(), above = live == null ? [] : lv.filter(x => x[1] > live), s1 = below[0], s2 = below[1], r1 = above[0], r2 = above[1];
     const head = pos ? ['Positive bias', 'up'] : neg ? ['Negative bias', 'dn'] : ['Mixed – no clear side', 'na'];
-    const txt = pos ? `${up} of ${ok.length} time frames say buy.${s1 ? ` Buy on dips near ${f(s1[1])}${s2 ? `, stop below ${f(s2[1])}` : ''} (${wh} ${s1[0]}${s2 ? ' / ' + s2[0] : ''}).` : ''}${r1 ? ` Above ${f(r1[1])} the next level is ${r2 ? f(r2[1]) : 'open'}.` : ''}`
-      : neg ? `${dn} of ${ok.length} time frames say sell.${r1 ? ` Sell on rise near ${f(r1[1])}${r2 ? `, stop above ${f(r2[1])}` : ''} (${wh} ${r1[0]}${r2 ? ' / ' + r2[0] : ''}).` : ''}${s1 ? ` Below ${f(s1[1])} the next level is ${s2 ? f(s2[1]) : 'open'}.` : ''}`
-      : `${up} buy · ${dn} sell · ${ok.length - up - dn} neutral.${s1 && r1 ? ` Range ${f(s1[1])} – ${f(r1[1])} (${wh} levels); a move out of it sets the next direction.` : ''}`;
+    const txt = pos ? `${up} of ${ok.length} time frames say buy.${s1 ? ` Buy on dips near ${f(s1[1])} (${s1[0]})${s2 ? `, stop below ${f(s2[1])} (${s2[0]})` : ''}.` : ''}${r1 ? ` Above ${f(r1[1])} (${r1[0]}) the next level is ${r2 ? f(r2[1]) + ' (' + r2[0] + ')' : 'open'}.` : ''}`
+      : neg ? `${dn} of ${ok.length} time frames say sell.${r1 ? ` Sell on rise near ${f(r1[1])} (${r1[0]})${r2 ? `, stop above ${f(r2[1])} (${r2[0]})` : ''}.` : ''}${s1 ? ` Below ${f(s1[1])} (${s1[0]}) the next level is ${s2 ? f(s2[1]) + ' (' + s2[0] + ')' : 'open'}.` : ''}`
+      : `${up} buy · ${dn} sell · ${ok.length - up - dn} neutral.${s1 && r1 ? ` Range ${f(s1[1])} (${s1[0]}) – ${f(r1[1])} (${r1[0]}); a move out of it sets the next direction.` : ''}`;
     vd = `<div class="kvvd ${head[1]}"><b class="big ${head[1]}">${head[0]}</b>${txt}</div>`; }
-  $('kvVerdict').innerHTML = vd || (ok.length ? '' : '<div class="dkm">Not enough bars yet for this price.</div>');
-  $('kvTfTbl').innerHTML = `<table><thead><tr><th>Time frame</th><th>Trend</th><th class="n">RSI</th><th class="n">S2</th><th class="n">S1</th><th class="n">R1</th><th class="n">R2</th><th>View</th></tr></thead><tbody>${out.map(x => x.none
-      ? `<tr data-kvtf="${x.tf}" class="${x.tf === DK.kvtf ? 'kvsel' : ''}"><td class="nw">${x.n}</td><td colspan="7" class="na">${S[DK.ck].spotOnly || DK.tsrc === 'spot' ? 'one price a day – no intraday' : 'not enough bars'}</td></tr>`
-      : `<tr data-kvtf="${x.tf}" class="${x.tf === DK.kvtf ? 'kvsel' : ''}"><td class="nw">${x.n}</td><td class="${x.tr[1]}"><b>${x.tr[0]}</b></td><td class="n">${x.r == null ? '—' : x.r.toFixed(0)}</td><td class="n">${x.P ? dkFmt(x.P.S2) : '—'}</td><td class="n">${x.P ? dkFmt(x.P.S1) : '—'}</td><td class="n">${x.P ? dkFmt(x.P.R1) : '—'}</td><td class="n">${x.P ? dkFmt(x.P.R2) : '—'}</td><td class="nw"><span class="dktag ${x.v[1]}">${x.v[0]}</span></td></tr>`).join('')}</tbody></table>
-    <div class="dkm" style="margin-top:6px">S / R = support / resistance: pivot levels of the last finished bar of each time frame. Trend = price vs the 20 and 50 bar averages. RSI above 60 = strong, below 40 = weak. View = our 9-signal technical verdict. Click a row to see its chart. Auto read from the charts – not a KEDIA call.</div>`;
-  const sel = out.find(x => x.tf === DK.kvtf);
-  if ($('kvLv') && sel && sel.P) { const pr = sel.price, rows = [['R2', sel.P.R2], ['R1', sel.P.R1], ['Pivot', sel.P.P], ['Price now', pr], ['S1', sel.P.S1], ['S2', sel.P.S2]].sort((a, b) => b[1] - a[1]);
-    $('kvLv').innerHTML = `<table><tbody>${rows.map(r2 => r2[0] === 'Price now' ? `<tr style="font-weight:800;background:var(--din)"><td>Price now</td><td class="n">${dkFmt(pr)}</td><td></td></tr>`
-      : `<tr><td class="${r2[0][0] === 'R' ? 'dn' : r2[0][0] === 'S' ? 'up' : ''}">${r2[0]}</td><td class="n">${dkFmt(r2[1])}</td><td class="n ${cls(r2[1] / pr - 1)}">${pc((r2[1] / pr - 1) * 100)}</td></tr>`).join('')}</tbody></table>`; }
-}
-const KV_UPW = /\b(rise|rises|rose|rising|gain|gains|gained|jump|jumps|jumped|surge|surges|surged|rally|rallies|rallied|firm|firms|firmer|higher|climb|climbs|climbed|soar|soars|soared|rebound|rebounds|rebounded|record high|advance|advances|up)\b/i;
-const KV_DNW = /\b(fall|falls|fell|falling|slip|slips|slipped|drop|drops|dropped|decline|declines|declined|slump|slumps|slumped|plunge|plunges|plunged|lower|weak|weaker|weakens|down|ease|eases|eased|slide|slides|tumble|tumbles|sink|sinks|retreat|retreats|loses|lose)\b/i;
-const kvTone = t => { const u = KV_UPW.test(t), d = KV_DNW.test(t); return u && !d ? ['Positive', 'up'] : d && !u ? ['Negative', 'dn'] : ['Neutral', 'na']; };
-function kvRight() {
+  $('kvVerdict').innerHTML = vd || '<div class="dkm">Not enough bars yet for this price.</div>';
+  const cell = a => `<td class="nw ${a[1]}">${a[0]}</td>`;
+  $('kvTfTbl').innerHTML = `<table><thead><tr><th>Time frame</th><th>Trend</th><th class="n">RSI</th><th>MACD</th><th>Bollinger</th><th>Choppiness</th><th>View</th></tr></thead><tbody>${out.map(x => x.none
+      ? `<tr><td class="nw">${x.n}</td><td colspan="6" class="na">${S[DK.ck].spotOnly || DK.tsrc === 'spot' ? 'one price a day – no intraday' : 'not enough bars'}</td></tr>`
+      : `<tr><td class="nw"><b>${x.n}</b></td>${cell(x.tr)}<td class="n ${x.r == null ? '' : x.r > 60 ? 'up' : x.r < 40 ? 'dn' : ''}">${x.r == null ? '—' : x.r.toFixed(0)}</td>${cell(x.md)}${cell(x.bp)}<td class="nw ${x.cp[1]}">${x.cp[0]}${x.ch == null ? '' : ` <span class="dkm">${x.ch.toFixed(0)}</span>`}</td><td class="nw"><span class="dktag ${x.v[1]}">${x.v[0]}</span></td></tr>`).join('')}</tbody></table>
+    <div class="dkm" style="margin-top:6px;line-height:1.55">Trend = price vs the 20 and 50 bar averages. RSI 14: above 60 strong, below 40 weak. MACD 12,26,9 above its signal = bullish. Bollinger 20,2 = where the price sits in the band (above top = stretched up). Choppiness 14: below 38 = trending, above 62 = choppy / sideways. View = our 9-signal verdict. The levels in the read are today's pivot levels (Today column). Auto read from the charts – not a KEDIA call.</div>`;
+  const pv = $('kvPiv');
+  if (pv) { if (!P || live == null) { pv.innerHTML = '<div class="dkm">No daily bar yet.</div>'; return; }
+    const rows = [['R3', P.R3], ['R2', P.R2], ['R1', P.R1], ['Pivot', P.P], ['S1', P.S1], ['S2', P.S2], ['S3', P.S3], ['Price now', live]].sort((a, b) => b[1] - a[1]);
+    pv.innerHTML = `<table><thead><tr><th>Level</th><th class="n">Price</th><th class="n">Away</th></tr></thead><tbody>${rows.map(r2 => r2[0] === 'Price now'
+        ? `<tr style="font-weight:800;background:var(--din)"><td>Price now</td><td class="n">${dkFmt(live)}</td><td></td></tr>`
+        : `<tr><td class="${r2[0][0] === 'R' ? 'dn' : r2[0][0] === 'S' ? 'up' : 'dkgold'}"><b>${r2[0]}</b></td><td class="n">${dkFmt(r2[1])}</td><td class="n ${cls(r2[1] / live - 1)}">${pc((r2[1] / live - 1) * 100)}</td></tr>`).join('')}</tbody></table>
+      <div class="dkm" style="margin-top:6px">Classic pivot from the last full day: ${fmtDate(dstr(base.time))} · high ${dkFmt(base.h)} · low ${dkFmt(base.l)} · close ${dkFmt(base.c)}. Same levels for every time frame. R = resistance, S = support.</div>`; }
+}function kvRight() {
   const k = DK.ck, me = dkIsME(k), s = S[k], nm = esc(CFG[k].tab.toLowerCase()), istNow = new Date(Date.now() + 5.5 * 3600e3).toISOString(), today = istNow.slice(0, 10), nowHm = istNow.slice(11, 16), ev = [];
   const add = (t, h, m, tg, past) => ev.push(`<div class="kvev${past ? ' past' : ''}"><div class="t">${t}</div><div><div><b>${h}</b>${tg ? ' ' + tg : ''}</div>${m ? `<div class="dkm" style="margin-top:2px">${m}</div>` : ''}</div></div>`);
   const tag = (sc, lab) => lab ? `<span class="dktag ${sc > 0 ? 'up' : sc < 0 ? 'dn' : 'na'}">${esc(lab)}</span>` : '';
@@ -4059,12 +4064,8 @@ function kvRight() {
     if (dd >= 0 && dd <= 7) add(dd === 0 ? 'Today' : fmtDate(ex).replace(/ \d{4}$/, ''), `${esc(CFG[k].fut || CFG[k].tab)} near month expires${dd === 0 ? ' today' : ` in ${dd} day${dd > 1 ? 's' : ''}`}`, `${esc(s.exch || (me ? 'MCX' : 'NCDEX'))} · roll over to ${cv[1] ? fmtDate(cv[1].expiry) : 'the next month'}`, '<span class="dktag na">Expiry</span>'); }
   const evCard = dkC('Important events today', 'live · IST · ' + (me ? 'economic calendar + desk alerts' : 'weather, arrivals + desk alerts'), (ev.join('') || '<div class="dkm">No big event today.</div>')
     + `<div class="dkm" style="margin-top:6px;font-size:10.5px">Faded = already out today. Tag = likely effect on ${nm} (for data not yet out: if it comes at the forecast).${s.eco ? ' Full list: Data analysis → Economic data.' : ''}</div>`);
-  const it = DK.news ? notOurs(DK.news.items) : null, ago2 = Date.now() / 1000 - 2 * 86400;
-  const list = it == null ? null : (it.filter(x => x.ts >= ago2).length >= 4 ? it.filter(x => x.ts >= ago2) : it).slice(0, 8);
-  const nwCard = dkC('Important news · ' + esc(CFG[k].tab), 'live · click = News tab', list == null ? dkWait : list.length ? list.map(x => { const t = kvTone(x.title);
-    return `<div class="dkn"><a href="#new" data-golink="${esc(x.link)}">${esc(x.title)}</a><small><span class="dktag ${t[1]}">${t[0]}</span> ${esc(x.source)} · ${ago(x.ts)}</small></div>`; }).join('')
-    + `<div class="dkm" style="margin-top:6px;font-size:10.5px">Positive / Negative = tone of the headline words (rise, gain / fall, slip …), read by the page – a quick guide, not a view. Full list in the News tab.</div>` : '<div class="dkm">No news in the last 14 days.</div>');
-  return evCard + nwCard;
+  const pvCard = dkC("Today's levels · pivot", 'live · same for every time frame', `<div id="kvPiv">${dkWait}</div>`);
+  return pvCard + evCard;
 }
 function dkAbout() {
   const L = (a, b, c) => `<tr><td>${a}</td><td class="${b === 'Live now' ? 'dkok' : b === 'Team input' ? 'dkman' : 'dkwip'}">${b}</td><td>${c}</td></tr>`;
@@ -4223,8 +4224,7 @@ function dkAfter() {                       /* draw the charts placed in this vie
   /* 10-Dec-2026: KEDIA View - closed-call part, time frame (buttons or a table row); page stays where it is */
   const kvGo = fn => { const y = window.scrollY; fn(); dkRender(); window.scrollTo(0, y); };
   el.querySelectorAll('button[data-kvs]').forEach(b => b.onclick = () => kvGo(() => { DK.kvs = b.dataset.kvs; }));
-  el.querySelectorAll('button[data-kvtf]').forEach(b => b.onclick = () => kvGo(() => { DK.kvtf = b.dataset.kvtf; }));
-  if ($('kvTfTbl')) { $('kvTfTbl').onclick = e => { const r = e.target.closest('tr[data-kvtf]'); if (r) kvGo(() => { DK.kvtf = r.dataset.kvtf; }); }; kvFill(); }
+  if ($('kvTfTbl')) kvFill();
   el.querySelectorAll('button[data-lrng]').forEach(b => b.onclick = () => { DK.lrng = b.dataset.lrng; dkRender(); });
   if (!window.LightweightCharts) return;
   /* 4-Dec-2026: lease rate history chart (1 month gold, 3 months blue, 0 dashed) */
@@ -4338,9 +4338,6 @@ function dkAfter() {                       /* draw the charts placed in this vie
     let s;
     if (box.dataset.ty === 'l') { s = ch.addAreaSeries({ lineColor: '#C9A24A', topColor: 'rgba(201,162,74,.28)', bottomColor: 'rgba(201,162,74,0)', lineWidth: 2, priceFormat: pf }); s.setData(bars.map(b => ({ time: b.time, value: b.c }))); }
     else { s = ch.addCandlestickSeries({ upColor: '#22c55e', downColor: '#ef4444', borderVisible: false, wickUpColor: '#22c55e', wickDownColor: '#ef4444', priceFormat: pf }); s.setData(bars.map(b => ({ time: b.time, open: b.o, high: b.h, low: b.l, close: b.c }))); }
-    /* 10-Dec-2026 (KEDIA View): pivot levels of the last finished bar drawn on the chart */
-    if (box.dataset.lv && bars.length > 2) { const bb = kvBase(bars, tf); if (bb) { const P = pivots(bb.h, bb.l, bb.c);
-      [['R2', P.R2, '#ef4444'], ['R1', P.R1, '#f08a8a'], ['Pivot', P.P, '#C9A24A'], ['S1', P.S1, '#5fbf80'], ['S2', P.S2, '#16a34a']].forEach(([t, p, col]) => s.createPriceLine({ price: p, color: col, lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: t })); } }
     const c = bars.map(b => b.c);
     /* 4-Dec-2026 (user): a legend ON the chart - which line is which, with today's value (20 dotted gold, 50 red, 200 white / black) */
     const unitW = { D: 'day', W: 'week', M: 'month' }[tf] || 'bar', lg = [];
@@ -4441,7 +4438,7 @@ function boot() {
 }
 </script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(function () {});</script>
-<script>(function () { var V = 'd21d7612b5', K = 'v';
+<script>(function () { var V = 'b887f169eb', K = 'v';
   function check() { try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     var n = j && j[K]; if (!n || n === V) return; try { if (sessionStorage.getItem('kediaVer') === n) return; sessionStorage.setItem('kediaVer', n); } catch (e) {}
     (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (x) { return caches.delete(x); })); }) : Promise.resolve())
