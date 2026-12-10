@@ -1513,6 +1513,12 @@ async function viewSources() {
 /* ---------- 4-Dec-2026 (user): HOW IT WORKS - the method notes of the Desk view live HERE, not on the client page.
    Rule: every new feature / formula gets a short entry at the TOP of HOWTO (date, title, simple English). All staff can read it. */
 const HOWTO = [
+  { d: '2026-12-10', t: 'Client queries tab on the main page (staff only)', b: `<ul>
+<li><b>What:</b> the same Client queries work as this back panel, on the main page as a tab after KEDIA View: list with Open / Late / Waiting / Resolved / Average first answer / Total, View questions and Service issues, status filter, Only mine, search, open a query (client details, conversation, Answer or Team note, status, assign for admins, "good answer" mark), and + New query (client picker; the commodity you are on is filled in).</li>
+<li><b>Who sees it:</b> only admin, RM (Sales or Service) and technical analyst logins. Clients never get the tab. Google also refuses every team query call from a client login or no login (checked: no login = LOGIN_REQUIRED).</li>
+<li><b>Same rules as here:</b> analyst = view questions only; RM = own clients' service issues, can read own clients' view questions; admin = everything and can assign.</li>
+<li><b>Client picker:</b> new Google action qa_clients - admin and analyst get all clients, an RM only own clients; name, mobile and email only (no plans or amounts).</li>
+<li>The PC copy (:8898) has no login, so the tab there only says to use the Google page or app.</li></ul>` },
   { d: '2026-12-10', t: 'KEDIA View tab (was KEDIA calls) - calls · technical view · today', b: `
 <ul><li><b>Left - KEDIA calls:</b> open calls all together (type label, entry, stop loss, target). "Now" = price move from the entry to the live price of the same futures contract (matched by expiry month on the MCX / NCDEX curve); options and other contracts show "—". Closed calls in 3 parts: <b>Intraday</b> = INTRAMETEN / AGROTECH, <b>Mid-term</b> (carry) = METEN / HARVEST, <b>Long term</b> = LTCOMMODITY; "Options &amp; other" shows only when such calls exist (OPTIONCOM ...).</li>
 <li><b>Closed call figures:</b> Move = price change from entry to exit in the call's direction (the upload's P/L column is % on margin and has odd rows, e.g. GOLD$). Hit rate = calls closed with a plus move. Average move = simple average. Only the calls in the last back panel upload are counted.</li>
@@ -1888,7 +1894,7 @@ function setup() {
 }
 setup();
 </script>
-<script>(function () { var V = '9ef49f3214', K = 'va';
+<script>(function () { var V = '5b97149664', K = 'va';
   function check() { try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     var n = j && j[K]; if (!n || n === V) return; try { if (sessionStorage.getItem('kediaVer') === n) return; sessionStorage.setItem('kediaVer', n); } catch (e) {}
     (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (x) { return caches.delete(x); })); }) : Promise.resolve())
