@@ -502,7 +502,7 @@ function navHtml() {
   const a = (v, i, t, b, r) => `<a href="#${v}" class="${VIEW === v ? 'on' : ''}">${ic(i)}<span>${t}</span>${b ? `<span class="bdg${r ? ' red' : ''}">${b}</span>` : ''}</a>`;
   const qOpenN = (QS || []).filter(q => (q.Status === 'Open' || q.Status === 'In progress') && q.canAct).length;
   /* 23-Nov-2026 (user): admin, RM and analyst can upload the website Excel files (subscribers + trading calls) until the website API is ready */
-  const up = '<div class="grp">Website data</div>' + a('upload', 'plus', 'Upload website data') + a('notes', 'edit', 'Desk notes') + a('sources', 'search', 'Source links') + a('howto', 'search', 'How it works');      /* 4-Dec-2026: admin + analyst (+ RM can view); How it works = all staff */
+  const up = '<div class="grp">Website data</div>' + a('upload', 'plus', 'Upload website data') + a('notes', 'edit', 'Desk notes') + a('sources', 'search', 'Source links') + a('howto', 'search', 'How it works') + (isAdmin() ? a('live', 'dash', 'What is live') : '');      /* 4-Dec-2026: admin + analyst (+ RM can view); How it works = all staff */
   if (ME && ME.role === 'analyst') { $('nav').innerHTML = '<div class="grp">Research desk</div>' + a('queries', 'wait', 'Client queries', qOpenN, 1) + up; return; }
   $('nav').innerHTML = '<div class="grp">Overview</div>' + a('dash', 'dash', 'Dashboard') + a('queries', 'wait', 'Client queries', qOpenN, 1) +
     '<div class="grp">Clients</div>' + a('subs', 'users', 'Subscribers List', cl.length) + a('free', 'wait', 'Free sign-ups', free) + a('expiring', 'soon', 'Expiring in 7 days', sn, 1) +
@@ -512,9 +512,9 @@ function navHtml() {
     (isAdmin() ? '<div class="grp">Settings</div>' + a('newsset', 'search', 'News settings') + a('dutyset', 'rupee', 'Import duty') : '');      /* 24-Nov-2026 / 4-Dec-2026 (user): admins only */
 }
 function route() {
-  const h = (location.hash || '#dash').slice(1); VIEW = ['dash', 'subs', 'free', 'expiring', 'expired', 'team', 'deleted', 'plans', 'history', 'sales', 'queries', 'upload', 'newsset', 'dutyset', 'notes', 'sources', 'howto'].includes(h) ? h : (h === 'pending' ? 'expired' : 'dash');
+  const h = (location.hash || '#dash').slice(1); VIEW = ['dash', 'subs', 'free', 'expiring', 'expired', 'team', 'deleted', 'plans', 'history', 'sales', 'queries', 'upload', 'newsset', 'dutyset', 'notes', 'sources', 'howto', 'live'].includes(h) ? h : (h === 'pending' ? 'expired' : 'dash');
   if (ME && ME.role === 'analyst' && !['upload', 'notes', 'sources', 'howto'].includes(VIEW)) VIEW = 'queries';
-  if ((VIEW === 'team' || VIEW === 'deleted' || VIEW === 'newsset' || VIEW === 'dutyset') && !isAdmin()) VIEW = 'subs';
+  if ((VIEW === 'team' || VIEW === 'live' || VIEW === 'deleted' || VIEW === 'newsset' || VIEW === 'dutyset') && !isAdmin()) VIEW = 'subs';
   $('side').classList.remove('open'); navHtml(); window.scrollTo(0, 0);
   if (VIEW === 'dash') return viewDash();
   if (VIEW === 'history') return viewHist();
@@ -528,6 +528,7 @@ function route() {
   if (VIEW === 'notes') return viewNotes();
   if (VIEW === 'sources') return viewSources();
   if (VIEW === 'howto') return viewHowto();
+  if (VIEW === 'live') return viewLive();
   F.tab = { subs: ['Pending', 'Soon', 'Free'].includes(F.tab) ? 'All' : F.tab, free: 'Free', pending: 'Pending', expiring: 'Soon', expired: 'Inactive', team: 'All' }[VIEW];
   F.role = VIEW === 'team' ? 'staff' : (F.role === 'staff' ? '' : F.role); F.page = 0;
   viewSubs();
@@ -1518,7 +1519,11 @@ const HOWTO = [
 <li><b>Who sees it:</b> only admin, RM (Sales or Service) and technical analyst logins. Clients never get the tab. Google also refuses every team query call from a client login or no login (checked: no login = LOGIN_REQUIRED).</li>
 <li><b>Same rules as here:</b> analyst = view questions only; RM = own clients' service issues, can read own clients' view questions; admin = everything and can assign.</li>
 <li><b>Client picker:</b> new Google action qa_clients - admin and analyst get all clients, an RM only own clients; name, mobile and email only (no plans or amounts).</li>
-<li>The PC copy (:8898) has no login, so the tab there only says to use the Google page or app.</li></ul>` },
+<li>The PC copy (:8898) has no login, so the tab there only says to use the Google page or app.</li>
+<li><b>Client search (fixed same day):</b> shows how many clients are in your list; a full mobile works with or without +91 / spaces; if only one client fits what you typed, it is taken without clicking; if nobody fits, a red line says why - team logins (admin, RM, analyst) are not clients, an RM sees own clients only, and a new person must be added in Subscribers List first.</li></ul>` },
+  { d: '2026-12-10', t: 'What is live - moved from the main page to this back panel', b: `<ul>
+<li>The "What is live" tab and the "What is live?" button are gone from the main page (they were for admins only).</li>
+<li>The same list is now here: menu Website data → <b>What is live</b> (admins only) - each part of the Desk view, its status (Live now / Team input / Next step / Not possible) and where its data comes from, with counts and a search box.</li></ul>` },
   { d: '2026-12-10', t: 'KEDIA View tab (was KEDIA calls) - calls · technical view · today', b: `
 <ul><li><b>Left - KEDIA calls:</b> open calls all together (type label, entry, stop loss, target). "Now" = price move from the entry to the live price of the same futures contract (matched by expiry month on the MCX / NCDEX curve); options and other contracts show "—". Closed calls in 3 parts: <b>Intraday</b> = INTRAMETEN / AGROTECH, <b>Mid-term</b> (carry) = METEN / HARVEST, <b>Long term</b> = LTCOMMODITY; "Options &amp; other" shows only when such calls exist (OPTIONCOM ...).</li>
 <li><b>Closed call figures:</b> Move = price change from entry to exit in the call's direction (the upload's P/L column is % on margin and has odd rows, e.g. GOLD$). Hit rate = calls closed with a plus move. Average move = simple average. Only the calls in the last back panel upload are counted.</li>
@@ -1683,6 +1688,62 @@ const HOWTO = [
     <li>All data comes live from Google (prices every few minutes, Google saves its own history). The office PC is not needed.</li>
     <li>"What is live?" button on the page lists what is live and what is typed by the team.</li></ul>` }
 ];
+/* 10-Dec-2026 (user): "What is live" moved here from the main page (was an admin-only tab there) - every part of the Desk view, its status and its source */
+const WHATLIVE = [
+  ['Prices, snapshot tiles, hero', 'Live now', 'Google web app (TradingView quotes + MCX / NCDEX), every 30 s'],
+  ['Charts (MCX + international)', 'Live now', 'Our daily bars in Google + today\'s live session'],
+  ['Technical rating, levels, momentum', 'Live now', 'OUR technicals (same as Commodity Live) + TradingView daily rating'],
+  ['Performance, 1W / 1M / YTD table', 'Live now', 'Daily bars of every market'],
+  ['Futures curve, OI profile, volume, family, spreads', 'Live now', 'Live MCX / NCDEX contract quotes'],
+  ['Parity & arbitrage desk (MCX vs landed, MCX vs COMEX, COMEX vs spot / LME, near vs next)', 'Live now', 'Derived from live prices + 60-day history; reads are analytical'],
+  ['Time frames 1m…Monthly (chart), 1H…Monthly (technicals, levels, momentum)', 'Live now', 'Google / PC intraday series (MCX intraday = TradingView login bars)'],
+  ['Desk summary', 'Live now', 'Auto read of trend, RSI, pivots, parity, OI, calls'],
+  ['Base metals arbitrage', 'Live now', 'LME-linked + Shanghai + MCX (Google)'],
+  ['Read-across (60-day link)', 'Live now', 'Daily bars of the other markets'],
+  ['Economic data', 'Live now', 'TradingView calendar in Google'],
+  ['News + filters', 'Live now', 'Google News + back panel News settings'],
+  ['KEDIA calls', 'Live now', 'Back panel → Upload website data'],
+  ['Agri: arrivals, trade, crop weather, spot & basis', 'Live now', 'Agmarknet, TradeStat, Open-Meteo, NCDEX spot (Google)'],
+  ['OI per contract + read (fresh buying / selling, short covering, long unwinding)', 'Live now', 'Google saves the closing OI of every contract each day (from 4-Dec)'],
+  ['OI history 7 / 15 / 30 days', 'Next step', 'Builds up from the daily OI Google now saves'],
+  ['Funds positioning (CFTC COT)', 'Live now', 'CFTC public data in Google, weekly'],
+  ['Stocks tab: LME / SHFE / COMEX stocks, LME cash-3M spread, LME vs Shanghai (base metals)', 'Live now', 'Google reads our LME Stocks Google copy every hour (PC page pushes after each run)'],
+  ['Stocks tab: US crude, Cushing, gasoline, diesel, natural gas storage', 'Live now', 'EIA weekly data, read by Google every 2 hours (no PC)'],
+  ['Gold / silver: COMEX registered + eligible stocks', 'Live now', 'CME data via our LME Stocks Google copy (PC page pushes it), read by Google every hour'],
+  ['Gold / silver: SHFE Shanghai stocks + Shanghai price', 'Live now', 'www.shfe.com.cn daily report, read by Google every hour (no PC)'],
+  ['Gold / silver: LBMA London vault holdings', 'Live now (monthly)', 'LBMA Excel file, checked by Google once a day (no PC)'],
+  ['Gold / silver: India imports by month + top countries', 'Live now (monthly)', 'Commerce Ministry (TradeStat Google copy, updates itself)'],
+  ['Gold / silver: COMEX delivery stress, East vs West premium, miners vs metal', 'Live now', 'TradingView prices + open interest, SHFE prices, worked out on the page'],
+  ['Gold / silver: MCX vault stock', 'Not possible', 'MCXCCL blocks every automatic reader ("Access Denied"); only a real Chrome on the PC can open it'],
+  ['Seasonality (all commodities)', 'Live now', 'Worked out from the same daily / monthly prices as the old page'],
+  ['Agri: Crop &amp; market brief on the Overview (weather, arrivals, trade, NCDEX stock, season)', 'Live now', 'Worked out on the page from the same Google data'],
+  ['Agri: full mandi arrivals (7 / 30 days vs last year and 5-year normal, weekly table, states, daily chart)', 'Live now', 'Agmarknet, read by Google every day (no PC); every agri tab except CPO (imported, no mandi)'],
+  ['Agri: full exports / imports (read, tiles, 12 months, countries, 3-year chart)', 'Live now', 'Commerce Ministry (TradeStat Google copy, updates itself)'],
+  ['Agri: NCDEX demat (warehouse) stock, fresh booking, stock vs OI, by location', 'Live now', 'NCCL daily reports via our Demat Stock Google copy (PC job 9:25 / 19:30 pushes it), read by Google every hour'],
+  ['Agri: full crop weather (every district, rain vs normal, temperatures, 7 / 15 / 30 days)', 'Live now', 'Open-Meteo forecast + ECMWF outlook, Google (no PC)'],
+  ['Agri: exports / imports for Groundnut, Sesame, Isabgol, Bajra, Cotton Wash Oil, Guar Korma, Yellow Peas', 'Live now', 'HS codes downloaded once from the PC (4-Dec); Google adds every new month by itself'],
+  ['Agri: crop weather for CPO / imported oils', 'Not possible', 'Palm oil is grown in Malaysia / Indonesia, not in Indian districts'],
+  ['IEA monthly oil stocks', 'Team input', 'No free IEA data feed → type the monthly figure in Desk notes'],
+  ['MCX margins', 'Next step', 'Send the desk margin file to Google daily'],
+  ['Decision board, highlights', 'Live now', 'Back panel → Desk notes (admins / analysts type points with date + source)'],
+  ['FedWatch, ETF tonnes, CME margins, PBoC', 'Team input', 'No free live feed → typed in Desk notes (or paid feed)'],
+  ['News impact tag (supportive / pressure), pins, own tags', 'Team input', 'Tagged by the team on the page, saved in Google'],
+  ['Reports tab (PDF pages)', 'Next step', 'Our existing Download PDF / report pages can be linked here']
+];
+function viewLive() {
+  title('What is live', 'Every part of the Desk view on the main page – live or not, and where its data comes from (admins only)');
+  const pc = st => /^Live now/.test(st) ? 'Active' : /Team input|Next step/.test(st) ? 'Pending' : 'Expired';
+  const n = f => WHATLIVE.filter(r => f(r[1])).length;
+  $('content').innerHTML = `<div class="kpis"><div class="kpi" style="cursor:default"><div class="l">Live now</div><div class="v">${n(x => /^Live now/.test(x))}</div><div class="s">parts</div></div>
+      <div class="kpi" style="cursor:default"><div class="l">Team input</div><div class="v">${n(x => x === 'Team input')}</div><div class="s">typed by the team</div></div>
+      <div class="kpi" style="cursor:default"><div class="l">Next step</div><div class="v">${n(x => x === 'Next step')}</div><div class="s">to build</div></div>
+      <div class="kpi" style="cursor:default"><div class="l">Not possible</div><div class="v">${n(x => x === 'Not possible')}</div><div class="s">source blocks it</div></div></div>
+    <div class="card"><div class="hd"><h2>What is live in the Desk view</h2><span class="sp"></span><div class="sbox">${ic('search')}<input id="wlQ" type="search" placeholder="Search part or source"></div></div>
+      <div class="tw"><table class="t"><thead><tr><th class="ns">Part of the page</th><th class="ns">Status</th><th class="ns">Where it comes from / what is needed</th></tr></thead><tbody id="wlB"></tbody></table></div></div>`;
+  const draw = q => { q = (q || '').toLowerCase(); const L = WHATLIVE.filter(r => !q || r.join(' ').toLowerCase().includes(q));
+    $('wlB').innerHTML = L.length ? L.map(r => `<tr><td class="wrap">${r[0]}</td><td><span class="pill p-${pc(r[1])}">${r[1]}</span></td><td class="wrap left">${r[2]}</td></tr>`).join('') : '<tr><td colspan="3"><div class="empty">Nothing found</div></td></tr>'; };
+  $('wlQ').oninput = e => draw(e.target.value); draw('');
+}
 function viewHowto() {
   title('How it works', 'How every number in the Desk view is worked out – for the team (not shown to clients)');
   const draw = q => {
@@ -1894,7 +1955,7 @@ function setup() {
 }
 setup();
 </script>
-<script>(function () { var V = '5b97149664', K = 'va';
+<script>(function () { var V = '0e222334f4', K = 'va';
   function check() { try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     var n = j && j[K]; if (!n || n === V) return; try { if (sessionStorage.getItem('kediaVer') === n) return; sessionStorage.setItem('kediaVer', n); } catch (e) {}
     (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (x) { return caches.delete(x); })); }) : Promise.resolve())
