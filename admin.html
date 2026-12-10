@@ -1519,6 +1519,7 @@ const HOWTO = [
 <li><b>Middle - technical view:</b> 30 min (two 15-minute bars joined), 1 hour, 2 hour, 4 hour, Daily. Trend = price above both the 20 and 50 bar averages = Up, below both = Down, else Sideways. RSI 14. MACD 12,26,9 above / below its signal = Bullish / Bearish. Bollinger 20,2 = place in the band (above top, near top, middle, near bottom, below bottom). Choppiness 14: below 38.2 = Trending, above 61.8 = Choppy. View = our 9-signal verdict (same as Technical rating).</li>
 <li><b>Why no pivots per time frame (user, same day):</b> Google builds 1H / 2H / 4H bars on clock hours, so early in the day the "last finished bar" of every time frame was the same 9:00-9:30 bar = the same levels in every row. Now ONE pivot box for all time frames.</li>
 <li><b>Today's levels · pivot (right column, top):</b> classic pivot from the last FULL day: Pivot = (high + low + close) ÷ 3; R1 = 2×P − low; S1 = 2×P − high; R2 = P + (high − low); S2 = P − (high − low); R3 / S3 one more range away. "Price now" is placed between the levels with the % away.</li>
+<li><b>Layout (user, same day):</b> top row = What the charts say · Today's levels · Important events today; below = Open calls · Closed calls side by side. Closed calls show only the result tag (Closed / Target / Stop loss), no % under it.</li>
 <li><b>No read box / note text (user, same day):</b> the "Positive bias - buy on dips ..." box and the explanation lines under the table and the pivot box were removed from the page; the method stays only here.</li>
 <li><b>Right - events today:</b> team alerts (Desk notes, last 2 days), today's economic data (out = faded, with the actual and impact; not yet out = impact if at the forecast; no data today = the next 3), agri crop weather (7 days) and mandi arrivals, and the near-month expiry when it is within 7 days. The chart and the news box were removed on the user's review (news stays in the News tab).</li></ul>` },
   { d: '2026-12-08', t: 'Stocks, prices and USDA now read by Google (no PC) · picture header fixed', b: `
@@ -1887,7 +1888,7 @@ function setup() {
 }
 setup();
 </script>
-<script>(function () { var V = 'e3bf9f992e', K = 'va';
+<script>(function () { var V = 'ac26d1d266', K = 'va';
   function check() { try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     var n = j && j[K]; if (!n || n === V) return; try { if (sessionStorage.getItem('kediaVer') === n) return; sessionStorage.setItem('kediaVer', n); } catch (e) {}
     (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (x) { return caches.delete(x); })); }) : Promise.resolve())
