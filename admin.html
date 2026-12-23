@@ -509,7 +509,7 @@ function navHtml() {
     a('expired', 'ban', 'Inactive', ex, 1) +                          /* 23-Nov-2026 (user): no 'Waiting for approval' - old Pending records show under Inactive */
     (isAdmin() ? a('team', 'team', 'Team (Admin / RM)') + a('deleted', 'trash', 'Deleted') : '') +
     '<div class="grp">Reports</div>' + a('sales', 'dash', 'Sales & RM performance') + a('plans', 'rupee', 'Plan history & amount') + a('history', 'hist', 'Login history') + up +
-    (isAdmin() ? '<div class="grp">Settings</div>' + a('newsset', 'search', 'News settings') + a('dutyset', 'rupee', 'Import duty') + a('guarset', 'rupee', 'Guar crush') : '');      /* 24-Nov-2026 / 4-Dec-2026 (user): admins only */
+    (isAdmin() ? '<div class="grp">Settings</div>' + a('newsset', 'search', 'News settings') + a('dutyset', 'rupee', 'Import duty') /* + a('guarset', 'rupee', 'Guar crush') - off with the crushing margin, 23-Dec-2026 */ : '');      /* 24-Nov-2026 / 4-Dec-2026 (user): admins only */
 }
 function route() {
   const h = (location.hash || '#dash').slice(1); VIEW = ['dash', 'subs', 'free', 'expiring', 'expired', 'team', 'deleted', 'plans', 'history', 'sales', 'queries', 'upload', 'newsset', 'dutyset', 'guarset', 'notes', 'sources', 'howto', 'live'].includes(h) ? h : (h === 'pending' ? 'expired' : 'dash');
@@ -1536,10 +1536,10 @@ const HOWTO = [
 <li><b>Total open interest:</b> all months added, against the NCDEX total of the session before.</li>
 <li><b>Seed–gum ratio:</b> gum price ÷ seed price. <b>Nearby spread:</b> next month − near month; % = spread ÷ near month.</li>
 <li><b>Basis:</b> Jodhpur spot − near-month futures close of the same day. NCDEX gives spot once a day, so basis changes once a day.</li>
-<li><b>Crushing margin</b> (₹ per quintal of seed) = gum kg % × gum price + korma kg % × korma price + churi kg % × churi price − mill cost − seed price. Plus = mill in profit.</li>
+<li><b>Crushing margin is switched off for now</b> (user, 23-Dec). When it is on again: crushing margin (₹ per quintal of seed) = gum kg % × gum price + korma kg % × korma price + churi kg % × churi price − mill cost − seed price. Plus = mill in profit.</li>
 <li><b>Parity seed price</b> = the same total value − mill cost. Seed below parity = crushing pays; seed above parity = crushing loses.</li>
 <li><b>What 100 kg seed gives:</b> gum 29, korma 32.5, churi 37.5 kg (APEDA guar gum profile: gum 29%, korma 30–35%, churi 35–40%; we use the middle).</li>
-<li><b>Typed by an admin:</b> churi price and mill cost, in Settings → Guar crush. Churi has no free live feed. Staff see a red line when the churi price is over 10 days old.</li>
+<li>It needs two typed numbers: churi price (no free live feed) and mill cost.</li>
 <li><b>Gum export:</b> powder (HS 13023231 + 13023239) + splits (HS 07139010, the pulses code where guar splits are booked). The Arrivals &amp; trade tab of Guar Gum shows powder only. <b>Guar meal:</b> HS 11061010. Commerce Ministry, 1–2 months late.</li>
 <li><b>Demat stock:</b> NCDEX / NCCL daily stock, change against the report before.</li></ul>` },
   { d: '2026-12-21', t: 'Cotton is now in ₹ per candy', b: `<ul>
@@ -1760,7 +1760,7 @@ const WHATLIVE = [
   ['Agri: full mandi arrivals (7 / 30 days vs last year and 5-year normal, weekly table, states, daily chart)', 'Live now', 'Agmarknet, read by Google every day (no PC); every agri tab except CPO (imported, no mandi)'],
   ['Agri: full exports / imports (read, tiles, 12 months, countries, 3-year chart)', 'Live now', 'Commerce Ministry (TradeStat Google copy, updates itself)'],
   ['Agri: NCDEX demat (warehouse) stock, fresh booking, stock vs OI, by location', 'Live now', 'NCCL daily reports via our Demat Stock Google copy (PC job 9:25 / 19:30 pushes it), read by Google every hour'],
-  ['Guar dashboard: 15 boxes (futures, OI, ratio, spreads, crushing margin, basis, demat, exports)', 'Live now', 'Google, live prices; churi price + mill cost are typed in Settings → Guar crush'],
+  ['Guar dashboard: 14 boxes (futures, OI, ratio, spreads, basis, demat, exports)', 'Live now', 'Google, live prices; crushing margin is switched off for now'],
   ['Agri: full crop weather (every district, rain vs normal, temperatures, 7 / 15 / 30 days)', 'Live now', 'Open-Meteo forecast + ECMWF outlook, Google (no PC)'],
   ['Agri: exports / imports for Groundnut, Sesame, Isabgol, Bajra, Cotton Wash Oil, Guar Korma, Yellow Peas', 'Live now', 'HS codes downloaded once from the PC (4-Dec); Google adds every new month by itself'],
   ['Agri: crop weather for CPO / imported oils', 'Not possible', 'Palm oil is grown in Malaysia / Indonesia, not in Indian districts'],
@@ -1996,7 +1996,7 @@ function setup() {
 }
 setup();
 </script>
-<script>(function () { var V = 'b5fba29952', K = 'va';
+<script>(function () { var V = 'a78c2114e4', K = 'va';
   function check() { try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     var n = j && j[K]; if (!n || n === V) return; try { if (sessionStorage.getItem('kediaVer') === n) return; sessionStorage.setItem('kediaVer', n); } catch (e) {}
     (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (x) { return caches.delete(x); })); }) : Promise.resolve())
