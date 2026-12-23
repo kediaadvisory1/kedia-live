@@ -1565,6 +1565,7 @@ const HOWTO = [
 <li><b>Customs dollar rate:</b> US dollar import rate from the ICEGATE exchange rate notices, checked every hour.</li>
 <li><b>CNF:</b> SEA of India daily rate (Mumbai port). Between two SEA quotes it moves by the same % as Bursa palm oil in dollars (CPO, olein) or CBOT soy oil (SBO). It is an estimate until the next SEA quote.</li>
 <li><b>Local prices:</b> SEA of India daily rates, once a day. If SEA writes NQ (no quote), the last quote stays.</li>
+<li><b>Share picture:</b> the Sources list is only on the page, not in the copied / downloaded picture.</li>
 <li><b>Expenses and refining cost:</b> desk numbers. Admins change them in Settings → Edible oil parity.</li>
 <li><b>Safety:</b> if a notice is only a scanned picture or speaks of edible oils in a way Google cannot read, the old rate stays and a red message shows to staff on the tab and in Settings → Edible oil parity.</li>
 <li><b>Old duty corrected:</b> the "Landed cost in India" box used 16.5%. It now takes the duty from the notices (11% for crude palm and soy since 24-Sep-2026). The oils are no longer on the Import duty page, so nobody can freeze the rate by mistake.</li></ul>` },
@@ -2042,7 +2043,7 @@ function setup() {
 }
 setup();
 </script>
-<script>(function () { var V = 'e131fe2914', K = 'va';
+<script>(function () { var V = '6ea75a5e66', K = 'va';
   function check() { try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     var n = j && j[K]; if (!n || n === V) return; try { if (sessionStorage.getItem('kediaVer') === n) return; sessionStorage.setItem('kediaVer', n); } catch (e) {}
     (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (x) { return caches.delete(x); })); }) : Promise.resolve())
