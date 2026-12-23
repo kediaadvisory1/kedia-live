@@ -3861,7 +3861,7 @@ function dkGuarHtml() {
   const box = (t, v, c, tone, sub) => `<div class="dkc gdb"><h4><span>${t}</span></h4><div class="gdv">${v}</div><div class="gdc ${tone || ''}">${c || '&nbsp;'}</div><div class="gds">${sub || '&nbsp;'}</div></div>`;
   const fut = (n, f) => box(`${n} futures${f ? ' (' + dkGuarMo(f.exp) + ')' : ''}`, f ? dkRs(f.c) + q : '—', f && f.chp != null ? pc(f.chp) : '', cls(f && f.chp), !f ? '' : f.close ? 'NCDEX close ' + dkGuarD(f.close) : f.chg != null ? dkRs(f.chg, 1) + ' on the day' : '');
   const oi = (n, x) => box(`${n} open interest`, x ? mt(x.t) : '—', x && x.pct != null ? pc(x.pct) : '', cls(x && x.pct), x && x.prev ? 'total, was ' + nf(x.prev, 0) : '');
-  const spr = (n, x, f) => box(`${n} nearby spread`, x ? dkRs(x.v) + q : '—', x ? pc(x.pct) : '', cls(x && x.v), x && f ? dkGuarMo(x.exp) + ' minus ' + dkGuarMo(f.exp) : '');
+  const spr = (n, x, f) => box(`${n} nearby spread`, x ? dkRs(x.v) + q : '—', !x || x.pct == null ? '' : !x.v ? 'same as ' + (f ? dkGuarMo(f.exp) : 'near month') : Math.abs(x.pct).toFixed(2) + '% ' + (x.v > 0 ? 'above ' : 'below ') + (f ? dkGuarMo(f.exp) : 'near month'), '', x && f ? dkGuarMo(x.exp) + ' minus ' + dkGuarMo(f.exp) : '');
   const bas = (n, x) => box(`${n} basis${x ? ' (' + dkGuarD(x.d) + ')' : ''}`, x && x.basis != null ? dkRs(x.basis) + q : '—', x && x.basis != null && x.basisPrev != null ? dkRs(x.basis - x.basisPrev, 1) + ' vs day before' : '', cls(x && x.basisPrev != null ? x.basis - x.basisPrev : 0), x && x.fut ? `spot ${nf(x.spot, 0)} − futures ${nf(x.fut, 0)}` : '');
   const dem = (n, x) => box(`${n} demat stock`, x ? mt(x.t) : '—', x && x.chg != null ? sgn(x.chg) + nf(x.chg, 0) + ' MT' : '', cls(x && x.chg), x ? 'NCDEX, ' + dkGuarD(x.d) : '');
   const ex = (n, x, sub) => { const v = x && x.t != null && x.ly ? (x.t / x.ly - 1) * 100 : null; return box(`${n} export${x ? ' (' + dkGuarMo(x.m) + ')' : ''}`, x ? mt(x.t) : '—', v == null ? '' : pc(v, 0) + ' vs last year', cls(v), sub); };
@@ -4602,7 +4602,7 @@ function boot() {
 }
 </script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(function () {});</script>
-<script>(function () { var V = '7a5fc0f2fd', K = 'v';
+<script>(function () { var V = '49fe284e71', K = 'v';
   function check() { try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     var n = j && j[K]; if (!n || n === V) return; try { if (sessionStorage.getItem('kediaVer') === n) return; sessionStorage.setItem('kediaVer', n); } catch (e) {}
     (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (x) { return caches.delete(x); })); }) : Promise.resolve())
