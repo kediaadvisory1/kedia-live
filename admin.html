@@ -509,12 +509,12 @@ function navHtml() {
     a('expired', 'ban', 'Inactive', ex, 1) +                          /* 23-Nov-2026 (user): no 'Waiting for approval' - old Pending records show under Inactive */
     (isAdmin() ? a('team', 'team', 'Team (Admin / RM)') + a('deleted', 'trash', 'Deleted') : '') +
     '<div class="grp">Reports</div>' + a('sales', 'dash', 'Sales & RM performance') + a('plans', 'rupee', 'Plan history & amount') + a('history', 'hist', 'Login history') + up +
-    (isAdmin() ? '<div class="grp">Settings</div>' + a('newsset', 'search', 'News settings') + a('dutyset', 'rupee', 'Import duty') : '');      /* 24-Nov-2026 / 4-Dec-2026 (user): admins only */
+    (isAdmin() ? '<div class="grp">Settings</div>' + a('newsset', 'search', 'News settings') + a('dutyset', 'rupee', 'Import duty') + a('guarset', 'rupee', 'Guar crush') : '');      /* 24-Nov-2026 / 4-Dec-2026 (user): admins only */
 }
 function route() {
-  const h = (location.hash || '#dash').slice(1); VIEW = ['dash', 'subs', 'free', 'expiring', 'expired', 'team', 'deleted', 'plans', 'history', 'sales', 'queries', 'upload', 'newsset', 'dutyset', 'notes', 'sources', 'howto', 'live'].includes(h) ? h : (h === 'pending' ? 'expired' : 'dash');
+  const h = (location.hash || '#dash').slice(1); VIEW = ['dash', 'subs', 'free', 'expiring', 'expired', 'team', 'deleted', 'plans', 'history', 'sales', 'queries', 'upload', 'newsset', 'dutyset', 'guarset', 'notes', 'sources', 'howto', 'live'].includes(h) ? h : (h === 'pending' ? 'expired' : 'dash');
   if (ME && ME.role === 'analyst' && !['upload', 'notes', 'sources', 'howto'].includes(VIEW)) VIEW = 'queries';
-  if ((VIEW === 'team' || VIEW === 'live' || VIEW === 'deleted' || VIEW === 'newsset' || VIEW === 'dutyset') && !isAdmin()) VIEW = 'subs';
+  if ((VIEW === 'team' || VIEW === 'live' || VIEW === 'deleted' || VIEW === 'newsset' || VIEW === 'dutyset' || VIEW === 'guarset') && !isAdmin()) VIEW = 'subs';
   $('side').classList.remove('open'); navHtml(); window.scrollTo(0, 0);
   if (VIEW === 'dash') return viewDash();
   if (VIEW === 'history') return viewHist();
@@ -525,6 +525,7 @@ function route() {
   if (VIEW === 'upload') return viewUpload();
   if (VIEW === 'newsset') return viewNewsSet();
   if (VIEW === 'dutyset') return viewDutySet();
+  if (VIEW === 'guarset') return viewGuarSet();
   if (VIEW === 'notes') return viewNotes();
   if (VIEW === 'sources') return viewSources();
   if (VIEW === 'howto') return viewHowto();
@@ -1424,6 +1425,21 @@ async function viewDutySet() {
   };
   draw();
 }
+/* ---------- 23-Dec-2026 (user): GUAR CRUSH inputs of the Guar dashboard - admins only: what 100 kg seed gives, churi price (no free live feed), mill cost */
+async function viewGuarSet() {
+  title('Guar crush', 'Numbers used for the crushing margin on the Guar dashboard');
+  $('content').innerHTML = '<div class="card"><div class="empty"><span class="spin"></span> Loading…</div></div>';
+  let j; try { j = await call('admin_settings', { op: 'get' }); } catch (e) { $('content').innerHTML = `<div class="card"><div class="empty left r">${esc(e.message)}</div></div>`; return; }
+  const F = [['gum', 'Gum from 100 kg seed (kg)', 0.5], ['korma', 'Korma from 100 kg seed (kg)', 0.5], ['churi', 'Churi from 100 kg seed (kg)', 0.5], ['churiPx', 'Churi price (₹ per quintal)', 1], ['churiDate', 'Date of the churi price', 0], ['cost', 'Mill cost (₹ per quintal of seed)', 1]];
+  const draw = () => { const c = j.crush || {};
+    $('content').innerHTML = `<div class="card"><div class="hd"><h2>Guar crush inputs</h2><span class="note">${c.at ? 'last saved ' + new Date(c.at * 1000).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }) + (c.by ? ' by ' + esc(c.by) : '') : 'not changed yet – our default numbers are used'}</span></div>
+      <div class="tw"><table class="t"><tbody>${F.map(([k, n, st]) => `<tr><td><b>${n}</b></td><td><input ${st ? `type="number" step="${st}" min="0"` : 'type="date"'} data-gc="${k}" value="${esc(c[k] == null ? '' : c[k])}" style="width:150px"></td></tr>`).join('')}</tbody></table></div>
+      <div class="bd left"><div class="note">Churi is quoted per 75 kg on some pages: divide that price by 0.75 to get ₹ per quintal. Mill cost 0 = the page shows the margin "before mill cost". Seed, gum and korma prices come by themselves.</div>
+      <button class="btn gold" id="gcSave" style="margin-top:10px">${ic('ok')} Save</button></div></div>`;
+    $('gcSave').onclick = async () => { const b = $('gcSave'), crush = {}; document.querySelectorAll('input[data-gc]').forEach(i => { crush[i.dataset.gc] = i.type === 'date' ? i.value : i.value.trim() === '' ? '' : +i.value; });
+      busy(b, true, 'Saving…'); try { j = await call('admin_settings', { op: 'crush', crush }); toast('Saved – the Guar dashboard uses it on the next refresh'); draw(); } catch (e) { busy(b, false); toast(e.message, true); } }; };
+  draw();
+}
 /* ---------- 4-Dec-2026 (user): DESK NOTES - the Decision board of the Desk view. Admin / analyst add short dated points with source per commodity. */
 async function viewNotes() {
   title('Desk notes', 'Short points with date and source – shown live in the Desk view (Decision board / highlights)');
@@ -1514,6 +1530,30 @@ async function viewSources() {
 /* ---------- 4-Dec-2026 (user): HOW IT WORKS - the method notes of the Desk view live HERE, not on the client page.
    Rule: every new feature / formula gets a short entry at the TOP of HOWTO (date, title, simple English). All staff can read it. */
 const HOWTO = [
+  { d: '2026-12-23', t: 'Guar dashboard (Agri → Guar → Guar dashboard)', b: `<ul>
+<li><b>Where:</b> second tab of Guar Seed, Guar Gum and Guar Korma. Clients see it only when all three are in their plan. Prices refresh every 30 to 60 seconds.</li>
+<li><b>Futures:</b> seed and gum = live near month. Korma = NCDEX closing price of the last day (no live feed), % against the day before.</li>
+<li><b>Total open interest:</b> all months added, against the NCDEX total of the session before.</li>
+<li><b>Seed–gum ratio:</b> gum price ÷ seed price. <b>Nearby spread:</b> next month − near month; % = spread ÷ near month.</li>
+<li><b>Basis:</b> Jodhpur spot − near-month futures close of the same day. NCDEX gives spot once a day, so basis changes once a day.</li>
+<li><b>Crushing margin</b> (₹ per quintal of seed) = gum kg % × gum price + korma kg % × korma price + churi kg % × churi price − mill cost − seed price. Plus = mill in profit.</li>
+<li><b>Parity seed price</b> = the same total value − mill cost. Seed below parity = crushing pays; seed above parity = crushing loses.</li>
+<li><b>What 100 kg seed gives:</b> gum 29, korma 32.5, churi 37.5 kg (APEDA guar gum profile: gum 29%, korma 30–35%, churi 35–40%; we use the middle).</li>
+<li><b>Typed by an admin:</b> churi price and mill cost, in Settings → Guar crush. Churi has no free live feed. Staff see a red line when the churi price is over 10 days old.</li>
+<li><b>Gum export:</b> powder (HS 13023231 + 13023239) + splits (HS 07139010, the pulses code where guar splits are booked). The Arrivals &amp; trade tab of Guar Gum shows powder only. <b>Guar meal:</b> HS 11061010. Commerce Ministry, 1–2 months late.</li>
+<li><b>Demat stock:</b> NCDEX / NCCL daily stock, change against the report before.</li></ul>` },
+  { d: '2026-12-21', t: 'Cotton is now in ₹ per candy', b: `<ul>
+<li><b>Why:</b> NCDEX changed the Cotton contract. Up to 11 December 2026 the price was per bale (170 kg, Rajkot). From 14 December 2026 it is per candy (355.62 kg, Jalgaon).</li>
+<li><b>What we did:</b> all older futures prices are multiplied by 355.62 / 170 = 2.0919, so the whole chart is in ₹ per candy.</li>
+<li><b>Check:</b> 11 December = 67,087 per candy (32,070 per bale), 14 December = 67,000. So there is no jump on the change-over.</li>
+<li><b>11 to 17 December:</b> TradingView has no prices for these days. They come from the NCDEX daily files. Up to 16 December nothing traded, so these are the exchange's settlement prices.</li></ul>` },
+  { d: '2026-12-21', t: 'KEDIA calls come by themselves from the KA Technical Dashboard', b: `<ul>
+<li><b>What:</b> on the KEDIA website, a trading calls file uploaded in KA Technical Dashboard, Admin uploads, also updates the calls in Commodity Live. Only MCX, NCDEX and international calls are sent.</li>
+<li><b>Open calls:</b> exactly the open calls of the file (last 60 days, up to 10 for one commodity). <b>Closed calls:</b> the newest of the file; older ones already shown stay.</li>
+<li><b>Safety:</b> if the file has less than half of the open calls shown now (and 6 or more are shown), Commodity Live keeps its old calls and the uploader gets a message. If the file is right, use Back Panel, Uploads.</li>
+<li><b>Not included:</b> uploads on the old Google Sites page.</li></ul>` },
+  { d: '2026-12-21', t: 'Data sheet safety', b: `<ul>
+<li><b>What:</b> Commodity Live always uses its one real data sheet. If Google cannot open it, it tries 3 times and then shows "The data sheet did not open just now". It never makes a new empty sheet.</li></ul>` },
   { d: '2026-12-10', t: 'Client queries tab on the main page (staff only)', b: `<ul>
 <li><b>What:</b> the same Client queries work as this back panel, on the main page as a tab after KEDIA View: list with Open / Late / Waiting / Resolved / Average first answer / Total, View questions and Service issues, status filter, Only mine, search, open a query (client details, conversation, Answer or Team note, status, assign for admins, "good answer" mark), and + New query (client picker; the commodity you are on is filled in).</li>
 <li><b>Who sees it:</b> only admin, RM (Sales or Service) and technical analyst logins. Clients never get the tab. Google also refuses every team query call from a client login or no login (checked: no login = LOGIN_REQUIRED).</li>
@@ -1720,6 +1760,7 @@ const WHATLIVE = [
   ['Agri: full mandi arrivals (7 / 30 days vs last year and 5-year normal, weekly table, states, daily chart)', 'Live now', 'Agmarknet, read by Google every day (no PC); every agri tab except CPO (imported, no mandi)'],
   ['Agri: full exports / imports (read, tiles, 12 months, countries, 3-year chart)', 'Live now', 'Commerce Ministry (TradeStat Google copy, updates itself)'],
   ['Agri: NCDEX demat (warehouse) stock, fresh booking, stock vs OI, by location', 'Live now', 'NCCL daily reports via our Demat Stock Google copy (PC job 9:25 / 19:30 pushes it), read by Google every hour'],
+  ['Guar dashboard: 15 boxes (futures, OI, ratio, spreads, crushing margin, basis, demat, exports)', 'Live now', 'Google, live prices; churi price + mill cost are typed in Settings → Guar crush'],
   ['Agri: full crop weather (every district, rain vs normal, temperatures, 7 / 15 / 30 days)', 'Live now', 'Open-Meteo forecast + ECMWF outlook, Google (no PC)'],
   ['Agri: exports / imports for Groundnut, Sesame, Isabgol, Bajra, Cotton Wash Oil, Guar Korma, Yellow Peas', 'Live now', 'HS codes downloaded once from the PC (4-Dec); Google adds every new month by itself'],
   ['Agri: crop weather for CPO / imported oils', 'Not possible', 'Palm oil is grown in Malaysia / Indonesia, not in Indian districts'],
@@ -1955,7 +1996,7 @@ function setup() {
 }
 setup();
 </script>
-<script>(function () { var V = '0e222334f4', K = 'va';
+<script>(function () { var V = 'b5fba29952', K = 'va';
   function check() { try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     var n = j && j[K]; if (!n || n === V) return; try { if (sessionStorage.getItem('kediaVer') === n) return; sessionStorage.setItem('kediaVer', n); } catch (e) {}
     (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (x) { return caches.delete(x); })); }) : Promise.resolve())
