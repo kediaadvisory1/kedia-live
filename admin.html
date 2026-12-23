@@ -1530,6 +1530,12 @@ async function viewSources() {
 /* ---------- 4-Dec-2026 (user): HOW IT WORKS - the method notes of the Desk view live HERE, not on the client page.
    Rule: every new feature / formula gets a short entry at the TOP of HOWTO (date, title, simple English). All staff can read it. */
 const HOWTO = [
+  { d: '2026-12-23', t: 'Guar dashboard: new look and share picture', b: `<ul>
+<li><b>Title:</b> "Guar Dashboard" once, with one date. The date and time = when the prices were taken.</li>
+<li><b>Boxes:</b> 4 in a row on a computer, 2 in a row on a phone. Each header is one line.</li>
+<li><b>Share picture:</b> always the same size (1720 pixels wide) from any screen or phone, with logo, title, date and disclaimer. Use the two buttons at the top right.</li>
+<li><b>One box only:</b> move the mouse on the box (or tap it) and its own copy / download buttons appear.</li>
+<li><b>Basis</b> has its date in the header because NCDEX gives spot once a day.</li></ul>` },
   { d: '2026-12-23', t: 'Guar dashboard (Agri → Guar → Guar dashboard)', b: `<ul>
 <li><b>Where:</b> second tab of Guar Seed, Guar Gum and Guar Korma. Clients see it only when all three are in their plan. Prices refresh every 30 to 60 seconds.</li>
 <li><b>Futures:</b> seed and gum = live near month. Korma = NCDEX closing price of the last day (no live feed), % against the day before.</li>
@@ -1996,7 +2002,7 @@ function setup() {
 }
 setup();
 </script>
-<script>(function () { var V = 'a78c2114e4', K = 'va';
+<script>(function () { var V = '0640a54e68', K = 'va';
   function check() { try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     var n = j && j[K]; if (!n || n === V) return; try { if (sessionStorage.getItem('kediaVer') === n) return; sessionStorage.setItem('kediaVer', n); } catch (e) {}
     (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (x) { return caches.delete(x); })); }) : Promise.resolve())
