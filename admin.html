@@ -1531,7 +1531,7 @@ async function viewSources() {
    Rule: every new feature / formula gets a short entry at the TOP of HOWTO (date, title, simple English). All staff can read it. */
 const HOWTO = [
   { d: '2026-12-23', t: 'Guar dashboard: new look and share picture', b: `<ul>
-<li><b>Title:</b> "Guar Dashboard" once, with one date. The date and time = when the prices were taken.</li>
+<li><b>Title:</b> "Guar Dashboard" once, with one date. On the page, the date and time = when the prices were taken. The copied / downloaded picture shows only the date, no time.</li>
 <li><b>Boxes:</b> 3 + 3 + 4 + 4 on a computer and in the picture, 2 in a row on a phone. Each header is one line.</li>
 <li><b>Exports:</b> gum and guar meal export figures come from the Commerce Ministry (monthly trade data).</li>
 <li><b>Share picture:</b> always the same size (1720 pixels wide) from any screen or phone, with logo, title, date and disclaimer. Use the two buttons at the top right.</li>
@@ -2003,7 +2003,7 @@ function setup() {
 }
 setup();
 </script>
-<script>(function () { var V = 'd810cee8f2', K = 'va';
+<script>(function () { var V = '3a2d10507a', K = 'va';
   function check() { try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     var n = j && j[K]; if (!n || n === V) return; try { if (sessionStorage.getItem('kediaVer') === n) return; sessionStorage.setItem('kediaVer', n); } catch (e) {}
     (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (x) { return caches.delete(x); })); }) : Promise.resolve())
