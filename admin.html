@@ -1449,8 +1449,8 @@ async function viewOilSet() {
   const F = [['expCpo', 'Import expenses – CPO (₹/MT)', 50], ['expOlein', 'Import expenses – olein (₹/MT)', 50], ['expSoy', 'Import expenses – crude soy (₹/MT)', 50], ['refCpo', 'Refining cost and freight – CPO (₹/10 kg)', 1], ['refSoy', 'Refining cost and freight – soy (₹/10 kg)', 1]];
   const M = [['tvCpo', 'Tariff value CPO ($/MT)'], ['tvOlein', 'Tariff value olein ($/MT)'], ['tvSoy', 'Tariff value crude soy ($/MT)']];
   const when = t => t ? new Date(t * 1000).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : 'not yet';
-  const draw = () => { const P = j.parity || {}, c = P.set || {}, ok = P.ok || {}, er = P.err || {}, st = k => er[k] ? `<span class="tag r">problem</span> <span class="note">${esc(er[k])}</span>` : `<span class="tag g">ok</span> <span class="note">checked ${when(Math.max(ok[k] || 0, k === 'cbic' ? ok.cbicAll || 0 : 0))}</span>`;
-    $('content').innerHTML = `${(P.warn || []).length ? `<div class="card"><div class="hd"><h2>Please check</h2></div><div class="bd left">${P.warn.map(w => `<p class="r">${esc(w.msg)}</p>`).join('')}</div></div>` : ''}
+  const draw = () => { const P = j.parity || {}, c = P.set || {}, ok = P.ok || {}, er = P.err || {}, st = k => er[k] ? `<span class="tag" style="background:#FDE7E4;color:#B42318">problem</span> <span class="note">${esc(er[k])}</span>` : `<span class="tag" style="background:#E3F4E8;color:#15803D">ok</span> <span class="note">checked ${when(Math.max(ok[k] || 0, k === 'cbic' ? ok.cbicAll || 0 : 0))}</span>`;
+    $('content').innerHTML = `${(P.warn || []).length ? `<div class="card"><div class="hd"><h2>Please check</h2></div><div class="bd left">${P.warn.map(w => `<p style="color:#B42318;font-weight:600">${esc(w.msg)}</p>`).join('')}</div></div>` : ''}
       <div class="card"><div class="hd"><h2>Read by Google itself</h2></div><div class="tw"><table class="t"><thead><tr><th>Rate</th><th>Now in use</th><th>Status</th></tr></thead><tbody>
       <tr><td><b>Tariff value</b></td><td>${P.tv ? `CPO ${P.tv.cpo} · olein ${P.tv.olein} · soy ${P.tv.soy}<br><span class="note">${esc(P.tv.no)}, from ${esc(P.tv.eff)}</span>` : '–'}</td><td>${st('cbic')}</td></tr>
       <tr><td><b>Import duty</b></td><td>${P.duty ? `<span class="note">notice ${esc(P.duty.no)}, from ${esc(P.duty.eff)}</span>` : '–'}</td><td>${st('cbic')}</td></tr>
@@ -1567,7 +1567,7 @@ const HOWTO = [
 <li><b>Local prices:</b> SEA of India daily rates, once a day. If SEA writes NQ (no quote), the last quote stays.</li>
 <li><b>Expenses and refining cost:</b> desk numbers. Admins change them in Settings → Edible oil parity.</li>
 <li><b>Safety:</b> if a notice is only a scanned picture or speaks of edible oils in a way Google cannot read, the old rate stays and a red message shows to staff on the tab and in Settings → Edible oil parity.</li>
-<li><b>Old duty corrected:</b> the "Landed cost in India" box used 16.5%. It now takes the duty from the notices (11% for crude palm and soy since 24-Sep-2026).</li></ul>` },
+<li><b>Old duty corrected:</b> the "Landed cost in India" box used 16.5%. It now takes the duty from the notices (11% for crude palm and soy since 24-Sep-2026). The oils are no longer on the Import duty page, so nobody can freeze the rate by mistake.</li></ul>` },
   { d: '2026-12-23', t: 'Guar dashboard: new look and share picture', b: `<ul>
 <li><b>Title:</b> "Guar Dashboard" once, with one date. On the page, the date and time = when the prices were taken. The copied / downloaded picture shows only the date, no time.</li>
 <li><b>Boxes:</b> 3 + 3 + 4 + 4 on a computer and in the picture, 2 in a row on a phone. Each header is one line.</li>
@@ -1639,7 +1639,7 @@ const HOWTO = [
 <li><b>Edible oil drivers</b> (first sub-tab of Data analysis for CPO, Soy Oil, Sunflower Oil, Cotton Wash Oil):
 <br>1 Price board in $ per tonne: Bursa CPO ÷ USDMYR; CBOT soy oil ¢/lb × 22.05; soymeal $/short t × 1.102; Indian spot ₹/10 kg × 100 ÷ USDINR. 1 week / 1 month / 3 months %. "Which oil is cheaper" ranks them.
 <br>2 Spreads (CBOT soy − Bursa CPO; Soy Indore − CPO Kandla; Sunflower − Soy): now, 1-year average and range, place in range. Place 75%+ or 25%− gives a read.
-<br>3 Landed cost = world $/t × USDINR × (1 + duty) ÷ 100, against the Indian spot. Duty comes by itself from the customs notices (see Edible oil import parity); a value typed in Settings → Import duty wins. Freight not added.
+<br>3 Landed cost = world $/t × USDINR × (1 + duty) ÷ 100, against the Indian spot. Duty comes by itself from the customs notices (see Edible oil import parity). Freight not added.
 <br>4 Currency factor USDMYR, USDIDR, USDINR (1-month move over 0.7% gives a read). 5 Oil share of the soybean crush = soy oil 11 lb ÷ (11 lb oil + 44 lb meal) per bushel. 6 60-day link (correlation of daily % changes).
 <br>7 USDA world balance (palm: world / Indonesia / Malaysia output, world exports, India imports and use, ending stocks, stocks ÷ use; world output of soy, sunflower, rapeseed oil) from our USDA Balance Sheet Google copy; Google looks for a new copy twice a day.
 <br>8 CFTC funds in CBOT soybean oil (CFTC has no palm report). 9 NOAA El Niño index (ONI): +0.5 or more = El Niño, −0.5 or less = La Niña, + NOAA's own status line.
@@ -2042,7 +2042,7 @@ function setup() {
 }
 setup();
 </script>
-<script>(function () { var V = 'a524f8958e', K = 'va';
+<script>(function () { var V = 'e131fe2914', K = 'va';
   function check() { try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     var n = j && j[K]; if (!n || n === V) return; try { if (sessionStorage.getItem('kediaVer') === n) return; sessionStorage.setItem('kediaVer', n); } catch (e) {}
     (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (x) { return caches.delete(x); })); }) : Promise.resolve())
