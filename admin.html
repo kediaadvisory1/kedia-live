@@ -509,12 +509,12 @@ function navHtml() {
     a('expired', 'ban', 'Inactive', ex, 1) +                          /* 23-Nov-2026 (user): no 'Waiting for approval' - old Pending records show under Inactive */
     (isAdmin() ? a('team', 'team', 'Team (Admin / RM)') + a('deleted', 'trash', 'Deleted') : '') +
     '<div class="grp">Reports</div>' + a('sales', 'dash', 'Sales & RM performance') + a('plans', 'rupee', 'Plan history & amount') + a('history', 'hist', 'Login history') + up +
-    (isAdmin() ? '<div class="grp">Settings</div>' + a('newsset', 'search', 'News settings') + a('dutyset', 'rupee', 'Import duty') /* + a('guarset', 'rupee', 'Guar crush') - off with the crushing margin, 23-Dec-2026 */ : '');      /* 24-Nov-2026 / 4-Dec-2026 (user): admins only */
+    (isAdmin() ? '<div class="grp">Settings</div>' + a('newsset', 'search', 'News settings') + a('dutyset', 'rupee', 'Import duty') + a('oilset', 'rupee', 'Edible oil parity') /* + a('guarset', 'rupee', 'Guar crush') - off with the crushing margin, 23-Dec-2026 */ : '');      /* 24-Nov-2026 / 4-Dec-2026 (user): admins only */
 }
 function route() {
-  const h = (location.hash || '#dash').slice(1); VIEW = ['dash', 'subs', 'free', 'expiring', 'expired', 'team', 'deleted', 'plans', 'history', 'sales', 'queries', 'upload', 'newsset', 'dutyset', 'guarset', 'notes', 'sources', 'howto', 'live'].includes(h) ? h : (h === 'pending' ? 'expired' : 'dash');
+  const h = (location.hash || '#dash').slice(1); VIEW = ['dash', 'subs', 'free', 'expiring', 'expired', 'team', 'deleted', 'plans', 'history', 'sales', 'queries', 'upload', 'newsset', 'dutyset', 'guarset', 'oilset', 'notes', 'sources', 'howto', 'live'].includes(h) ? h : (h === 'pending' ? 'expired' : 'dash');
   if (ME && ME.role === 'analyst' && !['upload', 'notes', 'sources', 'howto'].includes(VIEW)) VIEW = 'queries';
-  if ((VIEW === 'team' || VIEW === 'live' || VIEW === 'deleted' || VIEW === 'newsset' || VIEW === 'dutyset' || VIEW === 'guarset') && !isAdmin()) VIEW = 'subs';
+  if ((VIEW === 'team' || VIEW === 'live' || VIEW === 'deleted' || VIEW === 'newsset' || VIEW === 'dutyset' || VIEW === 'guarset' || VIEW === 'oilset') && !isAdmin()) VIEW = 'subs';
   $('side').classList.remove('open'); navHtml(); window.scrollTo(0, 0);
   if (VIEW === 'dash') return viewDash();
   if (VIEW === 'history') return viewHist();
@@ -526,6 +526,7 @@ function route() {
   if (VIEW === 'newsset') return viewNewsSet();
   if (VIEW === 'dutyset') return viewDutySet();
   if (VIEW === 'guarset') return viewGuarSet();
+  if (VIEW === 'oilset') return viewOilSet();
   if (VIEW === 'notes') return viewNotes();
   if (VIEW === 'sources') return viewSources();
   if (VIEW === 'howto') return viewHowto();
@@ -1440,6 +1441,30 @@ async function viewGuarSet() {
       busy(b, true, 'Saving…'); try { j = await call('admin_settings', { op: 'crush', crush }); toast('Saved – the Guar dashboard uses it on the next refresh'); draw(); } catch (e) { busy(b, false); toast(e.message, true); } }; };
   draw();
 }
+/* ---------- 23-Dec-2026 (user): EDIBLE OIL PARITY - what Google read by itself + the desk numbers (expenses, refining cost) - admins only */
+async function viewOilSet() {
+  title('Edible oil parity', 'Rates of the Edible oil parity tab – customs rates come by themselves');
+  $('content').innerHTML = '<div class="card"><div class="empty"><span class="spin"></span> Loading…</div></div>';
+  let j; try { j = await call('admin_settings', { op: 'get' }); } catch (e) { $('content').innerHTML = `<div class="card"><div class="empty left r">${esc(e.message)}</div></div>`; return; }
+  const F = [['expCpo', 'Import expenses – CPO (₹/MT)', 50], ['expOlein', 'Import expenses – olein (₹/MT)', 50], ['expSoy', 'Import expenses – crude soy (₹/MT)', 50], ['refCpo', 'Refining cost and freight – CPO (₹/10 kg)', 1], ['refSoy', 'Refining cost and freight – soy (₹/10 kg)', 1]];
+  const M = [['tvCpo', 'Tariff value CPO ($/MT)'], ['tvOlein', 'Tariff value olein ($/MT)'], ['tvSoy', 'Tariff value crude soy ($/MT)']];
+  const when = t => t ? new Date(t * 1000).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : 'not yet';
+  const draw = () => { const P = j.parity || {}, c = P.set || {}, ok = P.ok || {}, er = P.err || {}, st = k => er[k] ? `<span class="tag r">problem</span> <span class="note">${esc(er[k])}</span>` : `<span class="tag g">ok</span> <span class="note">checked ${when(Math.max(ok[k] || 0, k === 'cbic' ? ok.cbicAll || 0 : 0))}</span>`;
+    $('content').innerHTML = `${(P.warn || []).length ? `<div class="card"><div class="hd"><h2>Please check</h2></div><div class="bd left">${P.warn.map(w => `<p class="r">${esc(w.msg)}</p>`).join('')}</div></div>` : ''}
+      <div class="card"><div class="hd"><h2>Read by Google itself</h2></div><div class="tw"><table class="t"><thead><tr><th>Rate</th><th>Now in use</th><th>Status</th></tr></thead><tbody>
+      <tr><td><b>Tariff value</b></td><td>${P.tv ? `CPO ${P.tv.cpo} · olein ${P.tv.olein} · soy ${P.tv.soy}<br><span class="note">${esc(P.tv.no)}, from ${esc(P.tv.eff)}</span>` : '–'}</td><td>${st('cbic')}</td></tr>
+      <tr><td><b>Import duty</b></td><td>${P.duty ? `<span class="note">notice ${esc(P.duty.no)}, from ${esc(P.duty.eff)}</span>` : '–'}</td><td>${st('cbic')}</td></tr>
+      <tr><td><b>Customs dollar rate</b></td><td>${P.fx ? `₹${P.fx.usd}<br><span class="note">notice ${esc(P.fx.no)}, from ${esc(P.fx.eff)}</span>` : '–'}</td><td>${st('ice')}</td></tr>
+      <tr><td><b>CNF and Indian prices</b></td><td><span class="note">SEA of India, ${esc(P.seaD || '–')}</span></td><td>${st('sea')}</td></tr></tbody></table></div></div>
+      <div class="card"><div class="hd"><h2>Desk numbers</h2><span class="note">${c.at ? 'last saved ' + when(c.at) + (c.by ? ' by ' + esc(c.by) : '') : 'not changed yet – our default numbers are used'}</span></div>
+      <div class="tw"><table class="t"><tbody>${F.map(([k, n, s]) => `<tr><td><b>${n}</b></td><td><input type="number" step="${s}" min="0" data-op="${k}" value="${esc(c[k] == null ? '' : c[k])}" style="width:150px"></td></tr>`).join('')}</tbody></table></div>
+      <div class="bd left"><p><b>Only if a customs notice cannot be read</b> (a red message shows above): type the new tariff values. The next notice takes over by itself. Normally leave these empty.</p></div>
+      <div class="tw"><table class="t"><tbody>${M.map(([k, n]) => `<tr><td>${n}</td><td><input type="number" step="1" min="0" data-op="${k}" value="${esc(c[k] == null ? '' : c[k])}" style="width:150px"></td></tr>`).join('')}<tr><td>Counts from</td><td><input type="date" data-op="tvAt" value="${esc(c.tvAt || '')}" style="width:150px"></td></tr></tbody></table></div>
+      <div class="bd left"><button class="btn gold" id="opSave">${ic('ok')} Save</button></div></div>`;
+    $('opSave').onclick = async () => { const b = $('opSave'), parity = {}; document.querySelectorAll('input[data-op]').forEach(i => { parity[i.dataset.op] = i.type === 'date' ? i.value : i.value.trim() === '' ? '' : +i.value; });
+      busy(b, true, 'Saving…'); try { j = await call('admin_settings', { op: 'parity', parity }); toast('Saved – the parity tab uses it within 10 minutes'); draw(); } catch (e) { busy(b, false); toast(e.message, true); } }; };
+  draw();
+}
 /* ---------- 4-Dec-2026 (user): DESK NOTES - the Decision board of the Desk view. Admin / analyst add short dated points with source per commodity. */
 async function viewNotes() {
   title('Desk notes', 'Short points with date and source – shown live in the Desk view (Decision board / highlights)');
@@ -1530,6 +1555,19 @@ async function viewSources() {
 /* ---------- 4-Dec-2026 (user): HOW IT WORKS - the method notes of the Desk view live HERE, not on the client page.
    Rule: every new feature / formula gets a short entry at the TOP of HOWTO (date, title, simple English). All staff can read it. */
 const HOWTO = [
+  { d: '2026-12-23', t: 'Edible oil import parity (Agri → Edible oils → Edible oil parity)', b: `<ul>
+<li><b>Where:</b> second tab of CPO, Soy Oil, Sunflower Oil and Cotton Wash Oil. It shows if importing palm oil, olein and crude soy oil gives profit or loss.</li>
+<li><b>Landed cost (₹/MT)</b> = CNF $ × dollar rate + import duty + import expenses. ÷ 100 = ₹ per 10 kg.</li>
+<li><b>Import duty (₹/MT)</b> = tariff value $ × duty % × customs exchange rate. Customs uses its own price (tariff value) and its own dollar rate, not the market ones.</li>
+<li><b>Parity</b> = local price − landed cost. Plus = import in profit. In $ = parity ₹ × 100 ÷ dollar rate. <b>Refined parity</b> = refined local price − (landed cost + refining cost and freight). For CPO the refined product is olein.</li>
+<li><b>Tariff value:</b> Google opens the CBIC portal every hour, reads each new "Fixation of Tariff Value" notice (about every 15 days) and uses it from its start date. Nobody types it.</li>
+<li><b>Duty %:</b> Google reads each new customs tariff notice. It follows S. No. 41, 42, 46, 47, 49 of notification 45/2025 (basic duty) and S. No. 7, 8 of 11/2021 (farm cess, AIDC); plus 10% social welfare surcharge on both. Trade-deal notices for one country are left out.</li>
+<li><b>Customs dollar rate:</b> US dollar import rate from the ICEGATE exchange rate notices, checked every hour.</li>
+<li><b>CNF:</b> SEA of India daily rate (Mumbai port). Between two SEA quotes it moves by the same % as Bursa palm oil in dollars (CPO, olein) or CBOT soy oil (SBO). It is an estimate until the next SEA quote.</li>
+<li><b>Local prices:</b> SEA of India daily rates, once a day. If SEA writes NQ (no quote), the last quote stays.</li>
+<li><b>Expenses and refining cost:</b> desk numbers. Admins change them in Settings → Edible oil parity.</li>
+<li><b>Safety:</b> if a notice is only a scanned picture or speaks of edible oils in a way Google cannot read, the old rate stays and a red message shows to staff on the tab and in Settings → Edible oil parity.</li>
+<li><b>Old duty corrected:</b> the "Landed cost in India" box used 16.5%. It now takes the duty from the notices (11% for crude palm and soy since 24-Sep-2026).</li></ul>` },
   { d: '2026-12-23', t: 'Guar dashboard: new look and share picture', b: `<ul>
 <li><b>Title:</b> "Guar Dashboard" once, with one date. On the page, the date and time = when the prices were taken. The copied / downloaded picture shows only the date, no time.</li>
 <li><b>Boxes:</b> 3 + 3 + 4 + 4 on a computer and in the picture, 2 in a row on a phone. Each header is one line.</li>
@@ -1601,7 +1639,7 @@ const HOWTO = [
 <li><b>Edible oil drivers</b> (first sub-tab of Data analysis for CPO, Soy Oil, Sunflower Oil, Cotton Wash Oil):
 <br>1 Price board in $ per tonne: Bursa CPO ÷ USDMYR; CBOT soy oil ¢/lb × 22.05; soymeal $/short t × 1.102; Indian spot ₹/10 kg × 100 ÷ USDINR. 1 week / 1 month / 3 months %. "Which oil is cheaper" ranks them.
 <br>2 Spreads (CBOT soy − Bursa CPO; Soy Indore − CPO Kandla; Sunflower − Soy): now, 1-year average and range, place in range. Place 75%+ or 25%− gives a read.
-<br>3 Landed cost = world $/t × USDINR × (1 + duty) ÷ 100, against the Indian spot. Duty from Settings → Import duty (CPO / soy / sunflower default 16.5% = 10% basic + 5% AIDC + 10% cess on them). Freight not added.
+<br>3 Landed cost = world $/t × USDINR × (1 + duty) ÷ 100, against the Indian spot. Duty comes by itself from the customs notices (see Edible oil import parity); a value typed in Settings → Import duty wins. Freight not added.
 <br>4 Currency factor USDMYR, USDIDR, USDINR (1-month move over 0.7% gives a read). 5 Oil share of the soybean crush = soy oil 11 lb ÷ (11 lb oil + 44 lb meal) per bushel. 6 60-day link (correlation of daily % changes).
 <br>7 USDA world balance (palm: world / Indonesia / Malaysia output, world exports, India imports and use, ending stocks, stocks ÷ use; world output of soy, sunflower, rapeseed oil) from our USDA Balance Sheet Google copy; Google looks for a new copy twice a day.
 <br>8 CFTC funds in CBOT soybean oil (CFTC has no palm report). 9 NOAA El Niño index (ONI): +0.5 or more = El Niño, −0.5 or less = La Niña, + NOAA's own status line.
@@ -1767,6 +1805,7 @@ const WHATLIVE = [
   ['Agri: full mandi arrivals (7 / 30 days vs last year and 5-year normal, weekly table, states, daily chart)', 'Live now', 'Agmarknet, read by Google every day (no PC); every agri tab except CPO (imported, no mandi)'],
   ['Agri: full exports / imports (read, tiles, 12 months, countries, 3-year chart)', 'Live now', 'Commerce Ministry (TradeStat Google copy, updates itself)'],
   ['Agri: NCDEX demat (warehouse) stock, fresh booking, stock vs OI, by location', 'Live now', 'NCCL daily reports via our Demat Stock Google copy (PC job 9:25 / 19:30 pushes it), read by Google every hour'],
+  ['Edible oil import parity: CNF, tariff value, duty, customs dollar rate, landed cost, parity', 'Live now', 'Google every 10 minutes; CBIC + ICEGATE notices and SEA of India rates read by Google itself; expenses + refining cost = desk numbers'],
   ['Guar dashboard: 14 boxes (futures, OI, ratio, spreads, basis, demat, exports)', 'Live now', 'Google, live prices; crushing margin is switched off for now'],
   ['Agri: full crop weather (every district, rain vs normal, temperatures, 7 / 15 / 30 days)', 'Live now', 'Open-Meteo forecast + ECMWF outlook, Google (no PC)'],
   ['Agri: exports / imports for Groundnut, Sesame, Isabgol, Bajra, Cotton Wash Oil, Guar Korma, Yellow Peas', 'Live now', 'HS codes downloaded once from the PC (4-Dec); Google adds every new month by itself'],
@@ -2003,7 +2042,7 @@ function setup() {
 }
 setup();
 </script>
-<script>(function () { var V = '2f5455859f', K = 'va';
+<script>(function () { var V = 'a524f8958e', K = 'va';
   function check() { try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     var n = j && j[K]; if (!n || n === V) return; try { if (sessionStorage.getItem('kediaVer') === n) return; sessionStorage.setItem('kediaVer', n); } catch (e) {}
     (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (x) { return caches.delete(x); })); }) : Promise.resolve())
