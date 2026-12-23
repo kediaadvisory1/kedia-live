@@ -583,7 +583,8 @@ body.dkfsOn { overflow: hidden; }
 .gdb { border-top: 3px solid var(--dgo); text-align: center; padding: 8px 10px 9px; } .gdb h4 { letter-spacing: .05em; text-align: left; margin-bottom: 6px; } .gdb h4 span:first-child { min-width: 0; }
 .gdv { font-size: 24px; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; } .gdv i { font-style: normal; font-size: 12px; font-weight: 600; color: var(--dmu); }
 .gdc { font-size: 13.5px; font-weight: 700; margin-top: 3px; } .gds { font-size: 11px; color: var(--dmu); margin-top: 2px; } #deskView #dkGuarBox td:first-child { white-space: normal; } #deskView .dkc tr.gdt td { font-weight: 800; border-top: 1px solid var(--dgo); }
-@media (max-width: 760px) { .gdg { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; } .gdg .gdb:last-child { grid-column: 1 / -1; } .gdb { padding: 7px 7px 8px; } .gdb h4 { font-size: 9.5px; letter-spacing: .01em; } .gdv { font-size: 17px; } .gdv i { font-size: 10px; } .gdc { font-size: 12px; } .gds { font-size: 10px; } }
+@media (min-width: 761px) { .gdg.g14 { grid-template-columns: repeat(12, minmax(0, 1fr)); } .g14 .gdb { grid-column: span 3; } .g14 .gdb:nth-child(-n+6) { grid-column: span 4; } }   /* 14 boxes: 3 + 3 + 4 + 4 */
+@media (max-width: 760px) { .gdg { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; } .gdg:not(.g14) .gdb:last-child { grid-column: 1 / -1; } .gdb { padding: 7px 7px 8px; } .gdb h4 { font-size: 9.5px; letter-spacing: .01em; } .gdv { font-size: 17px; } .gdv i { font-size: 10px; } .gdc { font-size: 12px; } .gds { font-size: 10px; } }
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1E2761">
@@ -3828,7 +3829,9 @@ function dkDmTab() {
       <div class="dkm" style="margin-top:6px">Falling stock = less ready supply at the exchange (supportive). Building stock + heavy fresh booking = supply coming in (rallies may fade). Stock bigger than open interest can press longs near expiry; very small stock vs OI = squeeze risk for shorts.</div>`, 'wide'); }
   return `<div class="dksh"><span>${nm(DK.ck)} · NCDEX warehouse (demat) stock</span></div><div class="dkg3">${dkDemat()}</div><div class="dksh"><span>All NCDEX commodities</span></div><div class="dkg3">${all}</div>`;
 }
-/* 23-Dec-2026 (user): GUAR DASHBOARD - 15 boxes in one picture (futures, open interest, seed-gum ratio, nearby spreads, crushing margin, basis,
+/* 23-Dec-2026 (user, later): crushing margin is switched OFF for now - true shows its box + table again (back panel: Guar crush menu) */
+const GUAR_MARGIN = false;
+/* 23-Dec-2026 (user): GUAR DASHBOARD - boxes in one picture (futures, open interest, seed-gum ratio, nearby spreads, crushing margin, basis,
    demat stock, gum + meal exports) for Guar Seed / Gum / Korma. One Google answer (/api/guar), refreshed with the live prices.
    Crushing margin = gum % x gum + korma % x korma + churi % x churi - seed - mill cost (inputs: back panel, Settings, Guar crush). */
 const DK_GUAR = ['GUARSEED', 'GUARGUM', 'GUARKORMA'];
@@ -3855,16 +3858,16 @@ function dkGuarHtml() {
   const E = G.gumExp, oldPx = C.churiDate && Date.now() - Date.parse(C.churiDate) > 10 * 864e5;
   const boxes = fut('Guar Seed', sf) + fut('Guar Gum', gf) + fut('Guar Korma', kf) + oi('Guar Seed', s.oi) + oi('Guar Gum', g.oi)
     + box('Seed–gum ratio', r ? r.toFixed(2) : '—', dr == null ? '' : sgn(dr) + dr.toFixed(2), cls(dr), r ? 'gum price ÷ seed price' : '')
-    + spr('Seed', s.spread, sf) + spr('Gum', g.spread, gf) + box('Crushing margin', F ? dkRs(F.m) + q : '—', F ? (F.m >= 0 ? 'Mill in profit' : 'Mill in loss') : '', cls(F && F.m), F ? costTx + ' · parity seed ' + dkRs(F.par) : '')
-    + bas('Guar Seed', s.spot) + bas('Guar Gum', g.spot) + ex('Gum', E && E.t == null ? Object.assign({}, E, { t: E.powder, ly: null }) : E, E ? 'powder ' + nf(E.powder, 0) + (E.splits == null ? ' · splits not out yet' : ' + splits ' + nf(E.splits, 0)) : '')
-    + dem('Guar Seed', s.demat) + dem('Guar Gum', g.demat) + ex('Guar meal', G.mealExp, G.mealExp ? 'Commerce Ministry' : '');
+    + spr('Seed', s.spread, sf) + spr('Gum', g.spread, gf) + (!GUAR_MARGIN ? '' : box('Crushing margin', F ? dkRs(F.m) + q : '—', F ? (F.m >= 0 ? 'Mill in profit' : 'Mill in loss') : '', cls(F && F.m), F ? costTx + ' · parity seed ' + dkRs(F.par) : ''))
+    + bas('Guar Seed', s.spot) + bas('Guar Gum', g.spot) + (GUAR_MARGIN ? '' : dem('Guar Seed', s.demat) + dem('Guar Gum', g.demat)) + ex('Gum', E && E.t == null ? Object.assign({}, E, { t: E.powder, ly: null }) : E, E ? 'powder ' + nf(E.powder, 0) + (E.splits == null ? ' · splits not out yet' : ' + splits ' + nf(E.splits, 0)) : '')
+    + (GUAR_MARGIN ? dem('Guar Seed', s.demat) + dem('Guar Gum', g.demat) : '') + ex('Guar meal', G.mealExp, G.mealExp ? 'Commerce Ministry' : '');
   const row = (n, a, b, x) => `<tr${x ? ' class="gdt"' : ''}><td>${n}</td><td class="n${x === 2 ? ' ' + cls(a) : ''}">${dkRs(a)}</td><td class="n${x === 2 ? ' ' + cls(b) : ''}">${dkRs(b)}</td></tr>`, f = (o, y) => o ? o[y] : null;
-  const crush = dkC('Crushing margin · per quintal of seed', (G.live ? 'live · ' : '') + 'spot ' + dkGuarD(G.spotDate), `<table><thead><tr><th>From 100 kg guar seed</th><th class="n">Futures</th><th class="n">Jodhpur spot</th></tr></thead><tbody>
+  const crush = !GUAR_MARGIN ? '' : dkC('Crushing margin · per quintal of seed', (G.live ? 'live · ' : '') + 'spot ' + dkGuarD(G.spotDate), `<table><thead><tr><th>From 100 kg guar seed</th><th class="n">Futures</th><th class="n">Jodhpur spot</th></tr></thead><tbody>
       ${row(`Gum ${C.gum} kg`, f(F, 'g'), f(P, 'g'))}${row(`Korma ${C.korma} kg`, f(F, 'k'), f(P, 'k'))}${row(`Churi ${C.churi} kg <span class="dkm">at ${dkRs(C.churiPx)} · ${dkGuarD(C.churiDate)}</span>`, f(F, 'c'), f(P, 'c'))}
       ${row('Total value', f(F, 'tot'), f(P, 'tot'), 1)}${C.cost ? row('Mill cost', C.cost, C.cost) + row('Parity seed price', f(F, 'par'), f(P, 'par'), 1) : ''}${row('Seed price', sf && sf.c, sp(s))}${row('Crushing margin', f(F, 'm'), f(P, 'm'), 2)}</tbody></table>
       ${F ? `<div style="margin-top:8px"><b>Reading:</b> seed is ${dkRs(Math.abs(F.m))} ${F.m >= 0 ? 'below' : 'above'} parity, so crushing ${F.m >= 0 ? 'pays' : 'loses'} ${costTx}. <b>What to do:</b> ${F.m >= 0 ? 'mills can buy seed up to' : 'mills wait for seed below'} ${dkRs(F.par)}.</div>` : ''}
       ${oldPx && !dkClient() ? '<div class="dn" style="margin-top:6px">Churi price is more than 10 days old – update it in the back panel, Settings, Guar crush.</div>' : ''}`, 'wide');
-  return dkC('Guar dashboard', `${G.live ? 'live · ' : ''}prices ${G.at ? fmtDT(G.at) : dkGuarD(G.spotDate)}`, `<div class="gdg">${boxes}</div>`, 'wide gdw') + crush;
+  return dkC('Guar dashboard', `${G.live ? 'live · ' : ''}prices ${G.at ? fmtDT(G.at) : dkGuarD(G.spotDate)}`, `<div class="gdg${GUAR_MARGIN ? '' : ' g14'}">${boxes}</div>`, 'wide gdw') + crush;
 }
 const dkGuar = () => `<div class="dkg3" id="dkGuarBox">${dkGuarHtml()}</div>`;
 async function dkGuarLive(k) { let r; try { r = await api(`/api/guar?c=${k}`); } catch (e) { return; } if (k !== DK.ck || !r || !r.seed) return; DK.guar = r; const b = $('dkGuarBox'); if (b && DK.tab === 'gd') b.innerHTML = dkGuarHtml(); }
@@ -4580,7 +4583,7 @@ function boot() {
 }
 </script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(function () {});</script>
-<script>(function () { var V = '621a85a038', K = 'v';
+<script>(function () { var V = '10f4fb0120', K = 'v';
   function check() { try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     var n = j && j[K]; if (!n || n === V) return; try { if (sessionStorage.getItem('kediaVer') === n) return; sessionStorage.setItem('kediaVer', n); } catch (e) {}
     (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (x) { return caches.delete(x); })); }) : Promise.resolve())
