@@ -582,18 +582,18 @@ body.dkfsOn { overflow: hidden; }
 .gdw { width: 100%; max-width: 1040px; justify-self: center; box-sizing: border-box; padding: 14px 16px 16px; } .gdw > .bd { max-height: none; overflow: visible; }
 #deskView .gdw > h4 { color: #1E2761; font-size: 19px; letter-spacing: 0; text-transform: none; border-bottom: 2px solid #E8A317; padding-bottom: 9px; margin-bottom: 12px; } #deskView:not(.lt) .gdw > h4 { color: var(--dtx); }
 #deskView .gdw > h4 small { margin-left: auto; font-size: 12px; color: var(--dmu); }
-.gdg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; } .gdb.w2 { grid-column: span 2; }
+.gdg { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 10px; } .gdg .gdb { grid-column: span 3; } .gdg .gdb:nth-child(-n+6), .gdg.g15 .gdb { grid-column: span 4; }      /* 14 boxes = 3 + 3 + 4 + 4 */
 #deskView .gdb { position: relative; border-radius: 8px; padding: 0 6px 10px; text-align: center; overflow: hidden; }
 #deskView .gdb h4 { display: block; margin: 0 -6px 9px; padding: 7px 4px 6px; background: #FBF0D2; color: #1E2761; border-top: 3px solid #E8A317; border-bottom: 0; font-size: 12.5px; font-weight: 700; letter-spacing: 0; text-transform: none; text-align: center; white-space: nowrap; }
 #deskView:not(.lt) .gdb h4 { background: #14213b; color: var(--dtx); }
 .gdv { font-size: 23px; font-weight: 800; line-height: 1.2; white-space: nowrap; } #deskView.lt .gdv { color: #1E2761; } .gdv i { font-style: normal; font-size: 11.5px; font-weight: 600; color: var(--dmu); }
 .gdc { font-size: 13px; font-weight: 700; margin-top: 3px; } .gds { font-size: 11px; color: var(--dmu); margin-top: 3px; } #deskView #dkGuarBox td:first-child { white-space: normal; } #deskView .dkc tr.gdt td { font-weight: 800; border-top: 1px solid var(--dgo); }
 .gdb .dkx { position: absolute; right: 4px; top: 6px; opacity: 0; pointer-events: none; } .gdb:hover .dkx, .gdb:focus-within .dkx { opacity: 1; pointer-events: auto; }      /* small boxes: buttons only when the mouse is on the box (or after a tap) */
-@media (max-width: 760px) { .gdw { padding: 10px 8px; } .gdg { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; } .gdb.w2 { grid-column: auto; } .gdg.g15 .gdb.w2 { grid-column: 1 / -1; } #deskView .gdw > h4 { font-size: 15px; gap: 5px; white-space: nowrap; } #deskView .gdw > h4 small { font-size: 9.5px; }
+@media (max-width: 760px) { .gdw { padding: 10px 8px; } .gdg { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; } .gdg .gdb, .gdg .gdb:nth-child(-n+6), .gdg.g15 .gdb { grid-column: auto; } .gdg.g15 .gdb:last-child { grid-column: 1 / -1; } #deskView .gdw > h4 { font-size: 15px; gap: 5px; white-space: nowrap; } #deskView .gdw > h4 small { font-size: 9.5px; }
   #deskView .gdb h4 { font-size: 11.5px; } .gdv { font-size: 18px; } .gdv i { font-size: 10px; } .gdc { font-size: 12px; } .gds { font-size: 10.5px; } }
-/* the shared picture: always the same size and 4 boxes in a row, also when it is made on a phone */
+/* the shared picture: always the same size and 3 + 3 + 4 + 4 boxes, also when it is made on a phone */
 #deskView .gdw.gshot { padding: 14px 16px 16px; border: 0; } #deskView .gshot > h4, #deskView .gdb.gshot h4 { display: none; } #deskView .gdb.gshot { border: 0; padding: 16px 6px; }
-.gshot .gdg { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; } .gshot .gdb.w2, .gshot .gdg.g15 .gdb.w2 { grid-column: span 2; } #deskView .gshot .gdb h4 { font-size: 13px; } .gshot .gdv { font-size: 24px; } .gshot .gdv i { font-size: 12px; } .gshot .gdc { font-size: 13.5px; } .gshot .gds { font-size: 11.5px; }
+#deskView .gshot .gdg { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 10px; } #deskView .gshot .gdg .gdb { grid-column: span 3; } #deskView .gshot .gdg .gdb:nth-child(-n+6), #deskView .gshot .gdg.g15 .gdb { grid-column: span 4; } #deskView .gshot .gdb h4 { font-size: 13px; } .gshot .gdv { font-size: 24px; } .gshot .gdv i { font-size: 12px; } .gshot .gdc { font-size: 13.5px; } .gshot .gds { font-size: 11.5px; }
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1E2761">
@@ -3858,22 +3858,23 @@ function dkGuarWhen() { const G = DK.guar, a = G && (G.at || G.spotDate); if (!a
 function dkGuarHtml() {
   const G = DK.guar; if (G == null) return dkC('Guar Dashboard', '', dkWait, 'wide gdw'); if (!G) return dkC('Guar Dashboard', '', '<div class="dkm">Not available right now.</div>', 'wide gdw');
   const s = G.seed || {}, g = G.gum || {}, k = G.korma || {}, C = G.crush || {}, q = '<i>/quintal</i>', mt = v => v == null ? '—' : nf(v, 0) + '<i> MT</i>';
-  const box = (t, v, c, tone, sub, w) => `<div class="dkc gdb${w ? ' w2' : ''}"><h4><span>${t}</span></h4><div class="gdv">${v}</div><div class="gdc ${tone || ''}">${c || '&nbsp;'}</div><div class="gds">${sub || '&nbsp;'}</div></div>`;
+  const box = (t, v, c, tone, sub) => `<div class="dkc gdb"><h4><span>${t}</span></h4><div class="gdv">${v}</div><div class="gdc ${tone || ''}">${c || '&nbsp;'}</div><div class="gds">${sub || '&nbsp;'}</div></div>`;
   const fut = (n, f) => box(`${n} futures${f ? ' (' + dkGuarMo(f.exp) + ')' : ''}`, f ? dkRs(f.c) + q : '—', f && f.chp != null ? pc(f.chp) : '', cls(f && f.chp), !f ? '' : f.close ? 'NCDEX close ' + dkGuarD(f.close) : f.chg != null ? dkRs(f.chg, 1) + ' on the day' : '');
   const oi = (n, x) => box(`${n} open interest`, x ? mt(x.t) : '—', x && x.pct != null ? pc(x.pct) : '', cls(x && x.pct), x && x.prev ? 'total, was ' + nf(x.prev, 0) : '');
   const spr = (n, x, f) => box(`${n} nearby spread`, x ? dkRs(x.v) + q : '—', x ? pc(x.pct) : '', cls(x && x.v), x && f ? dkGuarMo(x.exp) + ' minus ' + dkGuarMo(f.exp) : '');
   const bas = (n, x) => box(`${n} basis${x ? ' (' + dkGuarD(x.d) + ')' : ''}`, x && x.basis != null ? dkRs(x.basis) + q : '—', x && x.basis != null && x.basisPrev != null ? dkRs(x.basis - x.basisPrev, 1) + ' vs day before' : '', cls(x && x.basisPrev != null ? x.basis - x.basisPrev : 0), x && x.fut ? `spot ${nf(x.spot, 0)} − futures ${nf(x.fut, 0)}` : '');
   const dem = (n, x) => box(`${n} demat stock`, x ? mt(x.t) : '—', x && x.chg != null ? sgn(x.chg) + nf(x.chg, 0) + ' MT' : '', cls(x && x.chg), x ? 'NCDEX, ' + dkGuarD(x.d) : '');
-  const ex = (n, x, sub, w) => { const v = x && x.t != null && x.ly ? (x.t / x.ly - 1) * 100 : null; return box(`${n} export${x ? ' (' + dkGuarMo(x.m) + ')' : ''}`, x ? mt(x.t) : '—', v == null ? '' : pc(v, 0) + ' vs last year', cls(v), sub, w); };
+  const ex = (n, x, sub) => { const v = x && x.t != null && x.ly ? (x.t / x.ly - 1) * 100 : null; return box(`${n} export${x ? ' (' + dkGuarMo(x.m) + ')' : ''}`, x ? mt(x.t) : '—', v == null ? '' : pc(v, 0) + ' vs last year', cls(v), sub); };
   const sf = s.fut, gf = g.fut, kf = k.fut, r = sf && gf ? gf.c / sf.c : null, r0 = r && sf.chg != null && gf.chg != null ? (gf.c - gf.chg) / (sf.c - sf.chg) : null, dr = r0 ? +(r - r0).toFixed(2) : null;
   const F = dkGuarCrush(sf && sf.c, gf && gf.c, kf && kf.c, C), sp = x => x.spot && x.spot.spot, P = dkGuarCrush(sp(s), sp(g), sp(k), C), costTx = C.cost ? `after ${dkRs(C.cost)} mill cost` : 'before mill cost';
   const E = G.gumExp, oldPx = C.churiDate && Date.now() - Date.parse(C.churiDate) > 10 * 864e5;
-  const boxes = fut('Seed', sf) + fut('Gum', gf) + fut('Korma', kf) + box('Seed–gum ratio', r ? r.toFixed(2) : '—', dr == null ? '' : sgn(dr) + dr.toFixed(2), cls(dr), r ? 'gum price ÷ seed price' : '')
-    + oi('Seed', s.oi) + oi('Gum', g.oi) + spr('Seed', s.spread, sf) + spr('Gum', g.spread, gf)
+  const boxes = fut('Seed', sf) + fut('Gum', gf) + fut('Korma', kf)
+    + oi('Seed', s.oi) + oi('Gum', g.oi) + box('Seed–gum ratio', r ? r.toFixed(2) : '—', dr == null ? '' : sgn(dr) + dr.toFixed(2), cls(dr), r ? 'gum price ÷ seed price' : '')
+    + spr('Seed', s.spread, sf) + spr('Gum', g.spread, gf)
     + bas('Seed', s.spot) + bas('Gum', g.spot) + dem('Seed', s.demat) + dem('Gum', g.demat)
     + (!GUAR_MARGIN ? '' : box('Crushing margin', F ? dkRs(F.m) + q : '—', F ? (F.m >= 0 ? 'Mill in profit' : 'Mill in loss') : '', cls(F && F.m), F ? 'parity seed ' + dkRs(F.par) : ''))
-    + ex('Gum', E && E.t == null ? Object.assign({}, E, { t: E.powder, ly: null }) : E, E ? 'powder ' + nf(E.powder, 0) + (E.splits == null ? ' (splits not out)' : ' + splits ' + nf(E.splits, 0)) : '', !GUAR_MARGIN)
-    + ex('Guar meal', G.mealExp, G.mealExp ? 'Commerce Ministry' : '', 1);
+    + ex('Gum', E && E.t == null ? Object.assign({}, E, { t: E.powder, ly: null }) : E, E ? 'powder ' + nf(E.powder, 0) + (E.splits == null ? ' (splits not out)' : ' + splits ' + nf(E.splits, 0)) : '')
+    + ex('Meal', G.mealExp, '');
   const row = (n, a, b, x) => `<tr${x ? ' class="gdt"' : ''}><td>${n}</td><td class="n${x === 2 ? ' ' + cls(a) : ''}">${dkRs(a)}</td><td class="n${x === 2 ? ' ' + cls(b) : ''}">${dkRs(b)}</td></tr>`, f = (o, y) => o ? o[y] : null;
   const crush = !GUAR_MARGIN ? '' : dkC('Crushing margin · per quintal of seed', (G.live ? 'live · ' : '') + 'spot ' + dkGuarD(G.spotDate), `<table><thead><tr><th>From 100 kg guar seed</th><th class="n">Futures</th><th class="n">Jodhpur spot</th></tr></thead><tbody>
       ${row(`Gum ${C.gum} kg`, f(F, 'g'), f(P, 'g'))}${row(`Korma ${C.korma} kg`, f(F, 'k'), f(P, 'k'))}${row(`Churi ${C.churi} kg <span class="dkm">at ${dkRs(C.churiPx)} · ${dkGuarD(C.churiDate)}</span>`, f(F, 'c'), f(P, 'c'))}
@@ -4601,7 +4602,7 @@ function boot() {
 }
 </script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(function () {});</script>
-<script>(function () { var V = '83ba89a286', K = 'v';
+<script>(function () { var V = '595eea22cf', K = 'v';
   function check() { try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     var n = j && j[K]; if (!n || n === V) return; try { if (sessionStorage.getItem('kediaVer') === n) return; sessionStorage.setItem('kediaVer', n); } catch (e) {}
     (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (x) { return caches.delete(x); })); }) : Promise.resolve())
