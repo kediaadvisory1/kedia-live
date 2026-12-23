@@ -4020,7 +4020,7 @@ function dkOil() {
   const fxc = dkC('Currency factor', 'live · daily bars', `<table><thead><tr><th>Pair</th><th class="n">Last</th><th class="n">1 week</th><th class="n">1 month</th><th>Read</th></tr></thead><tbody>${FXL.map(([n, sym, cu, co]) => { const b = DK.peers[sym], c1 = dkChg(b, 30);
       return `<tr><td>${n}</td><td class="n">${nf(dkLp(sym), sym === 'FX_IDC:USDIDR' ? 0 : 3, 'en-US')}</td>${cell(dkChg(b, 7))}${cell(c1)}<td style="white-space:normal">${c1 == null ? '' : c1 > 0.7 ? `${cu} weaker – ${co === 'India' ? 'imports cost more in ₹ (supports Indian prices)' : co + ' palm cheaper in $ (more exports; supports local price)'}` : c1 < -0.7 ? `${cu} stronger – ${co === 'India' ? 'imports cheaper in ₹' : co + ' palm dearer in $ (pressure on local price)'}` : 'steady'}</td></tr>`; }).join('')}</tbody></table>`);
   /* 6 landed cost India */
-  const duty = c => DK.set && DK.set.duty && DK.set.duty[c] != null ? DK.set.duty[c] : DK.oilp && DK.oilp.duty && DK.oilp.duty.rate ? DK.oilp.duty.rate[c === 'CPO' ? 'cpo' : 'soy'] : 11;      /* 23-Dec-2026: from the customs notices (parity tab) */
+  const duty = c => DK.oilp && DK.oilp.duty && DK.oilp.duty.rate ? DK.oilp.duty.rate[c === 'CPO' ? 'cpo' : 'soy'] : 11;      /* 23-Dec-2026: from the customs notices (parity tab) */
   const land = (n, isym, f, lsym, c) => { const t = f(dkLp(isym), r, m), sp = dkLp(lsym); if (t == null || !r) return ''; const L2 = t * r * (1 + duty(c) / 100) / 100, gap = sp ? (sp / L2 - 1) * 100 : null;
     return `<tr><td>${n}</td><td class="n">${nf(t, 0, 'en-US')}</td><td class="n">${duty(c)}%</td><td class="n"><b>${nf(L2, 0)}</b></td><td class="n">${nf(sp, 0)}</td>${cell(gap, 1)}</tr>`; };
   const landC = dkC('Landed cost in India · ₹ per 10 kg', 'live · duty from customs notices', `<table><thead><tr><th>Oil</th><th class="n">World $/t</th><th class="n">Duty</th><th class="n">Landed</th><th class="n">India spot</th><th class="n">Spot vs landed</th></tr></thead><tbody>
@@ -4652,7 +4652,7 @@ function boot() {
 }
 </script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(function () {});</script>
-<script>(function () { var V = '7a56ebc44c', K = 'v';
+<script>(function () { var V = '4fe0062578', K = 'v';
   function check() { try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     var n = j && j[K]; if (!n || n === V) return; try { if (sessionStorage.getItem('kediaVer') === n) return; sessionStorage.setItem('kediaVer', n); } catch (e) {}
     (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (x) { return caches.delete(x); })); }) : Promise.resolve())
