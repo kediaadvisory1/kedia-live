@@ -1541,7 +1541,7 @@ const HOWTO = [
 <li><b>Where:</b> second tab of Guar Seed, Guar Gum and Guar Korma. Clients see it only when all three are in their plan. Prices refresh every 30 to 60 seconds.</li>
 <li><b>Futures:</b> seed and gum = live near month. Korma = NCDEX closing price of the last day (no live feed), % against the day before.</li>
 <li><b>Total open interest:</b> all months added, against the NCDEX total of the session before.</li>
-<li><b>Seed–gum ratio:</b> gum price ÷ seed price. <b>Nearby spread:</b> next month − near month; % = spread ÷ near month.</li>
+<li><b>Seed–gum ratio:</b> gum price ÷ seed price. <b>Nearby spread:</b> next month − near month; % = spread ÷ near month, shown as "1.25% above Jan-27" (or "below"). It is the gap between the two months, not today's change, so it has no green or red.</li>
 <li><b>Basis:</b> Jodhpur spot − near-month futures close of the same day. NCDEX gives spot once a day, so basis changes once a day.</li>
 <li><b>Crushing margin is switched off for now</b> (user, 23-Dec). When it is on again: crushing margin (₹ per quintal of seed) = gum kg % × gum price + korma kg % × korma price + churi kg % × churi price − mill cost − seed price. Plus = mill in profit.</li>
 <li><b>Parity seed price</b> = the same total value − mill cost. Seed below parity = crushing pays; seed above parity = crushing loses.</li>
@@ -2003,7 +2003,7 @@ function setup() {
 }
 setup();
 </script>
-<script>(function () { var V = '3a2d10507a', K = 'va';
+<script>(function () { var V = '2f5455859f', K = 'va';
   function check() { try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     var n = j && j[K]; if (!n || n === V) return; try { if (sessionStorage.getItem('kediaVer') === n) return; sessionStorage.setItem('kediaVer', n); } catch (e) {}
     (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (x) { return caches.delete(x); })); }) : Promise.resolve())
