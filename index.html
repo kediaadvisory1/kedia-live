@@ -578,6 +578,12 @@ body.dkfsOn { overflow: hidden; }
   .dktiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .dkhp b { font-size: 22px; }
 }
+/* 23-Dec-2026 (user): Guar dashboard - 3 boxes in a row (phone 2) */
+.gdg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; } .gdw > .bd { max-height: none; overflow: visible; }
+.gdb { border-top: 3px solid var(--dgo); text-align: center; padding: 8px 10px 9px; } .gdb h4 { letter-spacing: .05em; text-align: left; margin-bottom: 6px; } .gdb h4 span:first-child { min-width: 0; }
+.gdv { font-size: 24px; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; } .gdv i { font-style: normal; font-size: 12px; font-weight: 600; color: var(--dmu); }
+.gdc { font-size: 13.5px; font-weight: 700; margin-top: 3px; } .gds { font-size: 11px; color: var(--dmu); margin-top: 2px; } #deskView #dkGuarBox td:first-child { white-space: normal; } #deskView .dkc tr.gdt td { font-weight: 800; border-top: 1px solid var(--dgo); }
+@media (max-width: 760px) { .gdg { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; } .gdg .gdb:last-child { grid-column: 1 / -1; } .gdb { padding: 7px 7px 8px; } .gdb h4 { font-size: 9.5px; letter-spacing: .01em; } .gdv { font-size: 17px; } .gdv i { font-size: 10px; } .gdc { font-size: 12px; } .gds { font-size: 10px; } }
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1E2761">
@@ -2567,7 +2573,7 @@ const DK_PM_SYMS = ['TVC:GOLD', 'TVC:SILVER', 'FX:USDINR', 'FX_IDC:USDCNY', 'AME
 const dkTabs = k => dkIsME(k)
   ? [['ov', 'Overview'], ['ch', 'Chart & curve'], ['rt', 'Opportunities']].concat(DK_STK.includes(k) ? [['sk', /CRUDE|GAS/.test(k) ? 'Inventories' : DK_PM[k] ? 'Stocks & flows' : 'Stocks & spreads']] : [])
     .concat([['an', 'Data analysis'], ['nw', 'News'], ['kc', 'KEDIA View']], dkStaff() ? [['cq', cqTabName()]] : [])
-  : [['ov', 'Overview'], ['ch', 'Chart & curve'], ['rt', 'Spot & basis'], ['da', 'Arrivals & trade'], ['dm', 'Demat stock'], ['an', 'Data analysis'], ['nw', 'News'], ['kc', 'KEDIA View']]
+  : [['ov', 'Overview']].concat(dkGuarOk(k) ? [['gd', 'Guar dashboard']] : [], [['ch', 'Chart & curve'], ['rt', 'Spot & basis'], ['da', 'Arrivals & trade'], ['dm', 'Demat stock'], ['an', 'Data analysis'], ['nw', 'News'], ['kc', 'KEDIA View']])
     .concat(dkStaff() ? [['cq', cqTabName()]] : []);     /* 10-Dec-2026 (user): Client queries = staff only */
 /* 6-Dec-2026 (user): CPO / edible oils get "Edible oil drivers" first; staff get "Sources" last (team source links + automatic sources) */
 const HTTPS = 'https:' + '/' + '/';           /* no double slash in the page script (Google cuts it there) */
@@ -2615,7 +2621,7 @@ async function deskOpen() {
 }
 async function dkLoad(k) {
   const my = ++DK.seq, s = S[k];
-  Object.assign(DK, { ck: k, L: null, fut: [], intl: [], peers: {}, news: null, eco: null, calls: null, arr: null, w: null, trade: null, ser: {}, cot: null, nwSel: null, notes: null, lease: null, stk: null, dm: null, trf: null, src: null, oilx: null, lcot: null, cached: false });
+  Object.assign(DK, { ck: k, L: null, fut: [], intl: [], peers: {}, news: null, eco: null, calls: null, arr: null, w: null, trade: null, ser: {}, cot: null, nwSel: null, notes: null, lease: null, stk: null, dm: null, trf: null, src: null, oilx: null, lcot: null, guar: DK.guar && dkGuarOk(k) ? DK.guar : null, cached: false });
   if (!s.intl || s.spotOnly) DK.tsrc = 'fut';
   if (!dkTabs(k).some(t => t[0] === DK.tab)) DK.tab = 'ov';
   dkRender();
@@ -2633,13 +2639,13 @@ async function dkLoad(k) {
   const bars = r => r && r.bars ? normDaily(toBars(r.bars)) : null;
   const P = { L: `/api/live?c=${k}`, fut: `/api/series?c=${k}&src=fut&tf=D&n=5000`, intl: `/api/series?c=${k}&src=intl&tf=D&n=5000`, news: `/api/news?c=${k}`,
     eco: `/api/eco?c=${k}&all=1`, arr: `/api/arrivals?c=${k}`, w: `/api/weather?c=${k}`, trade: `/api/trade?c=${k}`, cot: `/api/cot?c=${k}`, notes: `/api/notes?c=${k}`,
-    stk: `/api/stocks?c=${k}`, dm: `/api/demat?c=${k}`, lease: `/api/lease?c=${k}`, dmAll: '/api/dematall', src: `/api/sources?c=${k}`, oilx: `/api/oilx?c=${k}`, lcot: `/api/lmecot?c=${k}` };
+    stk: `/api/stocks?c=${k}`, dm: `/api/demat?c=${k}`, lease: `/api/lease?c=${k}`, dmAll: '/api/dematall', src: `/api/sources?c=${k}`, oilx: `/api/oilx?c=${k}`, lcot: `/api/lmecot?c=${k}`, guar: `/api/guar?c=${k}` };
   const F = { L: r => r, fut: r => bars(r), intl: r => bars(r), news: r => r, eco: r => r, arr: r => r, w: r => r, trade: r => r, cot: r => r && r.rows ? r : null, notes: r => r && r.notes ? r : { notes: [] },
     stk: r => r && r.kind ? r : false, dm: r => r && r.rows ? r : false, lease: r => r && r.rows ? r : null, dmAll: r => r && r.rows ? r : false,
-    src: r => r && r.links ? r : false, oilx: r => r && (r.usda || r.cot || r.enso) ? r : false, lcot: r => r && r.rows && r.rows.length ? r : false };
+    src: r => r && r.links ? r : false, oilx: r => r && (r.usda || r.cot || r.enso) ? r : false, lcot: r => r && r.rows && r.rows.length ? r : false, guar: r => r && r.seed ? r : false };
   /* 6-Dec-2026: src = team source links (staff, Google only), oilx = edible oil drivers (USDA oils, CFTC soy oil funds, El Nino) */
   const want = { L: 1, fut: 1, intl: s.intl && !s.spotOnly, news: 1, eco: s.eco, arr: s.agmark, w: s.weather, trade: s.trade, cot: COT_KEYS.includes(k), notes: 1, stk: DK_STK.includes(k), dm: DK_DEMAT.includes(k), lease: DK_LEASE_CK[k], dmAll: !dkIsME(k),
-    src: AUTH_ON && !dkClient(), oilx: AUTH_ON && DK_OIL.includes(k), lcot: AUTH_ON && DK_LCOT.includes(k) };
+    src: AUTH_ON && !dkClient(), oilx: AUTH_ON && DK_OIL.includes(k), lcot: AUTH_ON && DK_LCOT.includes(k), guar: dkGuarOk(k) };
   const syms = [...new Set((s.intl ? ['FX:USDINR', s.intl.fut] : []).concat(DK_PM[k] ? DK_PM_SYMS : []).concat(DK_OIL.includes(k) ? DK_OIL_SYMS : []).concat([...(s.ticker || []), ...(s.peers || [])].map(x => x[1])).concat(s.peerBase ? [s.peerBase] : []))].filter(Boolean).slice(0, DK_PM[k] || DK_OIL.includes(k) ? 28 : 18);
   const pmPath = `/api/barsm?syms=${encodeURIComponent(syms.join(','))}&res=1D&n=300`;
   /* 1. saved copy first */
@@ -2656,7 +2662,7 @@ async function dkLoad(k) {
   many([P.L, P.fut, want.intl ? P.intl : null, `/api/calls?c=${k}`, P.notes, DK.set ? null : `/api/settings?c=${k}`], true);
   many([P.news]);
   many([s.eco ? P.eco : null, s.agmark ? P.arr : null, s.weather ? P.w : null, s.trade ? P.trade : null, s.bm && !DK.arb ? '/api/basearb' : null, syms.length ? pmPath : null]
-    .concat(['cot', 'stk', 'dm', 'lease', 'dmAll', 'src', 'oilx', 'lcot'].map(x => want[x] ? P[x] : null)));
+    .concat(['cot', 'stk', 'dm', 'lease', 'dmAll', 'src', 'oilx', 'lcot', 'guar'].map(x => want[x] ? P[x] : null)));
   const early = [j(P.news), j(`/api/calls?c=${k}`)];        /* 4-Dec-2026: start news + calls at once (News tab shows quicker) */
   const pL = j(P.L), pF = j(P.fut), pI = want.intl ? j(P.intl) : null;
   /* 5-Dec-2026: every other part is asked NOW too (was: only after the price history arrived = 5+ s later) */
@@ -2669,7 +2675,7 @@ async function dkLoad(k) {
   if (s.trade) side.push(jE(P.trade).then(keepE('trade')));
   if (s.bm && !DK.arb) side.push(j('/api/basearb').then(r => DK.arb = r));
   if (!DK.set) side.push(j(`/api/settings?c=${k}`).then(r => { DK.set = r && r.duty ? r : { duty: {} }; }));     /* admin-set import duty */
-  ['cot', 'notes', 'stk', 'dm', 'lease', 'dmAll', 'src', 'oilx', 'lcot'].forEach(x => { if (want[x]) side.push(j(P[x]).then(r => keep(x, r))); });   /* positioning, Desk notes, stocks, demat, lease */
+  ['cot', 'notes', 'stk', 'dm', 'lease', 'dmAll', 'src', 'oilx', 'lcot', 'guar'].forEach(x => { if (want[x]) side.push(j(P[x]).then(r => keep(x, r))); });   /* positioning, Desk notes, stocks, demat, lease */
   /* related prices: ONE call (/api/barsm); if that fails, the old way (4 at a time, one retry) */
   const one = async sym => { for (let t = 0; t < 2; t++) { const r = await j(`/api/bars?sym=${encodeURIComponent(sym)}&res=1D&n=300`); if (r && r.bars && r.bars.length) { DK.peers[sym] = normDaily(toBars(r.bars)); return; } } };
   if (syms.length) side.push((async () => {
@@ -2699,6 +2705,7 @@ async function dkLive() {                   /* every 30 s: new prices into the h
   const k = DK.ck; let L; try { L = await api(`/api/live?c=${k}`); } catch (e) { return; }
   if (k !== DK.ck || view !== 'desk') return; DK.L = L; DK.at = Date.now();
   if ($('dkHero')) $('dkHero').outerHTML = dkHero(); if ($('dkTiles')) $('dkTiles').innerHTML = dkTilesHtml(); if ($('dkStat')) $('dkStat').innerHTML = dkStat();
+  if (DK.tab === 'gd' && dkGuarOk(k)) dkGuarLive(k);
 }
 function dkStat() {
   const L = DK.L; if (!L) return 'loading…';
@@ -2752,6 +2759,7 @@ function dkLockCard(k) {
 function dkBody() {
   const t = DK.tab, me = dkIsME(DK.ck);
   if (t === 'ov') return dkOv();
+  if (t === 'gd') return dkGuar();                /* 23-Dec-2026 (user): Guar dashboard */
   if (t === 'ch') return dkCh();
   if (t === 'rt') return me ? dkRt() : dkBasis();
   if (t === 'sk') return dkStk();
@@ -3820,6 +3828,46 @@ function dkDmTab() {
       <div class="dkm" style="margin-top:6px">Falling stock = less ready supply at the exchange (supportive). Building stock + heavy fresh booking = supply coming in (rallies may fade). Stock bigger than open interest can press longs near expiry; very small stock vs OI = squeeze risk for shorts.</div>`, 'wide'); }
   return `<div class="dksh"><span>${nm(DK.ck)} · NCDEX warehouse (demat) stock</span></div><div class="dkg3">${dkDemat()}</div><div class="dksh"><span>All NCDEX commodities</span></div><div class="dkg3">${all}</div>`;
 }
+/* 23-Dec-2026 (user): GUAR DASHBOARD - 15 boxes in one picture (futures, open interest, seed-gum ratio, nearby spreads, crushing margin, basis,
+   demat stock, gum + meal exports) for Guar Seed / Gum / Korma. One Google answer (/api/guar), refreshed with the live prices.
+   Crushing margin = gum % x gum + korma % x korma + churi % x churi - seed - mill cost (inputs: back panel, Settings, Guar crush). */
+const DK_GUAR = ['GUARSEED', 'GUARGUM', 'GUARKORMA'];
+const dkGuarOk = k => DK_GUAR.includes(k) && DK_GUAR.every(x => S[x] && !locked(x));
+function dkGuarCrush(seed, gum, korma, C) {
+  if ([seed, gum, korma].some(v => v == null) || !C || !C.churiPx) return null;
+  const g = gum * C.gum / 100, k = korma * C.korma / 100, c = C.churiPx * C.churi / 100, tot = g + k + c; return { g, k, c, tot, par: tot - (C.cost || 0), m: tot - (C.cost || 0) - seed };
+}
+const dkGuarMo = d => d ? MON[+d.slice(5, 7) - 1] + '-' + d.slice(2, 4) : '';
+const dkGuarD = d => d ? d.slice(8, 10) + '-' + MON[+d.slice(5, 7) - 1] : '';
+const dkRs = (v, sign) => v == null || isNaN(v) ? '—' : (v < 0 ? '-' : sign && v > 0 ? '+' : '') + '₹' + nf(Math.abs(v), 0);
+function dkGuarHtml() {
+  const G = DK.guar; if (G == null) return dkC('Guar dashboard', '', dkWait, 'wide'); if (!G) return dkC('Guar dashboard', '', '<div class="dkm">Not available right now.</div>', 'wide');
+  const s = G.seed || {}, g = G.gum || {}, k = G.korma || {}, C = G.crush || {}, q = '<i>/quintal</i>', mt = v => v == null ? '—' : nf(v, 0) + '<i> MT</i>';
+  const box = (t, v, c, tone, sub) => `<div class="dkc gdb"><h4><span>${t}</span></h4><div class="gdv">${v}</div><div class="gdc ${tone || ''}">${c || '&nbsp;'}</div><div class="gds">${sub || '&nbsp;'}</div></div>`;
+  const fut = (n, f) => box(`${n} futures${f ? ' (' + dkGuarMo(f.exp) + ')' : ''}`, f ? dkRs(f.c) + q : '—', f && f.chp != null ? pc(f.chp) : '', cls(f && f.chp), !f ? '' : f.close ? 'NCDEX close ' + dkGuarD(f.close) : f.chg != null ? dkRs(f.chg, 1) + ' on the day' : '');
+  const oi = (n, x) => box(`Total open interest · ${n}`, x ? mt(x.t) : '—', x && x.pct != null ? pc(x.pct) : '', cls(x && x.pct), x && x.prev ? 'was ' + nf(x.prev, 0) + ' on ' + dkGuarD(x.prevD) : '');
+  const spr = (n, x, f) => box(`${n} nearby spread`, x ? dkRs(x.v) + q : '—', x ? pc(x.pct) : '', cls(x && x.v), x && f ? dkGuarMo(x.exp) + ' minus ' + dkGuarMo(f.exp) : '');
+  const bas = (n, x) => box(`${n} basis`, x && x.basis != null ? dkRs(x.basis) + q : '—', x && x.basis != null && x.basisPrev != null ? dkRs(x.basis - x.basisPrev, 1) + ' vs day before' : '', cls(x && x.basisPrev != null ? x.basis - x.basisPrev : 0), x && x.fut ? `Jodhpur spot ${nf(x.spot, 0)} − futures ${nf(x.fut, 0)} · ${dkGuarD(x.d)}` : '');
+  const dem = (n, x) => box(`${n} demat stock`, x ? mt(x.t) : '—', x && x.chg != null ? sgn(x.chg) + nf(x.chg, 0) + ' MT' : '', cls(x && x.chg), x ? 'NCDEX warehouses · ' + dkGuarD(x.d) : '');
+  const ex = (n, x, sub) => { const v = x && x.t != null && x.ly ? (x.t / x.ly - 1) * 100 : null; return box(`${n} monthly export${x ? ' (' + dkGuarMo(x.m) + ')' : ''}`, x ? mt(x.t) : '—', v == null ? '' : pc(v, 0) + ' vs last year', cls(v), sub); };
+  const sf = s.fut, gf = g.fut, kf = k.fut, r = sf && gf ? gf.c / sf.c : null, r0 = r && sf.chg != null && gf.chg != null ? (gf.c - gf.chg) / (sf.c - sf.chg) : null, dr = r0 ? +(r - r0).toFixed(2) : null;
+  const F = dkGuarCrush(sf && sf.c, gf && gf.c, kf && kf.c, C), sp = x => x.spot && x.spot.spot, P = dkGuarCrush(sp(s), sp(g), sp(k), C), costTx = C.cost ? `after ${dkRs(C.cost)} mill cost` : 'before mill cost';
+  const E = G.gumExp, oldPx = C.churiDate && Date.now() - Date.parse(C.churiDate) > 10 * 864e5;
+  const boxes = fut('Guar Seed', sf) + fut('Guar Gum', gf) + fut('Guar Korma', kf) + oi('Guar Seed', s.oi) + oi('Guar Gum', g.oi)
+    + box('Seed–gum ratio', r ? r.toFixed(2) : '—', dr == null ? '' : sgn(dr) + dr.toFixed(2), cls(dr), r ? 'gum price ÷ seed price' : '')
+    + spr('Seed', s.spread, sf) + spr('Gum', g.spread, gf) + box('Crushing margin', F ? dkRs(F.m) + q : '—', F ? (F.m >= 0 ? 'Mill in profit' : 'Mill in loss') : '', cls(F && F.m), F ? costTx + ' · parity seed ' + dkRs(F.par) : '')
+    + bas('Guar Seed', s.spot) + bas('Guar Gum', g.spot) + ex('Gum', E && E.t == null ? Object.assign({}, E, { t: E.powder, ly: null }) : E, E ? 'powder ' + nf(E.powder, 0) + (E.splits == null ? ' · splits not out yet' : ' + splits ' + nf(E.splits, 0)) : '')
+    + dem('Guar Seed', s.demat) + dem('Guar Gum', g.demat) + ex('Guar meal', G.mealExp, G.mealExp ? 'Commerce Ministry' : '');
+  const row = (n, a, b, x) => `<tr${x ? ' class="gdt"' : ''}><td>${n}</td><td class="n${x === 2 ? ' ' + cls(a) : ''}">${dkRs(a)}</td><td class="n${x === 2 ? ' ' + cls(b) : ''}">${dkRs(b)}</td></tr>`, f = (o, y) => o ? o[y] : null;
+  const crush = dkC('Crushing margin · per quintal of seed', (G.live ? 'live · ' : '') + 'spot ' + dkGuarD(G.spotDate), `<table><thead><tr><th>From 100 kg guar seed</th><th class="n">Futures</th><th class="n">Jodhpur spot</th></tr></thead><tbody>
+      ${row(`Gum ${C.gum} kg`, f(F, 'g'), f(P, 'g'))}${row(`Korma ${C.korma} kg`, f(F, 'k'), f(P, 'k'))}${row(`Churi ${C.churi} kg <span class="dkm">at ${dkRs(C.churiPx)} · ${dkGuarD(C.churiDate)}</span>`, f(F, 'c'), f(P, 'c'))}
+      ${row('Total value', f(F, 'tot'), f(P, 'tot'), 1)}${C.cost ? row('Mill cost', C.cost, C.cost) + row('Parity seed price', f(F, 'par'), f(P, 'par'), 1) : ''}${row('Seed price', sf && sf.c, sp(s))}${row('Crushing margin', f(F, 'm'), f(P, 'm'), 2)}</tbody></table>
+      ${F ? `<div style="margin-top:8px"><b>Reading:</b> seed is ${dkRs(Math.abs(F.m))} ${F.m >= 0 ? 'below' : 'above'} parity, so crushing ${F.m >= 0 ? 'pays' : 'loses'} ${costTx}. <b>What to do:</b> ${F.m >= 0 ? 'mills can buy seed up to' : 'mills wait for seed below'} ${dkRs(F.par)}.</div>` : ''}
+      ${oldPx && !dkClient() ? '<div class="dn" style="margin-top:6px">Churi price is more than 10 days old – update it in the back panel, Settings, Guar crush.</div>' : ''}`, 'wide');
+  return dkC('Guar dashboard', `${G.live ? 'live · ' : ''}prices ${G.at ? fmtDT(G.at) : dkGuarD(G.spotDate)}`, `<div class="gdg">${boxes}</div>`, 'wide gdw') + crush;
+}
+const dkGuar = () => `<div class="dkg3" id="dkGuarBox">${dkGuarHtml()}</div>`;
+async function dkGuarLive(k) { let r; try { r = await api(`/api/guar?c=${k}`); } catch (e) { return; } if (k !== DK.ck || !r || !r.seed) return; DK.guar = r; const b = $('dkGuarBox'); if (b && DK.tab === 'gd') b.innerHTML = dkGuarHtml(); }
 function dkDr() {
   const s = S[DK.ck], L = DK.L, base = DK.peers[s.peerBase] || (s.spotOnly ? dkDaily() : null);
   const gd = {}; (base || []).slice(-121).forEach((b, i, a) => { if (i) gd[dstr(b.time)] = b.c / a[i - 1].c - 1; });
@@ -4207,7 +4255,7 @@ function kvRight() {
 /* 5-Dec-2026 (user): one more line under the tabs listing the sections / cards of the open tab - click = jump straight to it */
 function dkJump() {
   const body = $('dkBody'); if (!body) return; const old = $('dkJump'); if (old) old.remove();
-  const cards = [...body.querySelectorAll('.dkc > h4 > span')].filter(s => s.textContent.trim() && !s.closest('.dknx'));
+  const cards = [...body.querySelectorAll('.dkc > h4 > span')].filter(s => s.textContent.trim() && !s.closest('.dknx') && !s.closest('.gdg'));
   if (cards.length < 3) return;
   const items = cards.slice(0, 16).map((s, i) => { s.closest('.dkc').id = 'dkj' + i; return `<a data-jump="dkj${i}">${esc(s.textContent.split(' · ')[0].trim().slice(0, 34))}</a>`; });
   body.insertAdjacentHTML('afterbegin', `<div class="dkjump" id="dkJump"><b>Go to</b>${items.join('')}</div>`);
@@ -4241,7 +4289,7 @@ function dkShotName(card) {
   const sub = DK.tab === 'an' ? ((dkSubTabs(DK.ck).find(t => t[0] === DK.an) || [0, ''])[1]) : '';
   const box = card.id === 'dkHero' ? 'Price' : card.id === 'dkTiles' ? 'Market snapshot'
     : h ? h.textContent.replace(/\s+/g, ' ').trim() : (card.querySelector('h2, b') || { textContent: 'Desk' }).textContent.replace(/\s+/g, ' ').trim().slice(0, 50);
-  return { com: (CFG[DK.ck] && CFG[DK.ck].tab) || DK.ck, tab: tb + (sub ? ' › ' + sub : ''), box };
+  return { com: DK.tab === 'gd' ? 'Guar' : (CFG[DK.ck] && CFG[DK.ck].tab) || DK.ck, tab: tb + (sub ? ' › ' + sub : ''), box };
 }
 async function dkCardCanvas(card) {
   const n = dkShotName(card), now = new Date(), cb = getComputedStyle(card).backgroundColor;
@@ -4532,7 +4580,7 @@ function boot() {
 }
 </script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(function () {});</script>
-<script>(function () { var V = 'b9e536c3f2', K = 'v';
+<script>(function () { var V = '621a85a038', K = 'v';
   function check() { try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     var n = j && j[K]; if (!n || n === V) return; try { if (sessionStorage.getItem('kediaVer') === n) return; sessionStorage.setItem('kediaVer', n); } catch (e) {}
     (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (x) { return caches.delete(x); })); }) : Promise.resolve())
