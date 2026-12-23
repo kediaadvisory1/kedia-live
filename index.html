@@ -3920,7 +3920,7 @@ function dkOilpHtml() {
   const pt = v => +(+v).toFixed(2), split = (b, a) => a ? `${pt(b)}% basic + ${pt(a)}% farm cess + ${D.sws}% surcharge on both` : `${pt(b)}% basic + ${D.sws}% surcharge on it`;
   const src = (a, b, d) => `<tr><td>${a}</td><td>${b}</td><td class="n">${d}</td></tr>`;
   const soon = [F.tv ? `New tariff value from ${dkOilpD(F.tv.eff)}: CPO ${n0(F.tv.cpo)}, Olein ${n0(F.tv.olein)}, SBO ${n0(F.tv.soy)}.` : '', F.fx ? `New customs rate from ${dkOilpD(F.fx.eff)}: ₹${n0(F.fx.usd, 2)}.` : '', F.duty ? `New import duty from ${dkOilpD(F.duty.eff)}.` : ''].filter(Boolean).join(' ');
-  const S1 = `<table class="ops"><thead><tr><th>Rate</th><th>Source</th><th class="n">Rate of</th></tr></thead><tbody>
+  const S1 = `<table class="ops noshot"><thead><tr><th>Rate</th><th>Source</th><th class="n">Rate of</th></tr></thead><tbody>
     ${src('CNF price', lnk('seaofindia.com/category/statistical-update/daily-rate/', 'SEA of India') + ` daily rates (Mumbai port)${anyMv ? ', then moved with Bursa palm oil and CBOT soy oil futures' : ''}`, dkOilpD(X.seaD) + (anyMv ? ' + live' : ''))}
     ${src('US $ rate', lnk('www.tradingview.com/symbols/USDINR/', 'TradingView') + ' USDINR', X.old ? 'last price' : 'live')}
     ${src('Tariff value', X.tv && X.tv.man ? 'Typed by the KEDIA desk from the customs notice' : lnk('taxinformation.cbic.gov.in/', 'CBIC') + ` notice ${esc(X.tv.no)}`, dkOilpD(X.tv.eff))}
@@ -3930,10 +3930,10 @@ function dkOilpHtml() {
     ${src('Expenses, refining cost', 'KEDIA desk estimate', '')}</tbody></table>`;
   const W = !dkClient() && (X.warn || []).length ? `<div class="dn noshot" style="margin-top:8px"><b>Staff only:</b> ${X.warn.map(w => esc(w.msg)).join('<br>')}</div>` : '';
   return dkC(T, dkGuarWhen(), `<div class="gdg g15 opg">${boxes}</div>${tbl}<div class="opn">Parity = local price − landed cost. Plus: import gives profit. Minus: import gives loss.${soon ? ' <b>' + soon + '</b>' : ''}</div>
-    <div class="opt2">Sources</div>${S1}<div class="opn noshot">Prices are new every 10 minutes. Customs notices are checked every hour and used from their start date.</div>${W}`, 'wide gdw opw');
+    <div class="opt2 noshot">Sources</div>${S1}<div class="opn noshot">Prices are new every 10 minutes. Customs notices are checked every hour and used from their start date.</div>${W}`, 'wide gdw opw');
 }
 const dkOilp = () => `<div class="dkg3" id="dkOilpBox">${dkOilpHtml()}</div>`;
-async function dkOilpLive(k) { if (DK.oilp && Date.now() - (DK.oilpAt || 0) < 3e5) return; let r; try { r = await api(`/api/parity?c=${k}`); } catch (e) { return; } if (k !== DK.ck || !r || !r.cols) return; DK.oilp = r; DK.oilpAt = Date.now(); const b = $('dkOilpBox'); if (b && DK.tab === 'op') { b.innerHTML = dkOilpHtml(); dkCardBtns(); } }
+async function dkOilpLive(k) { if (DK.oilp && Date.now() - (DK.oilpAt || 0) < (DK.oilp.old ? 6e4 : 3e5)) return; let r; try { r = await api(`/api/parity?c=${k}`); } catch (e) { return; } if (k !== DK.ck || !r || !r.cols) return; DK.oilp = r; DK.oilpAt = Date.now(); const b = $('dkOilpBox'); if (b && DK.tab === 'op') { b.innerHTML = dkOilpHtml(); dkCardBtns(); } }
 function dkDr() {
   const s = S[DK.ck], L = DK.L, base = DK.peers[s.peerBase] || (s.spotOnly ? dkDaily() : null);
   const gd = {}; (base || []).slice(-121).forEach((b, i, a) => { if (i) gd[dstr(b.time)] = b.c / a[i - 1].c - 1; });
@@ -4652,7 +4652,7 @@ function boot() {
 }
 </script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(function () {});</script>
-<script>(function () { var V = '4fe0062578', K = 'v';
+<script>(function () { var V = 'e87cfa3ede', K = 'v';
   function check() { try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     var n = j && j[K]; if (!n || n === V) return; try { if (sessionStorage.getItem('kediaVer') === n) return; sessionStorage.setItem('kediaVer', n); } catch (e) {}
     (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (x) { return caches.delete(x); })); }) : Promise.resolve())
