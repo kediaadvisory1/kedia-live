@@ -1555,6 +1555,14 @@ async function viewSources() {
 /* ---------- 4-Dec-2026 (user): HOW IT WORKS - the method notes of the Desk view live HERE, not on the client page.
    Rule: every new feature / formula gets a short entry at the TOP of HOWTO (date, title, simple English). All staff can read it. */
 const HOWTO = [
+  { d: '2026-12-24', t: 'Basis and ratios for every commodity', b: `<ul>
+    <li><b>Where:</b> Agri = tab Spot &amp; basis. Metals and energy = tab Opportunities. Ratios are also on the Overview (Gold and Silver keep their own ratio card).</li>
+    <li><b>Agri basis</b> = spot of the delivery centre minus the near-month future (nearest expiry after that day). Both are closing values of the same day from the NCDEX bhavcopy. The first graph covers about 1 year; Google adds each new day itself in the evening.</li>
+    <li><b>Futures that hardly trade</b> (barley, sesame, isabgol, groundnut, castor oil, sunflower oil, cotton wash oil, yellow peas, bajra, maize, kapas, cotton, guar korma): the exchange closing price is used and the box says so. Days when that price is more than 4% away from spot are left out, because the exchange kept an old price.</li>
+    <li><b>Metals and energy basis</b> = world price in rupees with import duty (landed) minus the MCX near month. In the graph and table each older day is the middle value of 3 days, because New York and MCX close at different hours; the newest day is the plain difference. Gold and silver duty: 6% before 13 May 2026, 15% from that day. When an admin changes the duty in Settings, the old rate stays for the older days.</li>
+    <li><b>No basis:</b> items without a traded future in India (soyabean, chana, mustard, CPO, soy oil, soymeal, wheat, moong, masoor, paddy, sugar) and mentha oil (no spot price).</li>
+    <li><b>Ratios</b> = daily closes on the same weight (rupees per quintal). Futures are used when both futures trade well, else spot or mandi price; the card says which one. New every few minutes in market hours.</li>
+    <li><b>Table:</b> highest, lowest and average of 1 month, 3 months, 6 months and 1 year. If the history is shorter it says "Since" with the first date.</li></ul>` },
   { d: '2026-12-23', t: 'Edible oil import parity (Agri → Edible oils → Edible oil parity)', b: `<ul>
 <li><b>Where:</b> second tab of CPO, Soy Oil, Sunflower Oil and Cotton Wash Oil. It shows if importing palm oil, olein and crude soy oil gives profit or loss.</li>
 <li><b>Landed cost (₹/MT)</b> = CNF $ × dollar rate + import duty + import expenses. ÷ 100 = ₹ per 10 kg.</li>
@@ -2043,7 +2051,7 @@ function setup() {
 }
 setup();
 </script>
-<script>(function () { var V = '6ea75a5e66', K = 'va';
+<script>(function () { var V = '467e018629', K = 'va';
   function check() { try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     var n = j && j[K]; if (!n || n === V) return; try { if (sessionStorage.getItem('kediaVer') === n) return; sessionStorage.setItem('kediaVer', n); } catch (e) {}
     (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (x) { return caches.delete(x); })); }) : Promise.resolve())
