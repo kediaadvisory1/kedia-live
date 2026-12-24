@@ -2672,7 +2672,7 @@ async function dkLoad(k) {
     stk: `/api/stocks?c=${k}`, dm: `/api/demat?c=${k}`, lease: `/api/lease?c=${k}`, dmAll: '/api/dematall', src: `/api/sources?c=${k}`, oilx: `/api/oilx?c=${k}`, lcot: `/api/lmecot?c=${k}`, guar: `/api/guar?c=${k}`, oilp: `/api/parity?c=${k}`, basis: `/api/basis?c=${k}` };
   const F = { L: r => r, fut: r => bars(r), intl: r => bars(r), news: r => r, eco: r => r, arr: r => r, w: r => r, trade: r => r, cot: r => r && r.rows ? r : null, notes: r => r && r.notes ? r : { notes: [] },
     stk: r => r && r.kind ? r : false, dm: r => r && r.rows ? r : false, lease: r => r && r.rows ? r : null, dmAll: r => r && r.rows ? r : false,
-    src: r => r && r.links ? r : false, oilx: r => r && (r.usda || r.cot || r.enso) ? r : false, lcot: r => r && r.rows && r.rows.length ? r : false, guar: r => r && r.seed ? r : false, oilp: r => r && r.cols ? r : false, basis: r => r && r.ratios ? r : false };
+    src: r => r && r.links ? r : false, oilx: r => r && (r.usda || r.cot || r.enso) ? r : false, lcot: r => r && r.rows && r.rows.length ? r : false, guar: r => r && r.seed ? r : false, oilp: r => r && r.cols ? r : false, basis: r => r && r.ratios ? dkBsFix(r) : false };
   /* 6-Dec-2026: src = team source links (staff, Google only), oilx = edible oil drivers (USDA oils, CFTC soy oil funds, El Nino) */
   const want = { L: 1, fut: 1, intl: s.intl && !s.spotOnly, news: 1, eco: s.eco, arr: s.agmark, w: s.weather, trade: s.trade, cot: COT_KEYS.includes(k), notes: 1, stk: DK_STK.includes(k), dm: DK_DEMAT.includes(k), lease: DK_LEASE_CK[k], dmAll: !dkIsME(k),
     src: AUTH_ON && !dkClient(), oilx: AUTH_ON && DK_OIL.includes(k), lcot: AUTH_ON && DK_LCOT.includes(k), guar: dkGuarOk(k), oilp: DK_OIL.includes(k), basis: 1 };
@@ -3688,8 +3688,10 @@ function dkParDesk() {
 /* ------------------------------------------------------------ 24-Dec-2026 (user): BASIS (spot - future) and RATIOS, all commodities (/api/basis) */
 const DK_BSR = [['1M', '1 month', 31], ['3M', '3 months', 92], ['6M', '6 months', 183], ['1Y', '1 year', 366]];
 const dkBsNm = k => k === 'CRUDEOIL' ? 'Crude oil' : esc((CFG[k] || {}).tab || k), dkBsX = { bt: ' (barrels per tonne)', bq: ' (barrels per quintal)' };
-const dkBsSg = (v, d = 2) => v == null ? '—' : (v > 0 ? '+' : v < 0 ? '-' : '') + nf(Math.abs(v), d), dkBsRd = v => v == null ? '—' : nf(v, Math.abs(v) < 2 ? 3 : 2);
+const dkBsSg = (v, d = 2) => v == null ? '—' : (v > 0 ? '+' : v < 0 ? '-' : '') + nf(Math.abs(v), d), dkBsRd = v => v == null ? '—' : nf(v, 2);
 const dkBsDay = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
+/* 24-Dec-2026 (user): a ratio of 0.46 or 1.88 is hard to read -> x 100 (46.78, 188.40). Rule per pair: when its 1-year low is under 2, so one pair never changes its scale from day to day */
+const dkBsFix = r => ({ ...r, ratios: (r.ratios || []).map(x => { const m = Math.min(...x.rows.map(z => z[1]), x.now == null ? 1e9 : x.now) < 2 ? 100 : 1; return { ...x, m, now: x.now == null ? null : x.now * m, rows: x.rows.map(z => [z[0], z[1] * m]) }; }) });
 const dkBsTt = r => dkBsNm(r.a) + ' / ' + (dkBsX[r.x] ? 'crude' + dkBsX[r.x] : dkBsNm(r.b));
 /* highest, lowest, average of 1M / 3M / 6M / 1Y; a shorter history is written as "Since <date>" once */
 function dkBsPer(rows, now) {
@@ -3716,7 +3718,7 @@ function dkBasisBox() {
 }
 function dkRtNow(r) {
   const w = r.rows.filter(x => x[0] <= dkBsDay(7)).pop(), last = r.now == null ? r.rows[r.rows.length - 1][1] : r.now, c = w ? (last / w[1] - 1) * 100 : null;
-  return `<div class="bsn"><b>${dkBsRd(last)}</b>${c == null ? '' : `<span class="${cls(c)}">${c > 0 ? '▲' : c < 0 ? '▼' : ''} ${nf(Math.abs(c), 1)}% in a week</span>`}</div>`;
+  return `<div class="bsn"><b>${dkBsRd(last)}</b>${r.m > 1 ? '<span class="dkm">× 100</span>' : ''}${c == null ? '' : `<span class="${cls(c)}">${c > 0 ? '▲' : c < 0 ? '▼' : ''} ${nf(Math.abs(c), 1)}% in a week</span>`}</div>`;
 }
 const dkRtKind = r => { const N = { f: 'futures', s: 'spot', m: 'mandi price', q: 'world futures', w: 'world price' }; return r.ka === r.kb ? N[r.ka] : `${dkBsNm(r.a)} ${N[r.ka]}, ${dkBsNm(r.b)} ${N[r.kb]}`; };
 function dkRtMini(v) {
@@ -3742,7 +3744,7 @@ function dkRatioBox() {
     <div class="bsk">Rising = ${dkBsNm(r.a)} is doing better than ${dkBsNm(r.b)}.</div></div><div>${dkBsSeg('rtr', P)}<div class="dkch bsg" data-bs="ratio"></div></div></div>`, 'wide bsc');
 }
 const dkBsPart = () => DK.basis === false ? '' : `<div class="dksh"><span>Basis &amp; ratios</span></div><div class="dkg3">${dkBasisBox()}${dkRatioBox()}</div>`;
-async function dkBasisLive(k) { if (!DK.basis || Date.now() - (DK.basisAt || 0) < 3e5) return; DK.basisAt = Date.now(); let r; try { r = await api(`/api/basis?c=${k}`); } catch (e) { return; } if (k !== DK.ck || !r || !r.ratios) return; DK.basis = r;
+async function dkBasisLive(k) { if (!DK.basis || Date.now() - (DK.basisAt || 0) < 3e5) return; DK.basisAt = Date.now(); let r; try { r = await api(`/api/basis?c=${k}`); } catch (e) { return; } if (k !== DK.ck || !r || !r.ratios) return; r = DK.basis = dkBsFix(r);
   if ($('dkRatBox')) { $('dkRatBox').innerHTML = dkRatHtml(); dkCardBtns(); } if ($('dkBsNow') && r.basis) $('dkBsNow').innerHTML = dkBsNow(); if ($('dkRtNow') && dkRtSel()) $('dkRtNow').innerHTML = dkRtNow(dkRtSel()); }
 function dkBsChart(box) {
   const ratio = box.dataset.bs === 'ratio', D = DK.basis; if (!D || !ratio && !D.basis) return; const r = ratio ? dkRtSel() : null, R = (ratio ? r.rows : D.basis.rows).slice(), dark = DK.th === 'dark', mu = dark ? '#8ea2c4' : '#5b6b8a', ln = dark ? '#14213b' : '#e4e9f2', bd = dark ? '#1b2a46' : '#d7deea', t = d => Date.parse(d + 'T00:00:00Z') / 1000;
@@ -4739,7 +4741,7 @@ function boot() {
 }
 </script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(function () {});</script>
-<script>(function () { var V = '24b7902ed8', K = 'v';
+<script>(function () { var V = '2a1edeb5b3', K = 'v';
   function check() { try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     var n = j && j[K]; if (!n || n === V) return; try { if (sessionStorage.getItem('kediaVer') === n) return; sessionStorage.setItem('kediaVer', n); } catch (e) {}
     (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (x) { return caches.delete(x); })); }) : Promise.resolve())
